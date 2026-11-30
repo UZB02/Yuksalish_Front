@@ -10,6 +10,7 @@ import {
   Copy,
   Eye,
   Pencil,
+  Share2,
   Trash2,
   X,
 } from 'lucide-vue-next'
@@ -274,6 +275,14 @@ const STEP_BTN =
           @click="emit('action', 'duplicate')"
         >
           <Copy class="h-4 w-4" aria-hidden="true" /> {{ t('exams.actions.duplicate') }}
+        </button>
+        <button
+          type="button"
+          :class="BTN_SECONDARY"
+          data-testid="panel-share"
+          @click="emit('action', 'share')"
+        >
+          <Share2 class="h-4 w-4" aria-hidden="true" /> {{ t('exams.sharing.share') }}
         </button>
         <button
           v-if="item.status === 'archived'"

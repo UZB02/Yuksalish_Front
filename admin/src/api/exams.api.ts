@@ -3,6 +3,7 @@ import { deleteData, getData, getPage, http, sendData } from './http'
 import type {
   ApiSuccess,
   BulkStatusResult,
+  QuestionSharing,
   ExamAssetInfo,
   ExamAnalysis,
   ExamAttemptsResponse,
@@ -154,6 +155,12 @@ export const examsApi = {
     fromStatus?: QuestionStatus
     toStatus: 'active' | 'draft' | 'archived'
   }) => sendData<BulkStatusResult>('post', '/exams/questions/bulk-status', body),
+  bulkSharing: (body: {
+    ids?: string[]
+    topicId?: string
+    fromStatus?: QuestionStatus
+    sharing: QuestionSharing
+  }) => sendData<BulkStatusResult>('post', '/exams/questions/bulk-sharing', body),
   archiveQuestion: (id: string) => sendData<Question>('post', `/exams/questions/${id}/archive`),
   restoreQuestion: (id: string) => sendData<Question>('post', `/exams/questions/${id}/restore`),
   duplicateQuestion: (id: string) => sendData<Question>('post', `/exams/questions/${id}/duplicate`),

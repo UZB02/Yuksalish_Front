@@ -17,6 +17,7 @@ const api = {
   listQuestions: vi.fn(),
   questionStats: vi.fn(),
   bulkStatus: vi.fn(),
+  bulkSharing: vi.fn(),
   getQuestion: vi.fn(),
   createQuestion: vi.fn(),
   updateQuestion: vi.fn(),
@@ -682,5 +683,117 @@ describe('QuestionsView: ommaviy holat o`zgartirish', () => {
     await click($('select-q1').querySelector('input'))
     await click($('bulk-active'))
     expect(JSON.stringify(useToast().toasts)).toContain("To'g'ri javob belgilanmagan")
+  })
+})
+
+describe('QuestionsView: ulashish (ommaviy)', () => {
+  const $ = (id: string) => document.body.querySelector(`[data-testid="${id}"]`) as HTMLElement
+  const click = async (el: Element | null) => {
+    ;(el as HTMLElement).click()
+    await flushPromises()
+  }
+  const pageOf = (items: QuestionListItem[], total = items.length) => ({
+    items,
+    meta: { page: 1, limit: 20, total, totalPages: Math.ceil(total / 20) || 1 },
+  })
+  const setup = (items: QuestionListItem[], total = items.length) =>
+    api.listQuestions.mockImplementation(async () => pageOf(items, total))
+  const openRowMenu = async (id: string) => {
+    await click(document.body.querySelector(`[data-row-id="${id}"] button[aria-haspopup="menu"]`))
+  }
+  const modeBtn = (mode: string) =>
+    Array.from(document.body.querySelectorAll('[data-testid="share-modal"] [role="radio"]')).find(
+      (b) => b.textContent?.includes(mode),
+    ) ?? null
+
+  beforeEach(() => {
+    document.body.innerHTML = ''
+    api.bulkSharing.mockResolvedValue({ updated: 1, unchanged: 0, skipped: [] })
+  })
+
+  it('⋮ menyusidan ulashish: hozirgi qiymat bilan ochiladi, to`g`ri body yuboriladi', async () => {
+    setup([item({ id: 'q1' })])
+    api.getQuestion.mockResolvedValue({
+      ...item({ id: 'q1' }),
+      content: [{ type: 'text', text: 'Matn' }],
+      options: [{ id: 'a', content: [{ type: 'text', text: '3' }] }],
+      answer: { optionId: 'a' },
+      sharing: { mode: 'users', userIds: ['t1'] },
+    })
+    await mountAt('/exams/topics/topic1')
+    await openRowMenu('q1')
+    await click($('menu-item-share'))
+    expect(api.getQuestion).toHaveBeenCalledWith('q1')
+    expect($('share-modal')).not.toBeNull()
+    expect($('share-modal').textContent).toContain('Tanlandi: 1')
+    await click(modeBtn("Fan o'qituvchilariga"))
+    await click($('share-submit'))
+    expect(api.bulkSharing).toHaveBeenCalledWith({
+      ids: ['q1'],
+      sharing: { mode: 'subject', userIds: [] },
+    })
+  })
+
+  it('ulashilgan (canEdit=false) savolda "Ulashish" yo`q', async () => {
+    setup([item({ id: 'q1', canEdit: false })])
+    await mountAt('/exams/topics/topic1')
+    await openRowMenu('q1')
+    expect($('menu-item-edit')).not.toBeNull()
+    expect($('menu-item-share')).toBeNull()
+  })
+
+  it('ommaviy: tanlangan id lar; "barchasi" rejimida topicId + fromStatus', async () => {
+    setup([item({ id: 'q1' }), item({ id: 'q2' })], 45)
+    await mountAt('/exams/topics/topic1')
+    await click($('select-q1').querySelector('input'))
+    await click($('bulk-share'))
+    expect($('share-modal').textContent).toContain('Ulashilgan savollar')
+    await click($('share-submit'))
+    expect(api.bulkSharing).toHaveBeenLastCalledWith({
+      ids: ['q1'],
+      sharing: { mode: 'subject', userIds: [] },
+    })
+    await click($('select-page').querySelector('input'))
+    await click($('select-all-filtered'))
+    await click($('bulk-share'))
+    await click($('share-submit'))
+    const c = useConfirm()
+    expect(c.state.open).toBe(true)
+    expect(c.state.options.message).toContain('45')
+    c.settle(true)
+    await flushPromises()
+    expect(api.bulkSharing).toHaveBeenLastCalledWith({
+      topicId: 'topic1',
+      fromStatus: undefined,
+      sharing: { mode: 'subject', userIds: [] },
+    })
+  })
+
+  it('mavzuni ulashish: tasdiq so`raladi, rad etilsa so`rov ketmaydi; skipped sabablari toastda', async () => {
+    setup([item({ id: 'q1' })])
+    api.bulkSharing.mockResolvedValue({
+      updated: 3,
+      unchanged: 1,
+      skipped: [{ id: 'q9', reason: 'Boshqa muallifniki' }],
+    })
+    await mountAt('/exams/topics/topic1')
+    await click($('share-topic'))
+    expect($('share-modal').textContent).toContain('Arxivdagi')
+    await click($('share-submit'))
+    const c = useConfirm()
+    expect(c.state.open).toBe(true)
+    c.settle(false)
+    await flushPromises()
+    expect(api.bulkSharing).not.toHaveBeenCalled()
+    await click($('share-submit'))
+    c.settle(true)
+    await flushPromises()
+    expect(api.bulkSharing).toHaveBeenCalledWith({
+      topicId: 'topic1',
+      sharing: { mode: 'subject', userIds: [] },
+    })
+    const toasts = JSON.stringify(useToast().toasts)
+    expect(toasts).toContain('3 ta ulashildi, 1 tasi o')
+    expect(toasts).toContain('Boshqa muallifniki')
   })
 })

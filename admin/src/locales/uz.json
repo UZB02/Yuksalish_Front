@@ -1694,7 +1694,18 @@
       "teachesSubject": "shu fan o'qituvchisi",
       "selected": "Tanlandi: {n} ta",
       "badge": "Ulashilgan",
-      "badgeWithMe": "Menga ulashilgan"
+      "badgeWithMe": "Menga ulashilgan",
+      "share": "Ulashish",
+      "shareTopic": "Mavzuni ulashish",
+      "titleOne": "Savolni ulashish",
+      "titleMany": "{n} ta savolni ulashish",
+      "warning": "Ulashilgan savollar javob kaliti bilan ko'rinadi; ular tahrirlay olmaydi, nusxa oladi.",
+      "archivedNote": "Arxivdagi savollar ulashilsa ham o'qituvchilarga ko'rinmaydi.",
+      "topicNote": "Mavzudagi barcha savollar (tanlangan holat filtriga mos) ulashiladi.",
+      "apply": "Ulashish",
+      "confirmText": "{n} ta savol fan o'qituvchilariga ochiladi. Davom etasizmi?",
+      "result": "{updated} ta ulashildi, {unchanged} tasi o'zgarmadi, {skipped} tasi o'tkazib yuborildi",
+      "usersEmpty": "Kamida bitta o'qituvchini tanlang"
     },
     "import": {
       "button": "Import",

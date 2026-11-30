@@ -24,6 +24,7 @@ import type {
   Question,
   QuestionListItem,
   QuestionStats,
+  QuestionSharing,
   QuestionStatus,
   QuestionType,
 } from '@/api/types'
@@ -46,6 +47,7 @@ import { errorMessage } from '@/utils/errors'
 import { DIFFICULTIES, QUESTION_TYPES } from '@/utils/examQuestion'
 import ExamBreadcrumb from '@/components/exams/ExamBreadcrumb.vue'
 import QuestionPanel from '@/components/exams/QuestionPanel.vue'
+import ShareQuestionsModal from '@/components/exams/ShareQuestionsModal.vue'
 
 const { t } = useI18n()
 const router = useRouter()
@@ -447,6 +449,77 @@ async function runBulk(
   }
 }
 
+// ---- Ulashish (bitta savol / tanlanganlar / butun mavzu) ----
+type ShareTarget = { kind: 'one'; id: string } | { kind: 'many' } | { kind: 'topic' }
+const shareTarget = ref<ShareTarget | null>(null)
+const shareInitial = ref<QuestionSharing | null>(null)
+const shareBusy = ref(false)
+const shareCount = computed(() => (shareTarget.value?.kind === 'many' ? selectedCount.value : 0))
+
+async function openShare(target: ShareTarget) {
+  shareInitial.value = null
+  if (target.kind === 'one') {
+    // Hozirgi ulashish to'liq savoldan olinadi (panel keshida bo'lsa shundan)
+    try {
+      const q = detailCache.get(target.id) ?? (await examsApi.getQuestion(target.id))
+      if (q) {
+        detailCache.set(target.id, q)
+        shareInitial.value = q.sharing ?? null
+      }
+    } catch {
+      toast.error(t('exams.questions.panel.loadFailed'))
+      return
+    }
+  }
+  shareTarget.value = target
+}
+async function submitShare(sharing: QuestionSharing) {
+  const target = shareTarget.value
+  if (!target) return
+  const n =
+    target.kind === 'one'
+      ? 1
+      : target.kind === 'topic'
+        ? (topic.value?.questionsCount ?? 0)
+        : selectedCount.value
+  if (sharing.mode !== 'private' && (target.kind === 'topic' || n >= 20)) {
+    const ok = await confirm({
+      title: t('exams.sharing.title'),
+      message: t('exams.sharing.confirmText', { n }),
+      confirmText: t('exams.sharing.apply'),
+    })
+    if (!ok) return
+  }
+  const body =
+    target.kind === 'one'
+      ? { ids: [target.id], sharing }
+      : target.kind === 'topic'
+        ? { topicId: topicId.value, sharing }
+        : allMode.value
+          ? { topicId: topicId.value, fromStatus: filters.status || undefined, sharing }
+          : { ids: [...selected.value], sharing }
+  shareBusy.value = true
+  try {
+    const r = await examsApi.bulkSharing(body)
+    const msg = t('exams.sharing.result', {
+      updated: r.updated,
+      unchanged: r.unchanged,
+      skipped: r.skipped.length,
+    })
+    if (r.skipped.length) {
+      toast.error(`${msg}: ${[...new Set(r.skipped.map((x) => x.reason))].slice(0, 3).join('; ')}`)
+    } else toast.success(msg)
+    shareTarget.value = null
+    if (target.kind === 'many') clearSelection()
+    keepIndex = Math.max(selIndex.value, 0)
+    await refreshAll()
+  } catch (e) {
+    toast.error(errorMessage(e, t))
+  } finally {
+    shareBusy.value = false
+  }
+}
+
 async function loadTopic() {
   topicLoading.value = true
   topicForbidden.value = false
@@ -514,6 +587,7 @@ const rowItems = (q: QuestionListItem): DropdownItem[] =>
     : [
         { key: 'edit', label: t('common.edit'), icon: Pencil },
         { key: 'duplicate', label: t('exams.actions.duplicate'), icon: Copy },
+        { key: 'share', label: t('exams.sharing.share'), icon: Share2 },
         q.status === 'archived'
           ? { key: 'restore', label: t('exams.actions.restore'), icon: ArchiveRestore }
           : { key: 'archive', label: t('exams.actions.archive'), icon: Archive },
@@ -533,6 +607,7 @@ const open = (q: QuestionListItem) =>
 async function onAction(q: QuestionListItem, key: string) {
   try {
     if (key === 'edit') return await open(q)
+    if (key === 'share') return await openShare({ kind: 'one', id: q.id })
     if (key === 'duplicate') {
       const copy = await examsApi.duplicateQuestion(q.id)
       toast.success(t('exams.toast.duplicated'))
@@ -624,6 +699,14 @@ function onPanelAction(key: string) {
           @click="runBulk('active', 'drafts')"
         >
           {{ t('exams.bulk.activateAllDrafts', { n: draftCount }) }}
+        </BaseButton>
+        <BaseButton
+          class="!h-9"
+          variant="secondary"
+          data-testid="share-topic"
+          @click="openShare({ kind: 'topic' })"
+        >
+          <Share2 class="h-4 w-4" aria-hidden="true" /> {{ t('exams.sharing.shareTopic') }}
         </BaseButton>
         <!-- Word/Excel import va "Matnni joylash" endi "Savol qo'shish" sahifasi ichida -->
         <RouterLink :to="{ name: 'exam-question-create', query: { topicId } }">
@@ -756,6 +839,14 @@ function onPanelAction(key: string) {
             @click="runBulk('draft')"
           >
             {{ t('exams.bulk.toDraft') }}
+          </BaseButton>
+          <BaseButton
+            class="!h-9"
+            variant="secondary"
+            data-testid="bulk-share"
+            @click="openShare({ kind: 'many' })"
+          >
+            <Share2 class="h-4 w-4" aria-hidden="true" /> {{ t('exams.sharing.share') }}
           </BaseButton>
           <BaseButton
             class="!h-9"
@@ -1034,5 +1125,15 @@ function onPanelAction(key: string) {
         @retry="selId && loadDetail(selId)"
       />
     </div>
+    <ShareQuestionsModal
+      :open="!!shareTarget"
+      :target="shareTarget?.kind ?? 'one'"
+      :count="shareCount"
+      :subject-id="topic.subjectId"
+      :initial="shareInitial"
+      :busy="shareBusy"
+      @close="shareTarget = null"
+      @submit="submitShare"
+    />
   </template>
 </template>
