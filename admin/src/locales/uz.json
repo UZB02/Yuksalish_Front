@@ -1811,7 +1811,9 @@
       "allStatuses": "Barcha holatlar",
       "mine": "Faqat mening savollarim",
       "shared": "Menga ulashilgan",
-      "reset": "Filtrlarni tozalash"
+      "reset": "Filtrlarni tozalash",
+      "more": "Yana",
+      "clear": "Tozalash"
     },
     "questions": {
       "title": "Savollar banki",
@@ -1828,7 +1830,29 @@
       "you": "siz",
       "readOnly": "faqat o'qish",
       "moreActions": "Savol amallari",
-      "view": "Ko'rish"
+      "view": "Ko'rish",
+      "statsTotal": "Jami",
+      "statsAria": "Savollar statistikasi",
+      "panel": {
+        "aria": "Savolni ko'rish",
+        "title": "{n}-savol",
+        "position": "{k} / {n}",
+        "prev": "Oldingi savol",
+        "next": "Keyingi savol",
+        "close": "Yopish",
+        "author": "Muallif",
+        "sharing": "Ulashish",
+        "updated": "Yangilangan",
+        "private": "Shaxsiy",
+        "shared": "Ulashilgan",
+        "sharedWithMe": "Menga ulashilgan",
+        "correct": "To'g'ri javob",
+        "essayNote": "Erkin javob: o'qituvchi qo'lda baholaydi",
+        "rubric": "Baholash mezoni",
+        "readOnlyNote": "Sizga ulashilgan: faqat ko'rish va nusxa olish mumkin",
+        "loadFailed": "To'liq matnni yuklab bo'lmadi",
+        "rowLabel": "{n}-savol"
+      }
     },
     "actions": {
       "duplicate": "Nusxa olish",

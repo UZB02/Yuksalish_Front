@@ -7,6 +7,8 @@ import type {
   ExamAnalysis,
   ExamAttemptsResponse,
   ExamLiveRaw,
+  QuestionStats,
+  QuestionStatsParams,
   RandomAvailability,
   RandomPreview,
   RandomQuestion,
@@ -139,6 +141,8 @@ export const examsApi = {
   // ---- Savollar ----
   listQuestions: (params: QuestionListParams = {}): Promise<Paginated<QuestionListItem>> =>
     getPage('/exams/questions', params),
+  questionStats: (params: QuestionStatsParams = {}) =>
+    getData<QuestionStats>('/exams/questions/stats', params),
   getQuestion: (id: string) => getData<Question>(`/exams/questions/${id}`),
   createQuestion: (payload: QuestionPayload) =>
     sendData<Question>('post', '/exams/questions', payload),

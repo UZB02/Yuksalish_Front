@@ -15,6 +15,7 @@ const api = {
   listTopics: vi.fn(),
   createTopic: vi.fn(),
   listQuestions: vi.fn(),
+  questionStats: vi.fn(),
   bulkStatus: vi.fn(),
   getQuestion: vi.fn(),
   createQuestion: vi.fn(),
@@ -61,6 +62,12 @@ const item = (over: Partial<QuestionListItem> = {}): QuestionListItem => ({
   updatedAt: '',
   ...over,
 })
+const STATS = {
+  total: 7,
+  byStatus: { draft: 2, active: 4, archived: 1 },
+  byDifficulty: { 1: 3, 2: 3, 3: 1 },
+  byType: { single: 5, multi: 1, short: 1, essay: 0 },
+}
 const page = (items: QuestionListItem[], total = items.length) => ({
   items,
   meta: { page: 1, limit: 20, total, totalPages: Math.max(1, Math.ceil(total / 20)) },
@@ -118,6 +125,8 @@ beforeEach(() => {
       { id: 'topic2', name: 'Tenglamalar' },
     ],
   })
+  api.questionStats.mockResolvedValue(STATS)
+  api.getQuestion.mockResolvedValue(undefined)
   api.teachers.mockResolvedValue([
     { id: 't1', fullName: 'Ali Valiyev', teachesSubject: true },
     { id: 't2', fullName: 'Bobur Karimov', teachesSubject: false },
@@ -168,9 +177,16 @@ describe('QuestionsView (savollar ro`yxati)', () => {
         ),
       { timeout: 2000 },
     )
-    await w.get('input[type="checkbox"]').setValue(true)
+    await w.get('[data-testid="filter-more"]').trigger('click')
+    await w.get('[data-testid="filter-mine"] input').setValue(true)
     await vi.waitFor(() =>
       expect(api.listQuestions).toHaveBeenLastCalledWith(expect.objectContaining({ mine: true })),
+    )
+    // statistika ham xuddi shu filtrlar bilan so'raladi
+    await vi.waitFor(() =>
+      expect(api.questionStats).toHaveBeenLastCalledWith(
+        expect.objectContaining({ topicId: 'topic1', mine: true, search: 'kasr' }),
+      ),
     )
   })
 
@@ -199,6 +215,152 @@ describe('QuestionsView (savollar ro`yxati)', () => {
     api.getTopic.mockRejectedValue(new Error('403'))
     const bad = await mountAt('/exams/topics/zzz')
     expect(bad.w.find('[data-testid="topic-forbidden"]').exists()).toBe(true)
+  })
+})
+
+describe('QuestionsView: statistika, panel va klaviatura', () => {
+  const fullQ = (id: string, over: Partial<Question> = {}): Question => ({
+    ...item({ id }),
+    content: [{ type: 'text', text: `To'liq matn ${id}` }],
+    options: [
+      { id: 'a', content: [{ type: 'text', text: '3' }] },
+      { id: 'b', content: [{ type: 'text', text: '4' }] },
+    ],
+    answer: { optionId: 'b' },
+    ...over,
+  })
+  const three = () =>
+    page([item({ id: 'q1' }), item({ id: 'q2', preview: 'Ikkinchi' }), item({ id: 'q3' })])
+  const key = async (k: string) => {
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true }))
+    await flushPromises()
+  }
+
+  it('statistika kataklari: holat, qiyinlik va tur bosilsa filtr; qayta bosilsa o`chadi', async () => {
+    api.listQuestions.mockResolvedValue(three())
+    const { w } = await mountAt('/exams/topics/topic1')
+    expect(w.get('[data-testid="stat-status-all"]').text()).toContain('7')
+    expect(w.get('[data-testid="stat-status-draft"]').text()).toContain('2')
+    await w.get('[data-testid="stat-status-draft"]').trigger('click')
+    await vi.waitFor(() =>
+      expect(api.listQuestions).toHaveBeenLastCalledWith(
+        expect.objectContaining({ status: 'draft' }),
+      ),
+    )
+    expect(api.questionStats).toHaveBeenLastCalledWith(expect.objectContaining({ status: 'draft' }))
+    expect(w.get('[data-testid="stat-status-draft"]').attributes('aria-pressed')).toBe('true')
+    await w.get('[data-testid="stat-status-all"]').trigger('click')
+    await vi.waitFor(() =>
+      expect(api.listQuestions).toHaveBeenLastCalledWith(
+        expect.objectContaining({ status: undefined }),
+      ),
+    )
+    await w.get('[data-testid="stat-difficulty-3"]').trigger('click')
+    await vi.waitFor(() =>
+      expect(api.listQuestions).toHaveBeenLastCalledWith(
+        expect.objectContaining({ difficulty: 3 }),
+      ),
+    )
+    await w.get('[data-testid="stat-difficulty-3"]').trigger('click')
+    await vi.waitFor(() =>
+      expect(api.listQuestions).toHaveBeenLastCalledWith(
+        expect.objectContaining({ difficulty: undefined }),
+      ),
+    )
+    await w.get('[data-testid="stat-type-multi"]').trigger('click')
+    await vi.waitFor(() =>
+      expect(api.listQuestions).toHaveBeenLastCalledWith(
+        expect.objectContaining({ type: 'multi' }),
+      ),
+    )
+  })
+
+  it('birinchi savol tanlanadi; panel to`liq matn va to`g`ri javobni ko`rsatadi; ↑/↓ almashtiradi, Enter tahrirlashni ochadi', async () => {
+    api.listQuestions.mockResolvedValue(three())
+    api.getQuestion.mockImplementation(async (id: string) => fullQ(id))
+    const { w, router } = await mountAt('/exams/topics/topic1')
+    const rows = () => w.findAll('[data-testid="question-row"]')
+    expect(rows()[0]!.attributes('data-selected')).toBe('true')
+    const panel = () => w.get('[data-testid="question-panel"]')
+    expect(api.getQuestion).toHaveBeenCalledWith('q1')
+    expect(panel().text()).toContain("To'liq matn q1")
+    const opts = panel().findAll('[data-testid="panel-option"]')
+    expect(opts).toHaveLength(2)
+    expect(opts[1]!.attributes('data-correct')).toBe('true')
+    expect(opts[0]!.attributes('data-correct')).toBe('false')
+
+    await key('ArrowDown')
+    expect(rows()[1]!.attributes('data-selected')).toBe('true')
+    expect(panel().text()).toContain("To'liq matn q2")
+    await key('ArrowUp')
+    expect(rows()[0]!.attributes('data-selected')).toBe('true')
+
+    // Qidiruv maydonida o'q tugmalari tanlovni o'zgartirmaydi
+    w.get('[data-testid="filter-search"]').element.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }),
+    )
+    await flushPromises()
+    expect(rows()[0]!.attributes('data-selected')).toBe('true')
+
+    await rows()[2]!.get('[data-testid="row-open"]').trigger('click')
+    await flushPromises()
+    expect(panel().text()).toContain('3 / 3')
+    ;(document.activeElement as HTMLElement | null)?.blur?.()
+    await key('Enter')
+    expect(router.currentRoute.value.name).toBe('exam-question-edit')
+    expect(router.currentRoute.value.params.id).toBe('q3')
+  })
+
+  it('ketma-ket bosishda eski javob yangisini bosmaydi; panel amali tasdiq bilan ishlaydi', async () => {
+    api.listQuestions.mockResolvedValue(three())
+    let resolveFirst: (q: Question) => void = () => {}
+    api.getQuestion.mockImplementation((id: string) =>
+      id === 'q1' ? new Promise<Question>((r) => (resolveFirst = r)) : Promise.resolve(fullQ(id)),
+    )
+    const { w } = await mountAt('/exams/topics/topic1')
+    await w.findAll('[data-testid="row-open"]')[1]!.trigger('click')
+    await flushPromises()
+    resolveFirst(fullQ('q1'))
+    await flushPromises()
+    const panel = w.get('[data-testid="question-panel"]')
+    expect(panel.text()).toContain("To'liq matn q2")
+    expect(panel.text()).not.toContain("To'liq matn q1")
+    api.archiveQuestion.mockResolvedValue(fullQ('q2'))
+    await panel.get('[data-testid="panel-archive"]').trigger('click')
+    useConfirm().settle(true)
+    await flushPromises()
+    expect(api.archiveQuestion).toHaveBeenCalledWith('q2')
+  })
+
+  it('ulashilgan savol: faqat o`qish izohi, o`chirish tugmasi yo`q', async () => {
+    api.listQuestions.mockResolvedValue(
+      page([item({ id: 'q1', canEdit: false, isMine: false, sharedWithMe: true })]),
+    )
+    api.getQuestion.mockResolvedValue(fullQ('q1', { canEdit: false }))
+    const { w } = await mountAt('/exams/topics/topic1')
+    const panel = w.get('[data-testid="question-panel"]')
+    expect(panel.find('[data-testid="panel-readonly"]').exists()).toBe(true)
+    expect(panel.find('[data-testid="panel-delete"]').exists()).toBe(false)
+    expect(panel.get('[data-testid="panel-edit"]').text()).toContain(uz.exams.questions.view)
+  })
+
+  it('kichik ekranda qator bosilsa pastdan oyna ochiladi, Escape yopadi', async () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener: vi.fn() }))
+    try {
+      api.listQuestions.mockResolvedValue(three())
+      api.getQuestion.mockImplementation(async (id: string) => fullQ(id))
+      const { w } = await mountAt('/exams/topics/topic1')
+      expect(w.find('[data-testid="question-sheet"]').exists()).toBe(false)
+      await w.findAll('[data-testid="row-open"]')[1]!.trigger('click')
+      await flushPromises()
+      const sheet = w.get('[data-testid="question-sheet"]')
+      expect(sheet.attributes('role')).toBe('dialog')
+      expect(sheet.text()).toContain("To'liq matn q2")
+      await key('Escape')
+      expect(w.find('[data-testid="question-sheet"]').exists()).toBe(false)
+    } finally {
+      vi.unstubAllGlobals()
+    }
   })
 })
 
@@ -348,6 +510,7 @@ describe('Ulashish (sharing)', () => {
     const { w } = await mountAt('/exams/topics/topic1')
     expect(w.findAll('[data-testid="badge-shared-with-me"]')).toHaveLength(1)
     expect(w.findAll('[data-testid="badge-shared"]')).toHaveLength(1)
+    await w.get('[data-testid="filter-more"]').trigger('click')
     await w.get('[data-testid="filter-shared"] input').setValue(true)
     await vi.waitFor(() =>
       expect(api.listQuestions).toHaveBeenLastCalledWith(expect.objectContaining({ shared: true })),

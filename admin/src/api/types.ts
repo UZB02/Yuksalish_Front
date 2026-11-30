@@ -1776,6 +1776,15 @@ export interface QuestionListParams extends PageParams {
   search?: string
 }
 
+/** `GET /exams/questions/stats`: ro'yxat bilan bir xil filtr (status filtrisiz hisoblanadigan: byStatus) */
+export type QuestionStatsParams = Omit<QuestionListParams, 'page' | 'limit'>
+export interface QuestionStats {
+  total: number
+  byStatus: Record<QuestionStatus, number>
+  byDifficulty: Record<1 | 2 | 3, number>
+  byType: Record<QuestionType, number>
+}
+
 export interface ExamSubjectCard {
   id: string
   name: string
