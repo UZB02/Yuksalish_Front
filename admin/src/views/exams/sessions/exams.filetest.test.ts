@@ -150,10 +150,15 @@ describe('FileTestEditor: variantlar, fayl, kalit', () => {
   it('kalitni jadvalda tahrirlash: to`g`ri harf, ko`p harf, tur, qisqa javoblar, ball; saqlash so`rovi', async () => {
     const w = mountEditor()
     await flushPromises()
-    await click('key-opt-1-B') // C ga B qo'shildi: ko'p to'g'ri javob
-    expect(
-      $$('[data-testid^="key-opt-1-"][aria-pressed="true"]').map((x) => x.textContent?.trim()),
-    ).toEqual(['B', 'C'])
+    const pressed = () =>
+      $$('[data-testid^="key-opt-1-"][aria-pressed="true"]').map((x) => x.textContent?.trim())
+    await click('key-opt-1-A') // oddiy bosish: C o'rniga A (bitta javob)
+    expect(pressed()).toEqual(['A'])
+    await click('key-opt-1-C')
+    expect(pressed()).toEqual(['C'])
+    $('key-opt-1-B').dispatchEvent(new MouseEvent('click', { bubbles: true, ctrlKey: true }))
+    await flushPromises() // Ctrl bilan: C ga B qo'shildi (ko'p to'g'ri javob)
+    expect(pressed()).toEqual(['B', 'C'])
     await type($('key-options-1'), '3', 'change') // 3 ta variant: C qoladi (A-C)
     expect($('key-opt-1-D')).toBeNull()
     await type($('key-short-2'), '25 | 25,0 | 25.0', 'change')

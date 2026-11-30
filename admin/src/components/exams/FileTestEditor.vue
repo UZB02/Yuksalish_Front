@@ -1,13 +1,22 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { ArrowDown, ArrowUp, FileUp, Plus, Trash2 } from 'lucide-vue-next'
+import {
+  ArrowDown,
+  ArrowUp,
+  CircleAlert,
+  CircleCheck,
+  FileUp,
+  Plus,
+  Printer,
+  Trash2,
+} from 'lucide-vue-next'
 import { examsApi } from '@/api/exams.api'
 import type { FileKeyItem, FileTestFileInfo, FileTestView } from '@/api/types'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import { useConfirm } from '@/composables/useConfirm'
 import { useToast } from '@/composables/useToast'
-import { errorMessage } from '@/utils/errors'
+import { detailedErrorMessage } from '@/utils/errors'
 import FilePreview from './FilePreview.vue'
 
 /**
@@ -15,7 +24,13 @@ import FilePreview from './FilePreview.vue'
  * rasmlar va javob kaliti. Fayl va kalit yonma-yon ko'rinadi. Kalitni tez kiritish: "1-C 2-A 3-25 4-B,D" matni yoki jadval.
  */
 const props = defineProps<{ sessionId: string; blockId: string }>()
-const emit = defineEmits<{ changed: [] }>()
+/** Sahifa sarlavhasidagi ogohlantirishlar ro'yxati uchun holat (yangi so'rov yo'q) */
+interface Warn {
+  tone: 'warn' | 'bad'
+  text: string
+  sub?: string
+}
+const emit = defineEmits<{ changed: []; state: [warnings: Warn[]] }>()
 
 const { t } = useI18n()
 const toast = useToast()
@@ -65,7 +80,7 @@ async function load() {
   try {
     adopt(await examsApi.fileTest(props.sessionId, props.blockId))
   } catch (e) {
-    loadError.value = errorMessage(e, t)
+    loadError.value = detailedErrorMessage(e, t)
   } finally {
     loading.value = false
   }
@@ -114,7 +129,7 @@ async function replaceFile(f: FileTestFileInfo, e: Event) {
     toast.success(t('fileTest.replaced'))
     emit('changed')
   } catch (err) {
-    toast.error(errorMessage(err, t))
+    toast.error(detailedErrorMessage(err, t))
   } finally {
     uploading.value = false
   }
@@ -179,7 +194,7 @@ async function onFiles(e: Event) {
     }
     touch()
   } catch (err) {
-    toast.error(errorMessage(err, t))
+    toast.error(detailedErrorMessage(err, t))
   } finally {
     uploading.value = false
   }
@@ -238,10 +253,18 @@ function setType(k: FileKeyItem, type: 'choice' | 'short') {
   }
   touch()
 }
-function toggleCorrect(k: FileKeyItem, l: string) {
+/**
+ * Oddiy bosish: faqat shu harf to'g'ri (boshqasi bekor bo'ladi; tanlangan yagona harfni bosish — tozalaydi).
+ * Ctrl/⌘/Shift bilan bosish yoki qatorda allaqachon bir nechta to'g'ri javob bo'lsa: harf qo'shiladi/olinadi.
+ */
+function toggleCorrect(k: FileKeyItem, l: string, e?: MouseEvent) {
   const cur = new Set(k.correct ?? [])
+  const multi = !!(e?.ctrlKey || e?.metaKey || e?.shiftKey) || cur.size > 1
   if (cur.has(l)) cur.delete(l)
-  else cur.add(l)
+  else {
+    if (!multi) cur.clear()
+    cur.add(l)
+  }
   k.correct = OPTION_LETTERS.filter((x) => cur.has(x))
   touch()
 }
@@ -300,7 +323,7 @@ async function applyPaste() {
     pasteText.value = ''
     touch()
   } catch (e) {
-    pasteMsg.value = { errors: [errorMessage(e, t)], warnings: [] }
+    pasteMsg.value = { errors: [detailedErrorMessage(e, t)], warnings: [] }
   }
 }
 
@@ -331,6 +354,23 @@ const mismatch = computed(() => {
   return ''
 })
 
+/** Variant tayyor: fayl bor (yoki qog'ozda), kalit bor va variantlar mos */
+const variantOk = (v: EditVariant) =>
+  (delivery.value === 'paper' || v.files.length > 0) && v.key.length > 0 && !mismatch.value
+const warnings = computed<Warn[]>(() => {
+  const w: Warn[] = []
+  if (!view.value || locked.value) return w
+  if (delivery.value === 'screen') {
+    const missing = vars.value.filter((v) => !v.files.length).map((v) => v.letter)
+    if (missing.length)
+      w.push({ tone: 'warn', text: t('fileTest.warnNoFile'), sub: missing.join(', ') })
+  }
+  if (mismatch.value) w.push({ tone: 'bad', text: t('fileTest.warnMismatch'), sub: mismatch.value })
+  if (dirty.value) w.push({ tone: 'warn', text: t('fileTest.unsaved') })
+  return w
+})
+watch(warnings, (w) => emit('state', w), { immediate: true, deep: true })
+
 async function save() {
   saving.value = true
   try {
@@ -347,7 +387,7 @@ async function save() {
     toast.success(t('fileTest.saved'))
     emit('changed')
   } catch (e) {
-    toast.error(errorMessage(e, t))
+    toast.error(detailedErrorMessage(e, t))
   } finally {
     saving.value = false
   }
@@ -356,430 +396,553 @@ defineExpose({ save, dirty })
 </script>
 
 <template>
-  <div class="space-y-4" data-testid="filetest-editor">
+  <div data-testid="filetest-editor">
     <p v-if="loading" class="text-sm text-fg-muted">{{ t('common.loading') }}</p>
     <div v-else-if="loadError" class="card space-y-2 p-4">
       <p class="text-sm text-danger">{{ loadError }}</p>
       <BaseButton variant="secondary" @click="load">{{ t('common.retry') }}</BaseButton>
     </div>
     <template v-else-if="view">
-      <p class="text-sm text-fg-muted">{{ t('fileTest.help') }}</p>
-
-      <div class="space-y-1" data-testid="delivery-box">
-        <p class="text-sm font-medium text-fg">{{ t('fileTest.delivery') }}</p>
-        <div class="flex flex-wrap gap-2" role="radiogroup">
-          <button
-            v-for="d in ['screen', 'paper'] as const"
-            :key="d"
-            type="button"
-            role="radio"
-            :aria-checked="delivery === d"
-            :disabled="locked"
-            class="rounded-lg border px-4 py-1.5 text-sm font-medium disabled:opacity-60"
-            :class="
-              delivery === d
-                ? 'border-primary-600 bg-primary-600 text-white'
-                : 'border-border bg-surface text-fg hover:bg-surface-muted'
-            "
-            :data-testid="`delivery-${d}`"
-            @click="setDelivery(d)"
-          >
-            {{ t(d === 'screen' ? 'fileTest.deliveryScreen' : 'fileTest.deliveryPaper') }}
-          </button>
-        </div>
-        <p class="text-xs text-fg-muted" data-testid="delivery-help">
-          {{
-            t(delivery === 'screen' ? 'fileTest.deliveryScreenHelp' : 'fileTest.deliveryPaperHelp')
-          }}
-        </p>
-      </div>
-
-      <div class="flex flex-wrap items-center gap-2" role="tablist" data-testid="variant-tabs">
-        <button
-          v-for="v in vars"
-          :key="v.letter"
-          type="button"
-          role="tab"
-          :aria-selected="active === v.letter"
-          class="rounded-lg border px-4 py-1.5 text-sm font-semibold"
-          :class="
-            active === v.letter
-              ? 'border-primary-600 bg-primary-600 text-white'
-              : 'border-border bg-surface text-fg hover:bg-surface-muted'
-          "
-          :data-testid="`variant-tab-${v.letter}`"
-          @click="active = v.letter"
-        >
-          {{ t('fileTest.variant', { v: v.letter }) }}
-          <span class="ml-1 text-xs font-normal opacity-80">({{ v.key.length }})</span>
-        </button>
-        <BaseButton
-          v-if="!locked && freeLetters.length"
-          variant="secondary"
-          size="sm"
-          data-testid="variant-add"
-          @click="addVariant"
-        >
-          <Plus class="h-4 w-4" aria-hidden="true" /> {{ t('fileTest.addVariant') }}
-        </BaseButton>
-      </div>
-
-      <p
-        v-if="mismatch"
-        class="rounded-lg bg-warning-soft px-3 py-2 text-sm text-warning"
-        data-testid="filetest-mismatch"
-      >
-        {{ mismatch }}
-      </p>
-
-      <p
-        v-if="!current"
-        class="card p-6 text-center text-sm text-fg-muted"
-        data-testid="filetest-empty"
-      >
-        {{ t('fileTest.noVariants') }}
-      </p>
-
       <div
-        v-else
-        class="grid gap-4"
-        :class="delivery === 'screen' ? 'lg:grid-cols-2' : ''"
-        :data-testid="`variant-panel-${current.letter}`"
+        class="grid grid-cols-1 gap-3 lg:grid-cols-[240px_minmax(0,1fr)] xl:grid-cols-[240px_minmax(0,1fr)_minmax(0,1fr)]"
       >
-        <!-- Fayl (faqat ekranda yetkazishda) -->
-        <section v-if="delivery === 'screen'" class="card space-y-3 p-4">
-          <div class="flex flex-wrap items-center gap-2">
-            <h3 class="text-sm font-semibold text-fg">{{ t('fileTest.fileTitle') }}</h3>
-            <div v-if="!locked" class="ml-auto flex gap-1" role="radiogroup">
+        <!-- Chap: yetkazish, variantlar, yordam -->
+        <div class="card min-w-0 space-y-3 p-3 lg:row-span-2 xl:row-span-1">
+          <div data-testid="delivery-box">
+            <p class="mb-1.5 text-xs font-medium uppercase tracking-wide text-fg-muted">
+              {{ t('fileTest.delivery') }}
+            </p>
+            <div
+              class="inline-flex w-full rounded-lg border border-border bg-surface-muted p-0.5"
+              role="radiogroup"
+              :aria-label="t('fileTest.delivery')"
+            >
               <button
-                v-for="k in ['pdf', 'image'] as const"
-                :key="k"
+                v-for="d in ['screen', 'paper'] as const"
+                :key="d"
                 type="button"
                 role="radio"
-                :aria-checked="current.kind === k"
-                class="rounded-md border px-3 py-1 text-xs font-medium"
+                :aria-checked="delivery === d"
+                :disabled="locked"
+                class="inline-flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-medium disabled:opacity-60"
                 :class="
-                  current.kind === k
-                    ? 'border-primary-600 bg-primary-600 text-white'
-                    : 'border-border text-fg'
+                  delivery === d ? 'bg-surface text-fg shadow-sm' : 'text-fg-muted hover:text-fg'
                 "
-                :data-testid="`file-kind-${k}`"
-                @click="setKind(k)"
+                :data-testid="`delivery-${d}`"
+                @click="setDelivery(d)"
               >
-                {{ t(`fileTest.kind.${k}`) }}
+                <Printer v-if="d === 'paper'" class="h-4 w-4" aria-hidden="true" />
+                {{ t(d === 'screen' ? 'fileTest.deliveryScreen' : 'fileTest.deliveryPaper') }}
+              </button>
+            </div>
+            <p class="mt-1.5 text-xs text-fg-muted" data-testid="delivery-help">
+              {{
+                t(
+                  delivery === 'screen'
+                    ? 'fileTest.deliveryScreenHelp'
+                    : 'fileTest.deliveryPaperHelp',
+                )
+              }}
+            </p>
+          </div>
+
+          <div>
+            <p class="mb-1.5 text-xs font-medium uppercase tracking-wide text-fg-muted">
+              {{ t('fileTest.variantsTitle') }}
+            </p>
+            <div
+              class="flex gap-2 overflow-x-auto pb-1 lg:flex-col lg:gap-1.5 lg:overflow-visible lg:pb-0"
+              role="tablist"
+              aria-orientation="vertical"
+              data-testid="variant-tabs"
+            >
+              <button
+                v-for="v in vars"
+                :key="v.letter"
+                type="button"
+                role="tab"
+                :aria-selected="active === v.letter"
+                class="flex shrink-0 items-center gap-2 rounded-lg border px-3 py-2 text-left text-sm lg:w-full"
+                :class="
+                  active === v.letter
+                    ? 'border-primary-600 bg-primary-50 dark:bg-primary-900/30'
+                    : 'border-border bg-surface hover:bg-surface-muted'
+                "
+                :data-testid="`variant-tab-${v.letter}`"
+                @click="active = v.letter"
+              >
+                <span
+                  class="flex h-7 w-7 shrink-0 items-center justify-center rounded-md font-semibold"
+                  :class="
+                    active === v.letter ? 'bg-primary-600 text-white' : 'bg-surface-muted text-fg'
+                  "
+                >
+                  {{ v.letter }}
+                </span>
+                <span class="min-w-0 flex-1">
+                  <span class="block whitespace-nowrap font-medium text-fg">
+                    {{ t('fileTest.variant', { v: v.letter }) }}
+                    <span class="sr-only">({{ v.key.length }})</span>
+                  </span>
+                  <span class="block whitespace-nowrap text-xs text-fg-muted">
+                    {{ t('fileTest.variantMeta', { n: v.key.length, p: pointsOf(v) })
+                    }}<template v-if="delivery === 'screen'">
+                      ·
+                      {{ v.files.length ? t('fileTest.fileYes') : t('fileTest.fileNo') }}</template
+                    >
+                  </span>
+                </span>
+                <component
+                  :is="variantOk(v) ? CircleCheck : CircleAlert"
+                  class="h-4 w-4 shrink-0"
+                  :class="variantOk(v) ? 'text-success' : 'text-warning'"
+                  aria-hidden="true"
+                />
+              </button>
+              <button
+                v-if="!locked && freeLetters.length"
+                type="button"
+                class="inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-dashed border-border px-3 py-2 text-sm font-medium text-fg-muted hover:text-fg lg:w-full"
+                data-testid="variant-add"
+                @click="addVariant"
+              >
+                <Plus class="h-4 w-4" aria-hidden="true" /> {{ t('fileTest.addVariant') }}
               </button>
             </div>
           </div>
-          <div v-if="!locked" class="space-y-2">
-            <input
-              ref="fileInput"
-              type="file"
-              class="sr-only"
-              :accept="current.kind === 'pdf' ? 'application/pdf' : 'image/jpeg,image/png'"
-              :multiple="current.kind === 'image'"
-              data-testid="file-input"
-              @change="onFiles"
-            />
-            <BaseButton
-              variant="secondary"
-              :loading="uploading"
-              data-testid="file-pick"
-              @click="fileInput?.click()"
-            >
-              <FileUp class="h-4 w-4" aria-hidden="true" />
-              {{ current.kind === 'pdf' ? t('fileTest.pickPdf') : t('fileTest.pickImages') }}
-            </BaseButton>
-            <p class="text-xs text-fg-muted">{{ t('fileTest.fileHint') }}</p>
-          </div>
-          <p
-            v-if="current.key.length && !current.files.length"
-            class="rounded-lg bg-warning-soft px-3 py-2 text-sm text-warning"
-            data-testid="file-reupload-hint"
-          >
-            {{ t('fileTest.reuploadHelp') }}
-          </p>
-          <ul v-if="current.files.length" class="space-y-1 text-sm" data-testid="file-list">
-            <li
-              v-for="(f, i) in current.files"
-              :key="f.id"
-              class="flex items-center gap-2 rounded border border-border px-2 py-1"
-              :data-testid="`file-item-${i}`"
-            >
-              <span class="w-5 text-fg-muted">{{ i + 1 }}</span>
-              <span class="min-w-0 flex-1 truncate">
-                {{ f.kind === 'pdf' ? t('fileTest.kind.pdf') : t('fileTest.kind.image') }}
-                · {{ sizeText(f.size)
-                }}<template v-if="f.kind === 'pdf' && f.pages">
-                  · {{ t('fileTest.pagesCount', { n: f.pages }) }}</template
-                >
-              </span>
-              <span
-                v-if="f.state === 'expired'"
-                class="rounded-full bg-warning-soft px-2 py-0.5 text-xs text-warning"
-                :data-testid="`file-expired-${i}`"
-              >
-                {{ t('fileTest.expired') }}
-              </span>
-              <label
-                v-if="f.state === 'expired' && view?.role === 'composer'"
-                class="cursor-pointer rounded-lg border border-border px-2 py-1 text-xs hover:bg-surface-muted"
-              >
-                {{ t('fileTest.replace') }}
-                <input
-                  type="file"
-                  class="sr-only"
-                  :accept="current.kind === 'pdf' ? 'application/pdf' : 'image/jpeg,image/png'"
-                  :data-testid="`file-replace-${i}`"
-                  @change="replaceFile(f, $event)"
-                />
-              </label>
-              <template v-if="!locked">
-                <BaseButton
-                  v-if="current.kind === 'image'"
-                  variant="ghost"
-                  size="sm"
-                  :disabled="i === 0"
-                  :aria-label="t('fileTest.up')"
-                  :data-testid="`file-up-${i}`"
-                  @click="moveFile(i, -1)"
-                >
-                  <ArrowUp class="h-4 w-4" aria-hidden="true" />
-                </BaseButton>
-                <BaseButton
-                  v-if="current.kind === 'image'"
-                  variant="ghost"
-                  size="sm"
-                  :disabled="i === current.files.length - 1"
-                  :aria-label="t('fileTest.down')"
-                  :data-testid="`file-down-${i}`"
-                  @click="moveFile(i, 1)"
-                >
-                  <ArrowDown class="h-4 w-4" aria-hidden="true" />
-                </BaseButton>
-                <BaseButton
-                  variant="ghost"
-                  size="sm"
-                  :aria-label="t('fileTest.removeFile')"
-                  :data-testid="`file-remove-${i}`"
-                  @click="removeFile(i)"
-                >
-                  <Trash2 class="h-4 w-4" aria-hidden="true" />
-                </BaseButton>
-              </template>
-            </li>
-          </ul>
-          <FilePreview
-            v-if="current.files.length && !current.files.some((f) => f.state === 'expired')"
-            :session-id="sessionId"
-            :block-id="blockId"
-            :kind="current.kind"
-            :files="current.files"
-          />
-        </section>
 
-        <!-- Kalit -->
-        <section class="card space-y-3 p-4">
-          <div class="flex flex-wrap items-center gap-2">
-            <h3 class="text-sm font-semibold text-fg">{{ t('fileTest.keyTitle') }}</h3>
-            <span class="text-xs text-fg-muted" data-testid="key-summary">
-              {{ t('fileTest.keySummary', { n: current.key.length, p: pointsOf(current) }) }}
-            </span>
+          <details class="text-sm">
+            <summary class="cursor-pointer list-none text-fg-muted hover:text-fg">
+              {{ t('fileTest.howItWorks') }}
+            </summary>
+            <p class="mt-2 rounded-lg bg-surface-muted p-3 text-fg-muted">
+              {{ t('fileTest.help') }}
+            </p>
+          </details>
+        </div>
+
+        <p
+          v-if="!current"
+          class="card min-w-0 p-6 text-center text-sm text-fg-muted xl:col-span-2"
+          data-testid="filetest-empty"
+        >
+          {{ t('fileTest.noVariants') }}
+        </p>
+
+        <template v-else>
+          <!-- O'rta: tanlangan variant test fayli -->
+          <section
+            class="card min-w-0 space-y-3 p-3"
+            :data-testid="`variant-panel-${current.letter}`"
+          >
+            <header class="flex flex-wrap items-center gap-2">
+              <h2 class="text-sm font-semibold text-fg">
+                {{ t('fileTest.fileOf', { v: current.letter }) }}
+              </h2>
+              <div v-if="!locked && delivery === 'screen'" class="flex gap-1" role="radiogroup">
+                <button
+                  v-for="k in ['pdf', 'image'] as const"
+                  :key="k"
+                  type="button"
+                  role="radio"
+                  :aria-checked="current.kind === k"
+                  class="rounded-md border px-3 py-1 text-xs font-medium"
+                  :class="
+                    current.kind === k
+                      ? 'border-primary-600 bg-primary-600 text-white'
+                      : 'border-border text-fg'
+                  "
+                  :data-testid="`file-kind-${k}`"
+                  @click="setKind(k)"
+                >
+                  {{ t(`fileTest.kind.${k}`) }}
+                </button>
+              </div>
+              <BaseButton
+                v-if="!locked"
+                variant="ghost"
+                size="sm"
+                class="ml-auto"
+                :aria-label="t('fileTest.removeVariant')"
+                :title="t('fileTest.removeVariant')"
+                data-testid="variant-remove"
+                @click="removeVariant(current.letter)"
+              >
+                <Trash2 class="h-4 w-4 text-danger" aria-hidden="true" />
+                <span class="hidden sm:inline">{{ t('fileTest.removeVariant') }}</span>
+              </BaseButton>
+            </header>
+
+            <div
+              v-if="delivery === 'paper'"
+              class="flex min-h-40 flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-border p-6 text-center text-sm text-fg-muted"
+            >
+              <Printer class="h-8 w-8" aria-hidden="true" />
+              <p>{{ t('fileTest.paperNoFile') }}</p>
+            </div>
+
+            <template v-else>
+              <input
+                v-if="!locked"
+                ref="fileInput"
+                type="file"
+                class="sr-only"
+                :accept="current.kind === 'pdf' ? 'application/pdf' : 'image/jpeg,image/png'"
+                :multiple="current.kind === 'image'"
+                data-testid="file-input"
+                @change="onFiles"
+              />
+              <p
+                v-if="current.key.length && !current.files.length"
+                class="rounded-lg bg-warning-soft px-3 py-2 text-sm text-warning"
+                data-testid="file-reupload-hint"
+              >
+                {{ t('fileTest.reuploadHelp') }}
+              </p>
+              <div
+                v-if="!current.files.length"
+                class="flex min-h-40 flex-col items-center justify-center gap-3 rounded-lg border-2 border-dashed border-border p-6 text-center text-sm text-fg-muted"
+              >
+                <FileUp class="h-8 w-8" aria-hidden="true" />
+                <p class="font-medium text-fg">
+                  {{ t('fileTest.noFileYet', { v: current.letter }) }}
+                </p>
+                <p>{{ t('fileTest.fileHint') }}</p>
+                <BaseButton
+                  v-if="!locked"
+                  :loading="uploading"
+                  data-testid="file-pick"
+                  @click="fileInput?.click()"
+                >
+                  <FileUp class="h-4 w-4" aria-hidden="true" />
+                  {{ current.kind === 'pdf' ? t('fileTest.pickPdf') : t('fileTest.pickImages') }}
+                </BaseButton>
+              </div>
+              <div v-else-if="!locked" class="flex flex-wrap items-center gap-2">
+                <BaseButton
+                  variant="secondary"
+                  size="sm"
+                  :loading="uploading"
+                  data-testid="file-pick"
+                  @click="fileInput?.click()"
+                >
+                  <FileUp class="h-4 w-4" aria-hidden="true" />
+                  {{ current.kind === 'pdf' ? t('fileTest.reupload') : t('fileTest.pickImages') }}
+                </BaseButton>
+                <p class="min-w-0 flex-1 text-xs text-fg-muted">{{ t('fileTest.fileHint') }}</p>
+              </div>
+              <ul v-if="current.files.length" class="space-y-1 text-sm" data-testid="file-list">
+                <li
+                  v-for="(f, i) in current.files"
+                  :key="f.id"
+                  class="flex flex-wrap items-center gap-2 rounded-lg bg-surface-muted px-3 py-2"
+                  :data-testid="`file-item-${i}`"
+                >
+                  <span class="w-5 text-fg-muted">{{ i + 1 }}</span>
+                  <span class="min-w-0 flex-1 truncate text-fg">
+                    {{ f.kind === 'pdf' ? t('fileTest.kind.pdf') : t('fileTest.kind.image') }}
+                    · {{ sizeText(f.size)
+                    }}<template v-if="f.kind === 'pdf' && f.pages">
+                      · {{ t('fileTest.pagesCount', { n: f.pages }) }}</template
+                    >
+                  </span>
+                  <span
+                    v-if="f.state === 'expired'"
+                    class="rounded-full bg-warning-soft px-2 py-0.5 text-xs text-warning"
+                    :data-testid="`file-expired-${i}`"
+                  >
+                    {{ t('fileTest.expired') }}
+                  </span>
+                  <label
+                    v-if="f.state === 'expired' && view?.role === 'composer'"
+                    class="cursor-pointer rounded-lg border border-border bg-surface px-2 py-1 text-xs hover:bg-surface-muted"
+                  >
+                    {{ t('fileTest.replace') }}
+                    <input
+                      type="file"
+                      class="sr-only"
+                      :accept="current.kind === 'pdf' ? 'application/pdf' : 'image/jpeg,image/png'"
+                      :data-testid="`file-replace-${i}`"
+                      @change="replaceFile(f, $event)"
+                    />
+                  </label>
+                  <template v-if="!locked">
+                    <BaseButton
+                      v-if="current.kind === 'image'"
+                      variant="ghost"
+                      size="sm"
+                      :disabled="i === 0"
+                      :aria-label="t('fileTest.up')"
+                      :data-testid="`file-up-${i}`"
+                      @click="moveFile(i, -1)"
+                    >
+                      <ArrowUp class="h-4 w-4" aria-hidden="true" />
+                    </BaseButton>
+                    <BaseButton
+                      v-if="current.kind === 'image'"
+                      variant="ghost"
+                      size="sm"
+                      :disabled="i === current.files.length - 1"
+                      :aria-label="t('fileTest.down')"
+                      :data-testid="`file-down-${i}`"
+                      @click="moveFile(i, 1)"
+                    >
+                      <ArrowDown class="h-4 w-4" aria-hidden="true" />
+                    </BaseButton>
+                    <BaseButton
+                      variant="ghost"
+                      size="sm"
+                      :aria-label="t('fileTest.removeFile')"
+                      :title="t('fileTest.removeFile')"
+                      :data-testid="`file-remove-${i}`"
+                      @click="removeFile(i)"
+                    >
+                      <Trash2 class="h-4 w-4 text-danger" aria-hidden="true" />
+                    </BaseButton>
+                  </template>
+                </li>
+              </ul>
+              <FilePreview
+                v-if="current.files.length && !current.files.some((f) => f.state === 'expired')"
+                :session-id="sessionId"
+                :block-id="blockId"
+                :kind="current.kind"
+                :files="current.files"
+              />
+            </template>
+          </section>
+
+          <!-- O'ng: javob kaliti -->
+          <section class="card min-w-0 space-y-3 p-3 lg:col-start-2 xl:col-start-auto">
+            <header class="flex flex-wrap items-center gap-2">
+              <h2 class="text-sm font-semibold text-fg">{{ t('fileTest.keyTitle') }}</h2>
+              <span class="text-xs text-fg-muted" data-testid="key-summary">
+                {{ t('fileTest.keySummary', { n: current.key.length, p: pointsOf(current) }) }}
+              </span>
+            </header>
+
+            <div v-if="!locked" class="space-y-2 rounded-lg border border-border p-3">
+              <p class="text-xs font-medium text-fg">{{ t('fileTest.quick') }}</p>
+              <textarea
+                v-model="pasteText"
+                rows="3"
+                class="w-full rounded-lg border border-border bg-surface px-3 py-2 font-mono text-sm text-fg"
+                placeholder="1-C 2-A 3-25 4-B,D 5-12|12.5"
+                :aria-label="t('fileTest.quick')"
+                data-testid="key-paste-text"
+              />
+              <div class="flex flex-wrap items-center gap-3 text-xs text-fg-muted">
+                <label class="flex items-center gap-1">
+                  {{ t('fileTest.defOptions') }}
+                  <select
+                    v-model.number="defaults.options"
+                    class="rounded border border-border bg-surface px-1 py-0.5 text-fg"
+                    data-testid="key-def-options"
+                  >
+                    <option v-for="n in [2, 3, 4, 5, 6]" :key="n" :value="n">{{ n }}</option>
+                  </select>
+                </label>
+                <label class="flex items-center gap-1">
+                  {{ t('fileTest.defPoints') }}
+                  <input
+                    v-model.number="defaults.points"
+                    type="number"
+                    min="0.1"
+                    step="0.1"
+                    class="w-16 rounded border border-border bg-surface px-1 py-0.5 text-fg"
+                    data-testid="key-def-points"
+                  />
+                </label>
+                <BaseButton size="sm" data-testid="key-paste-apply" @click="applyPaste">
+                  {{ t('fileTest.apply') }}
+                </BaseButton>
+                <label class="ml-auto flex items-center gap-1">
+                  {{ t('fileTest.count') }}
+                  <input
+                    :value="current.key.length"
+                    type="number"
+                    min="0"
+                    :max="MAX_ITEMS"
+                    class="w-16 rounded border border-border bg-surface px-1 py-0.5 text-fg"
+                    data-testid="key-count"
+                    @change="setCount(Number(($event.target as HTMLInputElement).value))"
+                  />
+                </label>
+              </div>
+              <ul
+                v-if="pasteMsg?.errors.length"
+                class="list-disc space-y-0.5 pl-5 text-xs text-danger"
+                data-testid="key-paste-errors"
+              >
+                <li v-for="(e, i) in pasteMsg.errors" :key="i">{{ e }}</li>
+              </ul>
+              <ul
+                v-if="pasteMsg?.warnings.length"
+                class="list-disc space-y-0.5 pl-5 text-xs text-warning"
+                data-testid="key-paste-warnings"
+              >
+                <li v-for="(e, i) in pasteMsg.warnings" :key="i">{{ e }}</li>
+              </ul>
+            </div>
+
+            <div
+              class="max-h-[60vh] overflow-auto rounded-lg border border-border"
+              data-testid="key-grid"
+            >
+              <table class="w-full text-sm">
+                <thead class="sticky top-0 bg-surface-muted text-xs text-fg-muted">
+                  <tr>
+                    <th class="w-8 px-2 py-1.5 text-left font-medium">№</th>
+                    <th class="px-2 py-1.5 text-left font-medium">{{ t('fileTest.type') }}</th>
+                    <th class="px-2 py-1.5 text-left font-medium">{{ t('fileTest.answer') }}</th>
+                    <th class="w-16 px-2 py-1.5 text-left font-medium">
+                      {{ t('fileTest.points') }}
+                    </th>
+                    <th class="w-8" />
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-border">
+                  <tr
+                    v-for="(k, i) in current.key"
+                    :key="k.no"
+                    class="align-top"
+                    :class="incomplete(k) ? 'bg-warning-soft' : ''"
+                    :data-testid="`key-row-${k.no}`"
+                  >
+                    <td class="px-2 py-1.5 font-semibold tabular-nums">{{ k.no }}</td>
+                    <td class="px-1 py-1">
+                      <select
+                        :value="k.type"
+                        :disabled="locked"
+                        class="rounded border border-border bg-surface px-1 py-1 text-fg"
+                        :aria-label="t('fileTest.type')"
+                        :data-testid="`key-type-${k.no}`"
+                        @change="setType(k, ($event.target as HTMLSelectElement).value as never)"
+                      >
+                        <option value="choice">{{ t('fileTest.choice') }}</option>
+                        <option value="short">{{ t('fileTest.short') }}</option>
+                      </select>
+                    </td>
+                    <td class="px-1 py-1">
+                      <div v-if="k.type === 'choice'" class="flex flex-wrap items-center gap-1">
+                        <button
+                          v-for="l in letters(k.options)"
+                          :key="l"
+                          type="button"
+                          :disabled="locked"
+                          class="h-7 w-7 rounded-md border text-xs font-bold"
+                          :class="
+                            k.correct?.includes(l)
+                              ? 'border-success bg-success text-white'
+                              : 'border-border bg-surface text-fg'
+                          "
+                          :aria-pressed="!!k.correct?.includes(l)"
+                          :data-testid="`key-opt-${k.no}-${l}`"
+                          :title="t('fileTest.multiHint')"
+                          @click="toggleCorrect(k, l, $event)"
+                        >
+                          {{ l }}
+                        </button>
+                        <select
+                          :value="k.options ?? 4"
+                          :disabled="locked"
+                          class="ml-1 rounded border border-border bg-surface px-1 py-0.5 text-xs text-fg-muted"
+                          :aria-label="t('fileTest.optionsCount')"
+                          :data-testid="`key-options-${k.no}`"
+                          @change="
+                            setOptions(k, Number(($event.target as HTMLSelectElement).value))
+                          "
+                        >
+                          <option v-for="n in [2, 3, 4, 5, 6]" :key="n" :value="n">{{ n }}</option>
+                        </select>
+                      </div>
+                      <input
+                        v-else
+                        :value="acceptedText(k)"
+                        :disabled="locked"
+                        class="w-full min-w-24 rounded border border-border bg-surface px-2 py-1 text-fg"
+                        :placeholder="t('fileTest.acceptedPlaceholder')"
+                        :aria-label="t('fileTest.answer')"
+                        :data-testid="`key-short-${k.no}`"
+                        @change="setAccepted(k, ($event.target as HTMLInputElement).value)"
+                      />
+                    </td>
+                    <td class="px-1 py-1">
+                      <input
+                        :value="k.points"
+                        :disabled="locked"
+                        type="text"
+                        inputmode="decimal"
+                        class="w-14 rounded border border-border bg-surface px-1 py-1 text-fg"
+                        :aria-label="t('fileTest.points')"
+                        :data-testid="`key-points-${k.no}`"
+                        @change="setPoints(k, ($event.target as HTMLInputElement).value)"
+                      />
+                    </td>
+                    <td class="px-1 py-1">
+                      <BaseButton
+                        v-if="!locked"
+                        variant="ghost"
+                        size="sm"
+                        :aria-label="t('fileTest.removeRow')"
+                        :title="t('fileTest.removeRow')"
+                        :data-testid="`key-remove-${k.no}`"
+                        @click="removeRow(i)"
+                      >
+                        <Trash2 class="h-4 w-4" aria-hidden="true" />
+                      </BaseButton>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+              <p v-if="!current.key.length" class="py-6 text-center text-sm text-fg-muted">
+                {{ t('fileTest.keyEmpty') }}
+              </p>
+            </div>
             <BaseButton
               v-if="!locked"
               variant="ghost"
               size="sm"
-              class="ml-auto"
-              data-testid="variant-remove"
-              @click="removeVariant(current.letter)"
+              data-testid="key-add"
+              @click="addRow"
             >
-              <Trash2 class="h-4 w-4" aria-hidden="true" /> {{ t('fileTest.removeVariant') }}
+              <Plus class="h-4 w-4" aria-hidden="true" /> {{ t('fileTest.addRow') }}
             </BaseButton>
-          </div>
-
-          <div v-if="!locked" class="space-y-2 rounded-lg border border-border p-3">
-            <p class="text-xs font-medium text-fg">{{ t('fileTest.quick') }}</p>
-            <textarea
-              v-model="pasteText"
-              rows="3"
-              class="w-full rounded-lg border border-border bg-surface px-3 py-2 font-mono text-sm text-fg"
-              placeholder="1-C 2-A 3-25 4-B,D 5-12|12.5"
-              data-testid="key-paste-text"
-            />
-            <div class="flex flex-wrap items-center gap-3 text-xs text-fg-muted">
-              <label class="flex items-center gap-1">
-                {{ t('fileTest.defOptions') }}
-                <select
-                  v-model.number="defaults.options"
-                  class="rounded border border-border bg-surface px-1 py-0.5 text-fg"
-                  data-testid="key-def-options"
-                >
-                  <option v-for="n in [2, 3, 4, 5, 6]" :key="n" :value="n">{{ n }}</option>
-                </select>
-              </label>
-              <label class="flex items-center gap-1">
-                {{ t('fileTest.defPoints') }}
-                <input
-                  v-model.number="defaults.points"
-                  type="number"
-                  min="0.1"
-                  step="0.1"
-                  class="w-16 rounded border border-border bg-surface px-1 py-0.5 text-fg"
-                  data-testid="key-def-points"
-                />
-              </label>
-              <BaseButton size="sm" data-testid="key-paste-apply" @click="applyPaste">
-                {{ t('fileTest.apply') }}
-              </BaseButton>
-              <label class="ml-auto flex items-center gap-1">
-                {{ t('fileTest.count') }}
-                <input
-                  :value="current.key.length"
-                  type="number"
-                  min="0"
-                  :max="MAX_ITEMS"
-                  class="w-16 rounded border border-border bg-surface px-1 py-0.5 text-fg"
-                  data-testid="key-count"
-                  @change="setCount(Number(($event.target as HTMLInputElement).value))"
-                />
-              </label>
-            </div>
-            <ul
-              v-if="pasteMsg?.errors.length"
-              class="list-disc space-y-0.5 pl-5 text-xs text-danger"
-              data-testid="key-paste-errors"
-            >
-              <li v-for="(e, i) in pasteMsg.errors" :key="i">{{ e }}</li>
-            </ul>
-            <ul
-              v-if="pasteMsg?.warnings.length"
-              class="list-disc space-y-0.5 pl-5 text-xs text-warning"
-              data-testid="key-paste-warnings"
-            >
-              <li v-for="(e, i) in pasteMsg.warnings" :key="i">{{ e }}</li>
-            </ul>
-          </div>
-
-          <div class="max-h-[60vh] overflow-auto" data-testid="key-grid">
-            <table class="w-full text-sm">
-              <thead class="sticky top-0 bg-surface text-xs text-fg-muted">
-                <tr>
-                  <th class="w-8 px-1 py-1 text-left">№</th>
-                  <th class="px-1 py-1 text-left">{{ t('fileTest.type') }}</th>
-                  <th class="px-1 py-1 text-left">{{ t('fileTest.answer') }}</th>
-                  <th class="w-16 px-1 py-1 text-left">{{ t('fileTest.points') }}</th>
-                  <th class="w-8" />
-                </tr>
-              </thead>
-              <tbody>
-                <tr
-                  v-for="(k, i) in current.key"
-                  :key="k.no"
-                  class="border-t border-border align-top"
-                  :class="incomplete(k) ? 'bg-warning-soft' : ''"
-                  :data-testid="`key-row-${k.no}`"
-                >
-                  <td class="px-1 py-1.5 font-semibold tabular-nums">{{ k.no }}</td>
-                  <td class="px-1 py-1">
-                    <select
-                      :value="k.type"
-                      :disabled="locked"
-                      class="rounded border border-border bg-surface px-1 py-1 text-fg"
-                      :data-testid="`key-type-${k.no}`"
-                      @change="setType(k, ($event.target as HTMLSelectElement).value as never)"
-                    >
-                      <option value="choice">{{ t('fileTest.choice') }}</option>
-                      <option value="short">{{ t('fileTest.short') }}</option>
-                    </select>
-                  </td>
-                  <td class="px-1 py-1">
-                    <div v-if="k.type === 'choice'" class="flex flex-wrap items-center gap-1">
-                      <button
-                        v-for="l in letters(k.options)"
-                        :key="l"
-                        type="button"
-                        :disabled="locked"
-                        class="h-7 w-7 rounded-md border text-xs font-bold"
-                        :class="
-                          k.correct?.includes(l)
-                            ? 'border-success bg-success text-white'
-                            : 'border-border bg-surface text-fg'
-                        "
-                        :aria-pressed="!!k.correct?.includes(l)"
-                        :data-testid="`key-opt-${k.no}-${l}`"
-                        @click="toggleCorrect(k, l)"
-                      >
-                        {{ l }}
-                      </button>
-                      <select
-                        :value="k.options ?? 4"
-                        :disabled="locked"
-                        class="ml-1 rounded border border-border bg-surface px-1 py-0.5 text-xs text-fg-muted"
-                        :aria-label="t('fileTest.optionsCount')"
-                        :data-testid="`key-options-${k.no}`"
-                        @change="setOptions(k, Number(($event.target as HTMLSelectElement).value))"
-                      >
-                        <option v-for="n in [2, 3, 4, 5, 6]" :key="n" :value="n">{{ n }}</option>
-                      </select>
-                    </div>
-                    <input
-                      v-else
-                      :value="acceptedText(k)"
-                      :disabled="locked"
-                      class="w-full rounded border border-border bg-surface px-2 py-1 text-fg"
-                      :placeholder="t('fileTest.acceptedPlaceholder')"
-                      :data-testid="`key-short-${k.no}`"
-                      @change="setAccepted(k, ($event.target as HTMLInputElement).value)"
-                    />
-                  </td>
-                  <td class="px-1 py-1">
-                    <input
-                      :value="k.points"
-                      :disabled="locked"
-                      type="text"
-                      inputmode="decimal"
-                      class="w-16 rounded border border-border bg-surface px-1 py-1 text-fg"
-                      :data-testid="`key-points-${k.no}`"
-                      @change="setPoints(k, ($event.target as HTMLInputElement).value)"
-                    />
-                  </td>
-                  <td class="px-1 py-1">
-                    <BaseButton
-                      v-if="!locked"
-                      variant="ghost"
-                      size="sm"
-                      :aria-label="t('fileTest.removeRow')"
-                      :data-testid="`key-remove-${k.no}`"
-                      @click="removeRow(i)"
-                    >
-                      <Trash2 class="h-4 w-4" aria-hidden="true" />
-                    </BaseButton>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-            <p v-if="!current.key.length" class="py-6 text-center text-sm text-fg-muted">
-              {{ t('fileTest.keyEmpty') }}
-            </p>
-          </div>
-          <BaseButton
-            v-if="!locked"
-            variant="secondary"
-            size="sm"
-            data-testid="key-add"
-            @click="addRow"
-          >
-            <Plus class="h-4 w-4" aria-hidden="true" /> {{ t('fileTest.addRow') }}
-          </BaseButton>
-        </section>
+          </section>
+        </template>
       </div>
 
-      <div v-if="!locked" class="flex flex-wrap items-center gap-3" data-testid="filetest-savebar">
-        <BaseButton :loading="saving" :disabled="!dirty" data-testid="filetest-save" @click="save">
+      <p
+        v-if="mismatch"
+        class="mt-3 flex items-start gap-2 rounded-lg border border-danger/30 bg-danger-soft px-3 py-2 text-sm text-danger"
+        data-testid="filetest-mismatch"
+      >
+        <CircleAlert class="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+        <span>{{ mismatch }}</span>
+      </p>
+
+      <div
+        v-if="!locked"
+        class="sticky bottom-14 z-10 mt-3 flex items-center gap-3 rounded-xl border px-3 py-2 shadow-lg lg:bottom-0"
+        :class="dirty ? 'border-warning/40 bg-warning-soft' : 'border-border bg-surface'"
+        data-testid="filetest-savebar"
+      >
+        <span
+          class="min-w-0 flex-1 text-sm"
+          :class="dirty ? 'text-warning' : 'text-fg-muted'"
+          :data-testid="dirty ? 'filetest-dirty' : undefined"
+        >
+          {{ dirty ? t('fileTest.unsaved') : t('fileTest.allSaved') }}
+        </span>
+        <BaseButton
+          :variant="dirty ? 'primary' : 'secondary'"
+          :loading="saving"
+          :disabled="!dirty"
+          data-testid="filetest-save"
+          @click="save"
+        >
           {{ t('fileTest.save') }}
         </BaseButton>
-        <span v-if="dirty" class="text-sm text-warning" data-testid="filetest-dirty">
-          {{ t('fileTest.unsaved') }}
-        </span>
       </div>
     </template>
   </div>

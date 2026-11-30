@@ -1,6 +1,29 @@
 import { describe, expect, it, vi } from 'vitest'
 import { ApiError, toApiError } from '@/api/errors'
-import { applyServerErrors, errorMessage } from './errors'
+import { applyServerErrors, detailedErrorMessage, errorMessage } from './errors'
+
+describe('detailedErrorMessage', () => {
+  const t = (k: string) => (k === 'errors.codes.VALIDATION_ERROR' ? 'Umumiy' : k)
+  it('400: details xabarlari (takrorsiz) umumiy matn o`rniga', () => {
+    const e = new ApiError('VALIDATION_ERROR', 'Matematika: fayl testi to`liq emas', 400, [
+      { path: 'fileTest', message: 'A varianti: fayl yuklanmagan' },
+      { path: 'fileTest', message: 'A varianti: fayl yuklanmagan' },
+      { path: 'fileTest', message: 'B varianti: kalit bo`sh' },
+    ])
+    expect(detailedErrorMessage(e, t)).toBe('A varianti: fayl yuklanmagan\nB varianti: kalit bo`sh')
+  })
+  it('409: details yo`q bo`lsa server xabari; boshqa kodlarda umumiy tarjima', () => {
+    expect(detailedErrorMessage(new ApiError('CONFLICT', 'Bekor qilingan imtihon', 409), t)).toBe(
+      'Bekor qilingan imtihon',
+    )
+    expect(detailedErrorMessage(new ApiError('VALIDATION_ERROR', 'Request failed', 400), t)).toBe(
+      'Umumiy',
+    )
+    expect(detailedErrorMessage(new ApiError('FORBIDDEN', 'x', 403), t)).toBe(
+      errorMessage(new ApiError('FORBIDDEN', 'x', 403), t),
+    )
+  })
+})
 
 describe('applyServerErrors', () => {
   it("details ni maydonlarga bog'laydi", () => {

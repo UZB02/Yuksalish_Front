@@ -12,6 +12,20 @@ export function errorMessage(e: unknown, t: Translate): string {
 }
 
 /**
+ * 400/409 da serverning aniq sababini ko'rsatadi (masalan "A varianti: fayl yuklanmagan"):
+ * details xabarlari (takrorsiz, 3 tagacha), bo'lmasa server xabari. Boshqa holatlarda errorMessage.
+ */
+export function detailedErrorMessage(e: unknown, t: Translate): string {
+  if (isApiError(e) && (e.code === 'VALIDATION_ERROR' || e.code === 'CONFLICT')) {
+    const list = [...new Set(e.details.map((d) => d.message).filter(Boolean))]
+    if (list.length) return list.slice(0, 3).join('\n') + (list.length > 3 ? '\n…' : '')
+    if (e.message && e.message !== 'Request failed' && !/^Request failed/.test(e.message))
+      return e.message
+  }
+  return errorMessage(e, t)
+}
+
+/**
  * Serverdan kelgan details ([{path, message}]) ni forma maydonlariga bog'laydi.
  * Qaytaradi: maydonga bog'lanmagan (umumiy) xato bormi.
  */

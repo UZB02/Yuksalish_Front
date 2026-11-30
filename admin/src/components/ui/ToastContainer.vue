@@ -37,7 +37,7 @@ const colors = {
           class="mt-0.5 h-5 w-5 shrink-0"
           :class="colors[item.kind]"
         />
-        <p class="flex-1 text-sm text-fg">{{ item.message }}</p>
+        <p class="flex-1 whitespace-pre-line text-sm text-fg">{{ item.message }}</p>
         <button
           type="button"
           class="rounded p-0.5 text-fg-muted hover:text-fg"
