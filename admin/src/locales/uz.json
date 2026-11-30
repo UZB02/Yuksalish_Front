@@ -2819,6 +2819,25 @@
     "readOnly": "Faqat ko'rish",
     "globalReadOnly": "Umumiy fanlarni faqat superadmin o'zgartiradi"
   },
+  "absenceGuard": {
+    "excused": "Sababli yo'q",
+    "unexcused": "Sababsiz yo'q",
+    "badge": "Yo'q",
+    "gradeLocked": "{kind} — baho qo'yib bo'lmaydi",
+    "scoreLocked": "{kind} — xulq bahosi qo'yib bo'lmaydi",
+    "gradeLockedHint": "O'quvchi bu darsda yo'q ({kind}). Mavjud bahoni faqat o'chirish mumkin.",
+    "removeGrade": "Bahoni o'chirish",
+    "undoRemove": "Bekor qilish",
+    "rejectedTitle": "Saqlanmadi: {n} ta o'quvchi yo'q, hech narsa yozilmadi",
+    "rejectedHint": "Yo'q o'quvchilarni davomatda tekshiring yoki ularning qatorini bo'sh qoldirib qayta saqlang.",
+    "warningTitle": "Yo'q deb belgilangan o'quvchilarda shu kuni baho bor",
+    "warningHint": "Baholar reytingga kirmaydi; kerak bo'lsa o'qituvchi o'chiradi.",
+    "warningGrade": "{name} — {subject} ({lesson}-dars)",
+    "warningGradeDaily": "{name} — {subject}",
+    "warningScore": "{name} — xulq bahosi",
+    "warningMore": "va yana {n} ta",
+    "warningToast": "Davomat saqlandi. {n} ta yo'q o'quvchida shu kuni baho bor"
+  },
   "grading": {
     "title": "Baholash",
     "description": "Fan baholari (2–5) va xulq bahosi (0–100)",

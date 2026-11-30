@@ -1248,6 +1248,24 @@ export interface AttendanceBulkPayload {
   items: AttendanceBulkItem[]
 }
 
+/**
+ * Davomat saqlangach: yo'q qilingan o'quvchining shu kundagi mavjud baholari (o'chirilmaydi).
+ * kind 'grade' - fan bahosi (subject, lessonNo; 0 - kunlik), 'score' - xulq bahosi.
+ */
+export interface AttendanceWarning {
+  studentId: string
+  fullName: string
+  kind: 'grade' | 'score'
+  subject?: string
+  lessonNo: number
+}
+
+export interface AttendanceBulkResult extends BulkScoresResult {
+  warnings?: AttendanceWarning[]
+}
+
+export type AttendanceUpdateResult = AttendanceRecord & { warnings?: AttendanceWarning[] }
+
 export interface AttendanceUpdatePayload {
   statusId?: string
   subjectId?: string

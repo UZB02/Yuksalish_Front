@@ -45,6 +45,34 @@ export function applyServerErrors(
   return true
 }
 
+export interface BulkItemError {
+  studentId: string
+  message: string
+}
+
+/**
+ * Ommaviy saqlash 400 da details [{path: 'items.<studentId>', message}] ni ro'yxatga aylantiradi
+ * (masalan, yo'q o'quvchilar). `items.<id>` bo'lmagan detallar tashlanadi.
+ */
+export function bulkItemErrors(e: unknown): BulkItemError[] {
+  if (!isApiError(e) || e.code !== 'VALIDATION_ERROR') return []
+  const out: BulkItemError[] = []
+  for (const d of e.details) {
+    const m = /^items.([^.]+)$/.exec(d.path)
+    if (m) out.push({ studentId: m[1]!, message: d.message })
+  }
+  return out
+}
+
+/**
+ * Baho/xulq saqlash xatosi: ommaviy rad etishda server xulosasi (ro'yxat alohida blokda),
+ * bitta saqlashda serverning aniq xabari (masalan, "O'quvchi bu darsda yo'q ..."), aks holda umumiy.
+ */
+export function saveErrorMessage(e: unknown, t: Translate): string {
+  if (isApiError(e) && bulkItemErrors(e).length && e.message) return e.message
+  return detailedErrorMessage(e, t)
+}
+
 export function isConflictOrValidation(e: unknown): e is ApiError {
   return isApiError(e) && (e.code === 'CONFLICT' || e.code === 'VALIDATION_ERROR')
 }

@@ -1,6 +1,9 @@
 import { computed, ref } from 'vue'
+import { isApiError } from '@/api/errors'
 import { scoresApi } from '@/api/scores.api'
 import type { BehaviorType, BulkScoreItem, ScoringSettings, ScoringSheetStudent } from '@/api/types'
+import { dayAbsence, loadAbsenceMap, type AbsenceCategory } from '@/utils/absence'
+import { bulkItemErrors, type BulkItemError } from '@/utils/errors'
 import {
   DEFAULT_SCORING,
   draftsEqual,
@@ -27,6 +30,8 @@ export interface SheetRow extends BulkRow<RowDraft> {
   scoresCount: number
   /** Ball xulq turidan avtomatik qo'yilgan (qo'lda o'zgartirilmagan). Serverdan kelganlar — false */
   autoFilled: boolean
+  /** Kun bo'yi yo'q (davomat): xulq bahosi qo'yib bo'lmaydi */
+  absent: AbsenceCategory | null
 }
 
 const emptyDraft = (): RowDraft => ({ value: '', behaviorTypeId: null, comment: '' })
@@ -50,6 +55,7 @@ function toRow(s: ScoringSheetStudent): SheetRow {
     dayScore: s.dayScore,
     scoresCount: s.scoresCount,
     autoFilled: false,
+    absent: null,
     baseline: { ...d },
     draft: { ...d },
     serverError: null,
@@ -73,6 +79,8 @@ export function useScoringSheet(
   const loading = ref(false)
   const loadError = ref<unknown>(null)
   const saving = ref(false)
+  /** Ommaviy saqlashda server rad etgan o'quvchilar (kun bo'yi yo'q va h.k.) */
+  const bulkErrors = ref<BulkItemError[]>([])
   let requestId = 0
   const penaltyCtx = (): PenaltyContext => ({
     enabled: getPenaltyEnabled(),
@@ -96,11 +104,17 @@ export function useScoringSheet(
     loading.value = true
     loadError.value = null
     try {
-      const sheet = await scoresApi.sheet(getClassId(), date.value)
+      const classId = getClassId()
+      const [sheet, absence] = await Promise.all([
+        scoresApi.sheet(classId, date.value),
+        loadAbsenceMap(classId, date.value),
+      ])
       if (current !== requestId) return
       className.value = sheet.class.name
       settings.value = sheet.settings
-      core.replaceRows(sheet.students.map(toRow), !!opts.keepDirty)
+      const fresh = sheet.students.map(toRow)
+      for (const r of fresh) r.absent = dayAbsence(absence.get(r.studentId))
+      core.replaceRows(fresh, !!opts.keepDirty)
     } catch (e) {
       if (current === requestId) loadError.value = e
     } finally {
@@ -114,7 +128,8 @@ export function useScoringSheet(
    */
   function patch(key: string, change: Partial<RowDraft>) {
     const row = rows.value.find((r) => r.studentId === key)
-    if (!row || !row.editable) return
+    if (!row || !row.editable || row.absent) return
+    bulkErrors.value = []
     const next = { ...change }
     let auto = row.autoFilled
     if (change.value !== undefined) {
@@ -182,12 +197,24 @@ export function useScoringSheet(
     if (!canSave.value) return null
     const items = buildItems()
     saving.value = true
+    bulkErrors.value = []
     try {
       const result = await scoresApi.bulk({ classId: getClassId(), date: date.value, items })
       core.applyBulkResult(new Set(items.map((i) => i.studentId)), result.failed)
       // Server maydonlarini (id, dayScore, editable) yangilaymiz; xatoli qoralamalar saqlanadi.
       await load({ keepDirty: true })
       return result
+    } catch (e) {
+      // Bitta yo'q o'quvchi bo'lsa butun so'rov 400: qaysi qatorlar ekanini belgilaymiz.
+      if (isApiError(e)) {
+        const list = bulkItemErrors(e)
+        bulkErrors.value = list
+        for (const it of list) {
+          const row = rows.value.find((r) => r.studentId === it.studentId)
+          if (row) row.serverError = it.message
+        }
+      }
+      throw e
     } finally {
       saving.value = false
     }
@@ -201,6 +228,7 @@ export function useScoringSheet(
     loading,
     loadError,
     saving,
+    bulkErrors,
     selected,
     load,
     isDirty,

@@ -15,6 +15,7 @@ import {
   validateAttendanceDraft,
   type AttendanceDraft,
 } from '@/utils/attendance'
+import { warningLines } from '@/utils/absence'
 import { errorMessage } from '@/utils/errors'
 import { formatDate } from '@/utils/format'
 
@@ -77,12 +78,18 @@ async function save() {
   serverError.value = ''
   try {
     const minutes = draft.value.minutesLate.trim()
-    await attendanceApi.update(props.record.id, {
+    const res = await attendanceApi.update(props.record.id, {
       statusId: draft.value.statusId!,
       minutesLate: isLate.value && minutes !== '' ? Number(minutes) : null,
       note: draft.value.note.trim() === '' ? null : draft.value.note.trim(),
     })
     toast.success(t('attendance.updated'))
+    if (res.warnings?.length) {
+      const lines = warningLines(res.warnings, t)
+      toast.info(
+        [t('absenceGuard.warningTitle'), ...lines, t('absenceGuard.warningHint')].join('\n'),
+      )
+    }
     emit('saved')
     emit('close')
   } catch (e) {

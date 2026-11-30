@@ -8,6 +8,7 @@ import type { BehaviorType } from '@/api/types'
 import BulkPanel from '@/components/scoring/BulkPanel.vue'
 import ScoreRow from '@/components/scoring/ScoreRow.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
+import BulkRejectList from '@/components/ui/BulkRejectList.vue'
 import StickySaveBar from '@/components/ui/StickySaveBar.vue'
 import BaseCheckbox from '@/components/ui/BaseCheckbox.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
@@ -17,7 +18,7 @@ import { useConfirm } from '@/composables/useConfirm'
 import { useDirtySource } from '@/composables/useDirtyRegistry'
 import { useScoringSheet } from '@/composables/useScoringSheet'
 import { useToast } from '@/composables/useToast'
-import { errorMessage } from '@/utils/errors'
+import { errorMessage, saveErrorMessage } from '@/utils/errors'
 import { dateBounds, pruneSelection, shiftDate, todayTashkent } from '@/utils/scoring'
 
 const { t } = useI18n()
@@ -103,7 +104,7 @@ async function save() {
       toast.error(t('scoring.savedPartial', { ok: res.created + res.updated, failed }))
     else toast.success(t('scoring.saved', { n: res.created + res.updated }))
   } catch (e) {
-    toast.error(errorMessage(e, t))
+    toast.error(saveErrorMessage(e, t))
   }
 }
 
@@ -280,6 +281,7 @@ watch(classId, async () => {
     <p v-if="visible.length === 0" class="py-8 text-center text-sm text-fg-muted">
       {{ t('scoring.noMatches') }}
     </p>
+    <BulkRejectList :items="sheet.bulkErrors.value" />
     <ul class="space-y-3 pb-28">
       <ScoreRow
         v-for="(row, i) in visible"

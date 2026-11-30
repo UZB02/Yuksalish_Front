@@ -12,6 +12,7 @@ import {
   type DraftErrors,
   type RowDraft,
 } from '@/utils/scoring'
+import AbsenceBadge from '@/components/ui/AbsenceBadge.vue'
 import AvatarImage from '@/components/ui/AvatarImage.vue'
 import BaseCheckbox from '@/components/ui/BaseCheckbox.vue'
 import BehaviorChips from './BehaviorChips.vue'
@@ -40,6 +41,9 @@ const { t } = useI18n()
 
 const quick = computed(() => quickScores(props.settings))
 const locked = computed(() => props.status === 'locked')
+// Kun bo'yi yo'q o'quvchi: xulq bahosi qo'yib bo'lmaydi
+const absent = computed(() => props.row.absent)
+const off = computed(() => locked.value || !!absent.value)
 const commentRequired = computed(() => isCommentRequired(props.row.draft, props.settings))
 const area = ref<HTMLTextAreaElement | null>(null)
 // Ball bo'sh va jarimali tur tanlangan: ball o'rnida "−N" ko'rsatiladi (faqat jarima qaydi)
@@ -95,7 +99,7 @@ const border = computed(
       <BaseCheckbox
         class="pt-1"
         :model-value="selected"
-        :disabled="locked"
+        :disabled="off"
         :aria-label="t('scoring.selectRow', { name: row.fullName })"
         @update:model-value="emit('select', row.studentId, $event)"
       />
@@ -109,6 +113,7 @@ const border = computed(
             </div>
           </div>
           <div class="flex items-center gap-2 text-xs">
+            <AbsenceBadge v-if="absent" :category="absent" target="score" />
             <span
               v-if="row.dayScore !== null"
               class="rounded-full bg-surface-muted px-2 py-0.5 text-fg-muted"
@@ -152,7 +157,7 @@ const border = computed(
               :min="settings.minScore"
               :max="settings.maxScore"
               :quick="quick"
-              :disabled="locked"
+              :disabled="off"
               :invalid="!!errors.value && showErrors"
               :penalty="rowPenalty"
               :index="index"
@@ -168,7 +173,7 @@ const border = computed(
             <BehaviorChips
               :types="types"
               :model-value="row.draft.behaviorTypeId"
-              :disabled="locked"
+              :disabled="off"
               :invalid="!!errors.behavior && showErrors"
               :label="`${t('scoring.behaviorType')}: ${row.fullName}`"
               @update:model-value="emit('patch', row.studentId, { behaviorTypeId: $event })"
@@ -187,7 +192,7 @@ const border = computed(
                 ref="area"
                 rows="1"
                 :value="row.draft.comment"
-                :disabled="locked"
+                :disabled="off"
                 :maxlength="COMMENT_MAX + 50"
                 :aria-label="`${t('scoring.comment')}: ${row.fullName}`"
                 :aria-required="commentRequired"

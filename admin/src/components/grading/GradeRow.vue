@@ -8,6 +8,7 @@ import {
   type GradeSheetRow,
 } from '@/composables/useGradeSheet'
 import { GRADE_COMMENT_MAX, type GradeDraft, type GradeDraftErrors } from '@/utils/grades'
+import AbsenceBadge from '@/components/ui/AbsenceBadge.vue'
 import AvatarImage from '@/components/ui/AvatarImage.vue'
 import GradeButtons from './GradeButtons.vue'
 
@@ -22,6 +23,12 @@ const emit = defineEmits<{ patch: [studentId: string, change: Partial<GradeDraft
 const { t } = useI18n()
 
 const locked = computed(() => props.status === 'locked')
+// Yo'q o'quvchi: tahrir yopiq (faqat mavjud bahoni o'chirish mumkin)
+const absent = computed(() => props.row.absent)
+const inputOff = computed(() => locked.value || !!absent.value)
+const absentKind = computed(() =>
+  t(absent.value === 'absent_unexcused' ? 'absenceGuard.unexcused' : 'absenceGuard.excused'),
+)
 const toDelete = computed(() => props.status === 'dirty' && isPendingDelete(props.row))
 // Izoh maydoni ixtiyoriy: izoh bor bo'lsa ochiq, aks holda tugma orqali ochiladi.
 const commentOpen = ref(props.row.draft.comment !== '')
@@ -52,6 +59,7 @@ const errText = (key?: string) =>
         </div>
       </div>
       <div class="flex flex-wrap items-center gap-2 text-xs">
+        <AbsenceBadge v-if="absent" :category="absent" target="grade" />
         <span
           v-if="row.gradeId && status !== 'dirty'"
           class="rounded-full bg-success-soft px-2 py-0.5 text-success"
@@ -88,7 +96,7 @@ const errText = (key?: string) =>
     <GradeButtons
       class="mt-3"
       :model-value="row.draft.value"
-      :disabled="locked"
+      :disabled="inputOff"
       :invalid="!!errText(errors.value)"
       :name="row.fullName"
       @update:model-value="emit('patch', row.studentId, { value: $event })"
@@ -96,10 +104,27 @@ const errText = (key?: string) =>
     <p v-if="errText(errors.value)" class="mt-1 text-xs text-danger" role="alert">
       {{ errText(errors.value) }}
     </p>
+    <div v-if="absent" class="mt-2 flex flex-wrap items-center gap-2 text-xs text-fg-muted">
+      <span data-testid="absent-hint">{{
+        t('absenceGuard.gradeLockedHint', { kind: absentKind })
+      }}</span>
+      <button
+        v-if="row.gradeId && !locked"
+        type="button"
+        class="inline-flex items-center gap-1 rounded-md border border-border px-2 py-1 text-fg hover:bg-surface-muted"
+        data-testid="absent-remove"
+        @click="
+          emit('patch', row.studentId, toDelete ? { value: row.baseline.value } : { value: null })
+        "
+      >
+        <Trash2 v-if="!toDelete" class="h-3.5 w-3.5" aria-hidden="true" />
+        {{ toDelete ? t('absenceGuard.undoRemove') : t('absenceGuard.removeGrade') }}
+      </button>
+    </div>
 
     <div class="mt-2">
       <button
-        v-if="!showComment && !locked"
+        v-if="!showComment && !inputOff"
         type="button"
         class="inline-flex items-center gap-1 text-xs text-primary-700 hover:underline"
         @click="commentOpen = true"
@@ -112,7 +137,7 @@ const errText = (key?: string) =>
           :id="`gc-${row.studentId}`"
           :value="row.draft.comment"
           rows="2"
-          :disabled="locked"
+          :disabled="inputOff"
           :placeholder="t('grading.commentPlaceholder')"
           class="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-fg focus:border-primary-500 disabled:opacity-70"
           @input="

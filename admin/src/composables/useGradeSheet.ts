@@ -1,5 +1,5 @@
 import { computed, ref } from 'vue'
-import { toApiError } from '@/api/errors'
+import { isApiError, toApiError } from '@/api/errors'
 import { gradesApi } from '@/api/grades.api'
 import type {
   BulkGradeItem,
@@ -13,6 +13,8 @@ import {
   type GradeDraft,
   type GradeDraftErrors,
 } from '@/utils/grades'
+import { gradeAbsence, loadAbsenceMap, type AbsenceCategory } from '@/utils/absence'
+import { bulkItemErrors, type BulkItemError } from '@/utils/errors'
 import { todayTashkent } from '@/utils/scoring'
 import { useBulkRows, type BulkRow } from './useBulkRows'
 
@@ -27,6 +29,8 @@ export interface GradeSheetRow extends BulkRow<GradeDraft> {
   gradeId: string | null
   /** Baho qo'ygan o'qituvchi (ma'lumot uchun) */
   gradedBy: string | null
+  /** O'quvchi shu dars/kunda yo'q (davomat): yangi baho qo'yib bo'lmaydi, mavjudini o'chirish mumkin */
+  absent: AbsenceCategory | null
 }
 
 const emptyDraft = (): GradeDraft => ({ value: null, comment: '' })
@@ -51,6 +55,7 @@ export function toGradeRow(s: GradeSheetStudent): GradeSheetRow {
     photo: s.photo ?? null,
     gradeId: s.grade?.id ?? null,
     gradedBy: s.grade?.teacher.fullName ?? null,
+    absent: null,
     editable: s.grade ? s.grade.editable : true,
     baseline: { ...d },
     draft: { ...d },
@@ -77,6 +82,8 @@ export function useGradeSheet(getClassId: () => string, getSubjectId: () => stri
   const lessonNo = ref<number | null>(0)
   const lessons = ref<GradeSheetLesson[]>([])
   const hasTimetable = ref(false)
+  /** Ommaviy saqlashda server rad etgan o'quvchilar (yo'q o'quvchi va h.k.) */
+  const bulkErrors = ref<BulkItemError[]>([])
   let requestId = 0
 
   const core = useBulkRows<GradeDraft, GradeSheetRow>({
@@ -101,7 +108,10 @@ export function useGradeSheet(getClassId: () => string, getSubjectId: () => stri
     loading.value = true
     loadError.value = null
     try {
-      const sheet = await gradesApi.sheet(classId, subjectId, date.value, requestedLesson.value)
+      const [sheet, absence] = await Promise.all([
+        gradesApi.sheet(classId, subjectId, date.value, requestedLesson.value),
+        loadAbsenceMap(classId, date.value),
+      ])
       if (current !== requestId) return
       className.value = sheet.class.name
       subjectName.value = sheet.subject.name
@@ -110,12 +120,30 @@ export function useGradeSheet(getClassId: () => string, getSubjectId: () => stri
       lessonNo.value = sheet.lessonNo
       lessons.value = sheet.lessons ?? []
       hasTimetable.value = !!sheet.hasTimetable
-      core.replaceRows(sheet.students.map(toGradeRow), !!opts.keepDirty)
+      const fresh = sheet.students.map(toGradeRow)
+      for (const r of fresh) r.absent = gradeAbsence(absence.get(r.studentId), sheet.lessonNo ?? 0)
+      core.replaceRows(fresh, !!opts.keepDirty)
     } catch (e) {
       if (current === requestId) loadError.value = e
     } finally {
       if (current === requestId) loading.value = false
     }
+  }
+
+  /** Yo'q o'quvchida faqat mavjud bahoni o'chirish (value: null) yoki o'chirishni bekor qilish mumkin. */
+  function patch(key: string, change: Partial<GradeDraft>) {
+    const row = rows.value.find((r) => r.studentId === key)
+    if (row?.absent) {
+      const clears = change.value === null
+      const undoes = change.value !== undefined && change.value === row.baseline.value
+      if (row.gradeId === null || (!clears && !undoes)) return
+      change = { value: change.value }
+    }
+    bulkErrors.value = []
+    core.patch(key, change)
+  }
+  function applyToSelected(change: Partial<GradeDraft>) {
+    for (const r of rows.value) if (core.selected.has(r.studentId)) patch(r.studentId, change)
   }
 
   const errorsOf = (r: GradeSheetRow): GradeDraftErrors =>
@@ -164,6 +192,7 @@ export function useGradeSheet(getClassId: () => string, getSubjectId: () => stri
     const items = buildItems()
     const deletions = core.validDirty().filter(isPendingDelete)
     saving.value = true
+    bulkErrors.value = []
     try {
       const result: GradeSaveResult = items.length
         ? await gradesApi
@@ -200,6 +229,17 @@ export function useGradeSheet(getClassId: () => string, getSubjectId: () => stri
       // Server maydonlarini (id, editable) yangilaymiz; xatoli qoralamalar saqlanadi.
       await load({ keepDirty: true })
       return result
+    } catch (e) {
+      // Bitta yo'q o'quvchi bo'lsa butun so'rov 400: qaysi qatorlar ekanini belgilaymiz.
+      if (isApiError(e)) {
+        const list = bulkItemErrors(e)
+        bulkErrors.value = list
+        for (const it of list) {
+          const row = rows.value.find((r) => r.studentId === it.studentId)
+          if (row) row.serverError = it.message
+        }
+      }
+      throw e
     } finally {
       saving.value = false
     }
@@ -233,8 +273,9 @@ export function useGradeSheet(getClassId: () => string, getSubjectId: () => stri
     buildItems,
     gradedCount,
     total,
-    patch: core.patch,
-    applyToSelected: core.applyToSelected,
+    bulkErrors,
+    patch,
+    applyToSelected,
     toggleSelect: core.toggleSelect,
     selectAll: core.selectAll,
     save,

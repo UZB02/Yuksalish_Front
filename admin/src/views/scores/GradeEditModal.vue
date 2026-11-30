@@ -55,7 +55,9 @@ async function save() {
     const mapped: Record<string, string> = {}
     if (isApiError(e))
       for (const d of e.details) mapped[d.path.split('.').pop() ?? d.path] = d.message
-    if (Object.keys(mapped).length) serverErrors.value = mapped
+    // Yo'q o'quvchi (studentId): maydon yo'q, shuning uchun server xabari toast da ko'rsatiladi
+    if (mapped.studentId) toast.error(mapped.studentId)
+    else if (Object.keys(mapped).length) serverErrors.value = mapped
     else toast.error(errorMessage(e, t))
   } finally {
     submitting.value = false

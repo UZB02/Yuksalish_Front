@@ -1,8 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { attendanceApi } from '@/api/attendance.api'
 import { scoresApi } from '@/api/scores.api'
 import type { BehaviorType, ScoringSettings, ScoringSheet, ScoringSheetStudent } from '@/api/types'
 import { useScoringSheet } from './useScoringSheet'
 
+vi.mock('@/api/attendance.api', () => ({
+  attendanceApi: { list: vi.fn() },
+}))
+const NO_ABSENCE = { items: [], meta: { page: 1, limit: 100, total: 0, totalPages: 1 } }
 vi.mock('@/api/scores.api', () => ({ scoresApi: { sheet: vi.fn(), bulk: vi.fn() } }))
 
 const settings: ScoringSettings = {
@@ -71,7 +76,24 @@ async function setup(students: ScoringSheetStudent[], s = settings, penaltyEnabl
 }
 
 describe('useScoringSheet', () => {
-  beforeEach(() => vi.clearAllMocks())
+  beforeEach(() => {
+    vi.clearAllMocks()
+    vi.mocked(attendanceApi.list).mockResolvedValue(NO_ABSENCE)
+  })
+
+  it('kun bo`yi yo`q o`quvchi: xulq bahosi yopiq', async () => {
+    vi.mocked(attendanceApi.list).mockResolvedValue({
+      ...NO_ABSENCE,
+      items: [{ studentId: '1', lessonNo: 0, status: { category: 'absent_unexcused' } } as never],
+    })
+    const sh = await setup([student('1'), student('2')])
+    expect(sh.rows.value[0]!.absent).toBe('absent_unexcused')
+    expect(sh.rows.value[1]!.absent).toBeNull()
+    sh.patch('1', { value: '80' })
+    expect(sh.rows.value[0]!.draft.value).toBe('')
+    sh.patch('2', { value: '80' })
+    expect(sh.rows.value[1]!.draft.value).toBe('80')
+  })
 
   it("yuklangach hech narsa o'zgargan emas, progress saqlangan baholarni sanaydi", async () => {
     const sh = await setup([scored('1', 90), student('2'), student('3')])

@@ -8,6 +8,7 @@ import { gradesApi } from '@/api/grades.api'
 import { subjectsApi } from '@/api/subjects.api'
 import type { GradeAssignment, GradeAssignments, SchoolClass, Subject } from '@/api/types'
 import BaseButton from '@/components/ui/BaseButton.vue'
+import BulkRejectList from '@/components/ui/BulkRejectList.vue'
 import StickySaveBar from '@/components/ui/StickySaveBar.vue'
 import BaseCheckbox from '@/components/ui/BaseCheckbox.vue'
 import BaseSelect from '@/components/ui/BaseSelect.vue'
@@ -17,7 +18,7 @@ import { useConfirm } from '@/composables/useConfirm'
 import { useDirtySource } from '@/composables/useDirtyRegistry'
 import { useGradeSheet } from '@/composables/useGradeSheet'
 import { useToast } from '@/composables/useToast'
-import { errorMessage } from '@/utils/errors'
+import { errorMessage, saveErrorMessage } from '@/utils/errors'
 import { dateBounds, shiftDate, todayTashkent } from '@/utils/scoring'
 import GradeRow from './GradeRow.vue'
 
@@ -196,7 +197,7 @@ async function save() {
     else if (res.deleted > 0) toast.success(t('grading.savedAndDeleted', { n: ok, d: res.deleted }))
     else toast.success(t('grading.saved', { n: ok }))
   } catch (e) {
-    toast.error(errorMessage(e, t))
+    toast.error(saveErrorMessage(e, t))
   }
 }
 
@@ -426,6 +427,7 @@ defineExpose({ hasUnsaved: sheet.hasUnsaved })
         <p v-if="visible.length === 0" class="py-8 text-center text-sm text-fg-muted">
           {{ t('scoring.noMatches') }}
         </p>
+        <BulkRejectList :items="sheet.bulkErrors.value" />
         <ul class="space-y-3 pb-28">
           <GradeRow
             v-for="row in visible"

@@ -4,6 +4,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { createI18n } from 'vue-i18n'
 import uz from '@/locales/uz.json'
+import { attendanceApi } from '@/api/attendance.api'
 import { gradesApi } from '@/api/grades.api'
 import type { GradeSheet, GradeSheetLesson, GradeSheetStudent } from '@/api/types'
 import { todayTashkent } from '@/utils/scoring'
@@ -11,6 +12,9 @@ import SubjectGradingPanel from './SubjectGradingPanel.vue'
 
 vi.mock('@/api/grades.api', () => ({
   gradesApi: { assignments: vi.fn(), sheet: vi.fn(), bulk: vi.fn() },
+}))
+vi.mock('@/api/attendance.api', () => ({
+  attendanceApi: { list: vi.fn() },
 }))
 vi.mock('@/api/classes.api', () => ({ classesApi: { list: vi.fn() } }))
 vi.mock('@/api/subjects.api', () => ({ subjectsApi: { list: vi.fn() } }))
@@ -63,6 +67,10 @@ async function mountPanel(query: Record<string, string> = {}) {
 const QUERY = { classId: 'c1', subjectId: 'eng' }
 
 beforeEach(() => {
+  vi.mocked(attendanceApi.list).mockResolvedValue({
+    items: [],
+    meta: { page: 1, limit: 100, total: 0, totalPages: 1 },
+  })
   vi.mocked(gradesApi.assignments).mockResolvedValue({
     mode: 'assigned',
     assignments: [

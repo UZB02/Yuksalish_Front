@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { attendanceApi } from '@/api/attendance.api'
 import { gradesApi } from '@/api/grades.api'
 import type { GradeSheet, GradeSheetStudent } from '@/api/types'
 import { gradeTo100, gradeTone, validateGradeDraft } from '@/utils/grades'
@@ -7,6 +8,11 @@ import { useGradeSheet } from './useGradeSheet'
 vi.mock('@/api/grades.api', () => ({
   gradesApi: { sheet: vi.fn(), bulk: vi.fn(), remove: vi.fn() },
 }))
+
+vi.mock('@/api/attendance.api', () => ({
+  attendanceApi: { list: vi.fn() },
+}))
+const NO_ABSENCE = { items: [], meta: { page: 1, limit: 100, total: 0, totalPages: 1 } }
 
 function student(id: string, over: Partial<GradeSheetStudent> = {}): GradeSheetStudent {
   return {
@@ -55,7 +61,63 @@ async function setup(students: GradeSheetStudent[]) {
 }
 
 describe('useGradeSheet', () => {
-  beforeEach(() => vi.clearAllMocks())
+  beforeEach(() => {
+    vi.clearAllMocks()
+    vi.mocked(attendanceApi.list).mockResolvedValue(NO_ABSENCE)
+  })
+
+  describe('yo`q o`quvchi (davomat)', () => {
+    const absentRec = (studentId: string, lessonNo: number) =>
+      ({ studentId, lessonNo, status: { category: 'absent_excused' } }) as never
+    const abs = (...r: ReturnType<typeof absentRec>[]) =>
+      vi.mocked(attendanceApi.list).mockResolvedValue({ ...NO_ABSENCE, items: r })
+
+    it('kunlik yo`q: baho qo`yib bo`lmaydi, qator belgilanadi', async () => {
+      abs(absentRec('1', 0))
+      const sh = await setup([student('1'), student('2')])
+      expect(sh.rows.value[0]!.absent).toBe('absent_excused')
+      expect(sh.rows.value[1]!.absent).toBeNull()
+      sh.patch('1', { value: 5 })
+      expect(sh.rows.value[0]!.draft.value).toBeNull()
+      expect(sh.changedCount.value).toBe(0)
+    })
+
+    it('mavjud bahoni faqat o`chirish va bekor qilish mumkin', async () => {
+      abs(absentRec('1', 0))
+      const sh = await setup([graded('1', 4)])
+      sh.patch('1', { value: 5 })
+      expect(sh.rows.value[0]!.draft.value).toBe(4)
+      sh.patch('1', { value: null })
+      expect(sh.rows.value[0]!.draft.value).toBeNull()
+      sh.patch('1', { value: 4 })
+      expect(sh.rows.value[0]!.draft.value).toBe(4)
+    })
+
+    it('dars rejimida boshqa darsdagi yo`q to`smaydi', async () => {
+      abs(absentRec('1', 1), {
+        studentId: '1',
+        lessonNo: 2,
+        status: { category: 'present' },
+      } as never)
+      const sh = await setup([student('1')])
+      // lessonNo=0 (jadvalsiz): faqat bitta dars yozuvi yo`q bo`lsa kun bo`yi yo`q emas
+      expect(sh.rows.value[0]!.absent).toBeNull()
+    })
+
+    it('ommaviy 400: items.<id> qatorga bog`lanadi, bulkErrors to`ladi', async () => {
+      const { ApiError } = await import('@/api/errors')
+      const sh = await setup([student('1'), student('2')])
+      sh.patch('1', { value: 5 })
+      vi.mocked(gradesApi.bulk).mockRejectedValue(
+        new ApiError('VALIDATION_ERROR', '1 ta o`quvchi yo`q', 400, [
+          { path: 'items.1', message: 'O`quvchi 1: yo`q' },
+        ]),
+      )
+      await expect(sh.save()).rejects.toBeTruthy()
+      expect(sh.bulkErrors.value).toEqual([{ studentId: '1', message: 'O`quvchi 1: yo`q' }])
+      expect(sh.rows.value[0]!.serverError).toBe('O`quvchi 1: yo`q')
+    })
+  })
 
   describe('bahoni bekor qilish (qayta bosish)', () => {
     it("yangi qatorda tanlovni olib tashlash — o'zgarish emas", async () => {

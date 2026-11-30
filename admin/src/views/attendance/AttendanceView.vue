@@ -26,6 +26,8 @@ import { useAttendanceSheet, type LessonChip } from '@/composables/useAttendance
 import { useDirtySource } from '@/composables/useDirtyRegistry'
 import { useConfirm } from '@/composables/useConfirm'
 import { useToast } from '@/composables/useToast'
+import AttendanceWarnings from '@/components/attendance/AttendanceWarnings.vue'
+import type { AttendanceWarning } from '@/api/types'
 import { errorMessage } from '@/utils/errors'
 import { dateBounds, shiftDate, todayTashkent } from '@/utils/scoring'
 
@@ -38,6 +40,8 @@ const classId = computed(() => String(route.params.id))
 const sheet = useAttendanceSheet(() => classId.value)
 const search = ref('')
 const onlyUnmarked = ref(false)
+/** Saqlangach: yo'q qilingan o'quvchilarning shu kundagi mavjud baholari (ogohlantirish) */
+const warnings = ref<AttendanceWarning[]>([])
 const today = ref(todayTashkent())
 
 const bounds = computed(() => dateBounds(today.value, sheet.settings.value.backdateDays))
@@ -112,9 +116,11 @@ const onDateInput = (e: Event) => {
 }
 
 async function save() {
+  warnings.value = []
   try {
     const res = await sheet.save()
     if (!res) return
+    warnings.value = res.warnings ?? []
     const failed = res.failed.length
     if (failed > 0)
       toast.error(t('attendance.savedPartial', { ok: res.created + res.updated, failed }))
@@ -433,6 +439,7 @@ watch(classId, () => void sheet.init(initialDate(), initialLessonNo()))
     <p v-if="visible.length === 0" class="py-8 text-center text-sm text-fg-muted">
       {{ t('scoring.noMatches') }}
     </p>
+    <AttendanceWarnings :warnings="warnings" @close="warnings = []" />
     <ul class="space-y-3 pb-28">
       <AttendanceRow
         v-for="(row, i) in visible"
