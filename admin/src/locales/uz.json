@@ -117,7 +117,8 @@
     },
     "examSessions": "Imtihonlar",
     "examCandidates": "Nomzodlar",
-    "examTasks": "Mening imtihon vazifalarim"
+    "examTasks": "Mening imtihon vazifalarim",
+    "parents": "Ota-onalar"
   },
   "theme": {
     "light": "Yorug' mavzu",
@@ -566,7 +567,8 @@
       "grades": "Fan baholari",
       "subjects": "Fanlar",
       "timetable": "Dars jadvali",
-      "exams": "Imtihonlar"
+      "exams": "Imtihonlar",
+      "parents": "Ota-onalar"
     },
     "items": {
       "dashboard_view": "Boshqaruv panelini ko'rish",
@@ -592,7 +594,8 @@
       "exams_questions": "Imtihon savollar bankini yuritish (o'z fani)",
       "exams_manage": "Imtihonlarni rejalashtirish va sozlash",
       "exams_grade": "Esse javoblarini tekshirish",
-      "exams_results": "Imtihon natijalarini ko'rish"
+      "exams_results": "Imtihon natijalarini ko'rish",
+      "parents_manage": "Ota-onalar hisobi va farzandlarga bog'lashni boshqarish"
     }
   },
   "resetPassword": {
@@ -1161,7 +1164,8 @@
       "exams": "Imtihon",
       "branding": "Brending",
       "schoolLogo": "Maktab logosi",
-      "telegram": "Telegram bot"
+      "telegram": "Telegram bot",
+      "parents": "Ota-ona kabineti"
     },
     "navLabel": "Sozlamalar bo'limlari",
     "groups": {
@@ -1169,7 +1173,8 @@
       "process": "O'quv jarayoni",
       "publicSite": "Ochiq sayt",
       "appearance": "Ko'rinish",
-      "integrations": "Integratsiyalar"
+      "integrations": "Integratsiyalar",
+      "parentsCabinet": "Ota-onalar"
     },
     "sections": {
       "scoring": "Ball chegaralari, izoh talabi va bahoni tahrirlash qoidalari.",
@@ -1180,7 +1185,8 @@
       "exams": "Onlayn imtihon moduli: yoqish, o'qituvchi huquqlari va nomzod ma'lumotlarini saqlash muddati.",
       "branding": "Ilova nomi, logosi va ikonkalari.",
       "schoolLogo": "Maktabingiz logosi hujjatlar va ochiq sahifada ko'rinadi.",
-      "telegram": "Bot ulanishi va xabarlar jadvali."
+      "telegram": "Bot ulanishi va xabarlar jadvali.",
+      "parents": "Ota-ona kabineti: yoqish, ko'rinadigan bo'limlar, ketgan o'quvchilar va davomat xabari."
     },
     "scope": {
       "label": "Qamrov",
@@ -1396,6 +1402,10 @@
     "defaultsText": "Global sozlamalar tizimning standart qiymatlariga qaytariladi (0-100, xulq turi majburiy, 24 soat, 3 kun, o'rtacha). Davom etasizmi?",
     "defaultsDone": "Global sozlamalar standartga qaytarildi",
     "options": {
+      "afterLeave": {
+        "close": "Ko'rinmaydi",
+        "keep": "Ko'rinadi"
+      },
       "periodType": {
         "week": "Haftalik",
         "month": "Oylik",
@@ -1608,6 +1618,283 @@
     "penaltyHint": "Davomat bo'yicha ayirilgan ball (reytingga ta'sir yoqilgan)",
     "behaviorPenalty": "Xulq jarimasi",
     "behaviorPenaltyHint": "Xulq turlari bo'yicha ayirilgan ball (Sozlamalar → Reyting'da yoqilgan)"
+  },
+  "parents": {
+    "title": "Ota-onalar",
+    "description": "Maktab o'quvchilariga ulangan ota-onalar: kim, qachon va qaysi yo'l bilan ulangani. Eng yangilari birinchi.",
+    "relations": {
+      "father": "Ota",
+      "mother": "Ona",
+      "guardian": "Vasiy",
+      "other": "Boshqa"
+    },
+    "statuses": {
+      "pending": "Tasdiq kutmoqda",
+      "active": "Faol",
+      "blocked": "Bloklangan"
+    },
+    "sources": {
+      "admin": "Admin qo'shgan",
+      "import": "Import",
+      "phone_match": "Telefon raqami bo'yicha",
+      "invite_code": "Taklif kodi bilan"
+    },
+    "account": {
+      "activated": "Kabinetga kirgan",
+      "notActivated": "Hali kirmagan",
+      "telegram": "Telegram ulangan",
+      "lastLogin": "So'nggi kirish: {date}"
+    },
+    "cols": {
+      "parent": "Ota-ona",
+      "phone": "Telefon",
+      "relation": "Kim",
+      "student": "O'quvchi",
+      "status": "Holat",
+      "source": "Qaysi yo'l bilan",
+      "when": "Qachon",
+      "actions": "Amallar"
+    },
+    "filters": {
+      "label": "Filtrlar",
+      "status": "Holat",
+      "source": "Ulanish yo'li",
+      "class": "Sinf",
+      "allStatuses": "Barcha holatlar",
+      "allSources": "Barcha yo'llar",
+      "allClasses": "Barcha sinflar",
+      "reset": "Filtrlarni tozalash"
+    },
+    "empty": {
+      "title": "Ota-onalar hali ulanmagan",
+      "text": "O'quvchi sahifasidan ota-ona qo'shing, taklif kodi bering yoki telefon raqamlardan yarating.",
+      "filteredTitle": "Filtrga mos ulanish topilmadi",
+      "filteredText": "Filtrlarni o'zgartirib ko'ring."
+    },
+    "createdByAdmin": "{name} tomonidan",
+    "createdByParent": "Ota-onaning o'zi (kod yoki telefon orqali)",
+    "actions": {
+      "add": "Ota-ona qo'shish",
+      "edit": "Kimligini o'zgartirish",
+      "block": "Bloklash",
+      "unblock": "Blokdan chiqarish",
+      "confirm": "Tasdiqlash",
+      "remove": "O'chirish",
+      "openStudent": "O'quvchi sahifasi",
+      "more": "Amallar",
+      "invite": "Taklif kodi",
+      "fromPhone": "Telefon raqamlardan yaratish"
+    },
+    "confirmDialog": {
+      "blockTitle": "Ulanishni bloklaysizmi?",
+      "blockText": "{parent} {student} ma'lumotlarini ko'rmay qoladi va qayta taklif kodi bilan ham ochilmaydi. Faqat admin blokdan chiqara oladi.",
+      "blockConfirm": "Bloklash",
+      "unblockTitle": "Blokdan chiqarasizmi?",
+      "unblockText": "{parent} yana {student} ma'lumotlarini ko'ra oladi.",
+      "unblockConfirm": "Blokdan chiqarish",
+      "removeTitle": "Ulanishni o'chirasizmi?",
+      "removeText": "{parent} va {student} orasidagi ulanish o'chiriladi. Ota-onaning hisobi saqlanadi, lekin bu farzandni ko'rmaydi.",
+      "removeConfirm": "O'chirish"
+    },
+    "toasts": {
+      "added": "Ota-ona qo'shildi",
+      "updated": "Saqlandi",
+      "blocked": "Ulanish bloklandi",
+      "unblocked": "Ulanish ochildi",
+      "confirmed": "Ulanish tasdiqlandi",
+      "removed": "Ulanish o'chirildi",
+      "copied": "Kod nusxalandi",
+      "copyFailed": "Nusxalab bo'lmadi. Kodni qo'lda belgilab oling."
+    },
+    "student": {
+      "title": "Ota-onalar",
+      "empty": "Bu o'quvchiga hali ota-ona ulanmagan.",
+      "activeInvite": "Amaldagi taklif kodi bor ({date} gacha). Kodning o'zi qayta ko'rsatilmaydi.",
+      "loadFailed": "Ota-onalar ro'yxati yuklanmadi"
+    },
+    "form": {
+      "addTitle": "Ota-ona qo'shish",
+      "editTitle": "Ota-ona turini o'zgartirish",
+      "phone": "Telefon raqami",
+      "phoneHint": "Masalan: +998 90 123 45 67. Ota-ona kabinetga shu raqam bilan kiradi.",
+      "phoneInvalid": "Telefon raqami noto'g'ri",
+      "fullName": "Ism familiya",
+      "fullNameRequired": "Ism familiyani kiriting",
+      "relation": "Kim bo'ladi",
+      "save": "Saqlash",
+      "add": "Qo'shish"
+    },
+    "invite": {
+      "title": "Taklif kodi",
+      "forStudent": "O'quvchi: {name}",
+      "code": "Kod",
+      "expires": "Muddati: {date} gacha",
+      "copy": "Nusxa olish",
+      "print": "Chop etish",
+      "onceWarning": "Bu kod faqat hozir ko'rsatiladi va qayta ko'rsatilmaydi. Nusxa oling yoki chop eting. Yo'qolsa, yangi kod yaratiladi.",
+      "howTo": "Ota-ona {host} sahifasida telefon raqami va shu kod bilan ro'yxatdan o'tadi.",
+      "replaceTitle": "Yangi kod yaratilsinmi?",
+      "replaceText": "Bu o'quvchining amaldagi kodi bekor bo'ladi va yangisi beriladi.",
+      "replaceConfirm": "Yangi kod yaratish",
+      "close": "Yopish",
+      "closeConfirmTitle": "Oynani yopasizmi?",
+      "closeConfirmText": "Kod qayta ko'rsatilmaydi. Nusxa olganingiz yoki chop etganingizga ishonch hosil qiling.",
+      "closeConfirm": "Yopish"
+    },
+    "classInvites": {
+      "title": "Ota-ona taklif kodlari",
+      "text": "Sinfdagi har bir o'quvchi uchun kod yaratib, kesib beriladigan varaqda chop eting.",
+      "button": "Kodlarni yaratish",
+      "modalTitle": "{name}: taklif kodlari",
+      "skipLinked": "Faol ota-onasi bor o'quvchilarni o'tkazib yuborish",
+      "confirmTitle": "Yangi kodlar yaratilsinmi?",
+      "confirmText": "Tanlangan o'quvchilarning oldingi ishlatilmagan kodlari bekor bo'ladi. Ota-onalarga allaqachon berilgan eski kodlar ishlamay qoladi.",
+      "confirm": "Kodlarni yaratish",
+      "resultTitle": "{n} ta kod yaratildi",
+      "resultEmpty": "Kod yaratiladigan o'quvchi topilmadi.",
+      "onceWarning": "Kodlar faqat hozir ko'rsatiladi va qayta ko'rsatilmaydi. Varaqni hozir chop eting.",
+      "printSheet": "Chop etish varag'i",
+      "done": "Tayyor"
+    },
+    "card": {
+      "heading": "Ota-ona kabineti uchun taklif",
+      "student": "O'quvchi",
+      "class": "Sinf",
+      "code": "Taklif kodi",
+      "portal": "Sayt",
+      "expires": "Amal qilish muddati: {date} gacha",
+      "howTo": "Saytga kirib, telefon raqamingiz va shu kod bilan ro'yxatdan o'ting.",
+      "sheetTitle": "{school}: ota-ona taklif kodlari ({class})"
+    },
+    "wizard": {
+      "title": "Telefon raqamlardan ota-onalarni yaratish",
+      "intro": "O'quvchi kartasidagi ota-ona telefoni bo'yicha ulanishlar yaratiladi. Avval faqat tekshiriladi: hech narsa yaratilmaydi.",
+      "scope": "Qamrov",
+      "allClasses": "Butun maktab",
+      "check": "Tekshirish",
+      "summary": "Tekshiruv natijasi",
+      "counts": {
+        "students": "Faol o'quvchilar",
+        "withPhone": "Telefoni bor",
+        "toCreate": "Yaratiladigan ulanish",
+        "newParents": "Yangi ota-ona hisobi",
+        "alreadyLinked": "Allaqachon ulangan",
+        "suspicious": "Shubhali raqam",
+        "invalid": "Noto'g'ri raqam",
+        "foreign": "Chet el raqami",
+        "multiple": "Bir nechta raqam",
+        "notMobile": "Mobil raqam emas"
+      },
+      "samplesTitle": "Yaratiladiganlardan namuna",
+      "skippedTitle": "O'tkazib yuboriladi",
+      "listNote": "Ro'yxat qisqartirilgan bo'lishi mumkin: birinchi qatorlar ko'rsatilgan.",
+      "reasons": {
+        "invalid": "Raqam noto'g'ri",
+        "foreign": "Chet el raqami",
+        "multiple": "Bir maydonda bir nechta raqam",
+        "not_mobile": "Mobil raqam emas",
+        "suspicious": "Shubhali: bir raqam ko'p turli oilada",
+        "already_linked": "Allaqachon ulangan"
+      },
+      "relationNote": "Ulanishlar \"Boshqa\" turida va \"Ota-ona\" ismi bilan yaratiladi; ota-ona kabinetga kirgach ismini o'zi tahrirlaydi. Faol ulanish farzandni ota-onaga darhol ko'rsatadi.",
+      "nothing": "Yaratiladigan ulanish yo'q.",
+      "confirmButton": "{n} ta ulanishni yaratish",
+      "confirmTitle": "Ulanishlar yaratilsinmi?",
+      "confirmText": "{n} ta ulanish yaratiladi. Raqam egasi farzandning baho va davomatini darhol ko'ra oladi. Raqamlar to'g'riligiga ishonch hosil qiling.",
+      "confirmAction": "Yaratish",
+      "resultTitle": "Tayyor",
+      "resultCreated": "{n} ta ulanish yaratildi",
+      "resultParents": "{n} ta yangi ota-ona hisobi",
+      "resultSkipped": "{n} ta o'tkazib yuborildi",
+      "changed": "Ma'lumot o'zgargan. Tekshiruvni qayta bajaring.",
+      "again": "Yana tekshirish",
+      "close": "Yopish"
+    }
+  },
+  "settingsParents": {
+    "disabledNote": "Ota-ona kabineti bu maktab uchun hozircha o'chiq. Ota-onalar kira olmaydi va farzandlar ularga ko'rinmaydi.",
+    "delayRange": "0 dan 720 gacha butun son kiriting",
+    "delayMinutes": "Kechikish (daqiqa)",
+    "fields": {
+      "enabled": {
+        "label": "Ota-ona kabineti yoqilgan",
+        "hint": "O'chiq bo'lsa, maktab farzandlari ota-onalarga ko'rinmaydi va kabinet so'rovlari rad etiladi. Faqat superadmin o'zgartiradi."
+      },
+      "autoLinkByPhone": {
+        "label": "Telefon raqami mos kelsa darhol ulash",
+        "hint": "Yoqilsa, ota-ona Telegram orqali raqamini ulashganda raqami o'quvchi kartasidagi ota-ona telefoniga mos bo'lsa, farzandi darhol ochiladi. Noto'g'ri yozilgan raqam egasi ham bolani ko'rishi mumkin: ehtiyot bo'ling."
+      },
+      "showGrades": {
+        "label": "Fan baholari",
+        "hint": "Ota-ona farzandning fan baholarini ko'radi."
+      },
+      "showAttendance": {
+        "label": "Davomat",
+        "hint": "Kelgan, kechikkan va kelmagan kunlar ko'rinadi."
+      },
+      "showConduct": {
+        "label": "Xulq baholari",
+        "hint": "Xulq ballari va turlari ko'rinadi."
+      },
+      "showExams": {
+        "label": "Imtihon natijalari",
+        "hint": "Yakunlangan imtihon natijalari ko'rinadi."
+      },
+      "showRating": {
+        "label": "Reyting",
+        "hint": "Farzandning o'rni ko'rinadi; boshqa o'quvchilarning ismlari ko'rsatilmaydi."
+      },
+      "showTimetable": {
+        "label": "Dars jadvali",
+        "hint": "Sinf dars jadvali ko'rinadi."
+      },
+      "showHomeroom": {
+        "label": "Sinf rahbari",
+        "hint": "Sinf rahbarining ismi ko'rinadi."
+      },
+      "showComments": {
+        "label": "O'qituvchi izohlari",
+        "hint": "Baho va xulqqa yozilgan izohlar ko'rinadi. Standart: yopiq."
+      },
+      "showConductTeacher": {
+        "label": "Xulqni kim qo'ygani",
+        "hint": "Xulq bahosini qo'ygan o'qituvchi ismi ko'rinadi. Standart: yopiq."
+      },
+      "showHomeroomPhone": {
+        "label": "Sinf rahbari telefoni",
+        "hint": "Sinf rahbarining telefon raqami ko'rinadi."
+      },
+      "showPhoto": {
+        "label": "O'quvchi rasmi",
+        "hint": "Ota-ona faqat o'z farzandining rasmini ko'radi."
+      },
+      "afterLeave": {
+        "label": "O'quvchi ketgan yoki bitirgandan keyin",
+        "hint": "Ko'chgan yoki bitirgan o'quvchi ota-onaga ko'rinadimi."
+      },
+      "showPastYears": {
+        "label": "O'tgan o'quv yillari",
+        "hint": "Ota-ona avvalgi o'quv yillari ma'lumotini ham ko'radi."
+      },
+      "absenceNotify": {
+        "label": "Kelmagani haqida xabar",
+        "hint": "Telegram orqali ota-onaga qachon xabar yuborilishi. Davomat tuzatilishi mumkinligi uchun kechikish bilan yuborish tavsiya etiladi."
+      }
+    },
+    "options": {
+      "absenceMode": {
+        "immediate": "Darhol",
+        "delayed": "Kechikish bilan",
+        "end_of_day": "Kun oxirida",
+        "off": "O'chiq"
+      }
+    },
+    "summary": {
+      "immediate": "darhol",
+      "delayed": "{n} daqiqadan keyin",
+      "end_of_day": "kun oxirida",
+      "off": "o'chiq"
+    }
   },
   "settingsExams": {
     "fields": {
@@ -2462,6 +2749,7 @@
       "school": "Maktab"
     },
     "system": "Tizim",
+    "parentActor": "Ota-ona",
     "emptyTitle": "Yozuvlar topilmadi",
     "emptyText": "Tanlangan filtr bo'yicha audit yozuvlari yo'q.",
     "perPage": "Sahifada",
@@ -2512,7 +2800,8 @@
       "subject": "Fanlar",
       "timetable": "Dars jadvali",
       "telegram": "Telegram",
-      "exam": "Imtihonlar"
+      "exam": "Imtihonlar",
+      "parent": "Ota-ona kabineti"
     },
     "entities": {
       "academic_year": "O'quv yili",
@@ -2539,9 +2828,31 @@
       "exam_topic": "Imtihon mavzusi",
       "exam_template": "Imtihon shabloni",
       "exam_session": "Imtihon",
-      "exam_candidate": "Imtihon nomzodi"
+      "exam_candidate": "Imtihon nomzodi",
+      "parent": "Ota-ona",
+      "parent_link": "Ota-ona ulanishi",
+      "parent_invite": "Ota-ona taklif kodi"
     },
     "actions": {
+      "parent": {
+        "login": "Ota-ona kabinetga kirdi",
+        "locked": "Ota-ona hisobi vaqtincha bloklandi (ko'p xato urinish)",
+        "activate": "Ota-ona hisobini faollashtirdi",
+        "refresh_reuse": "Ota-ona sessiyasi qayta ishlatildi (xavfsizlik)",
+        "password_change": "Ota-ona parolini o'zgartirdi",
+        "invite": {
+          "use": "Ota-ona taklif kodini ishlatdi",
+          "create": "Taklif kodi yaratdi"
+        },
+        "link": {
+          "create": "Ota-onani o'quvchiga bog'ladi",
+          "confirm": "Ota-ona ulanishini tasdiqladi",
+          "block": "Ota-ona ulanishini blokladi",
+          "update": "Ota-ona ulanishini o'zgartirdi",
+          "delete": "Ota-ona ulanishini o'chirdi",
+          "bulk_create": "Telefon raqamlardan ota-onalarni ommaviy bog'ladi"
+        }
+      },
       "exam": {
         "question": {
           "create": "Imtihon savoli qo'shdi",

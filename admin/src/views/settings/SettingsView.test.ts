@@ -53,10 +53,17 @@ beforeEach(() => {
 })
 
 describe('SettingsView: yon menyu guruhlari (rollar)', () => {
-  it("superadmin: 5 guruh, barcha bo'limlar tartib bilan", async () => {
+  it("superadmin: 6 guruh, barcha bo'limlar tartib bilan", async () => {
     setup('superadmin')
     const { w } = await mountAt('/settings')
-    expect(groupKeys(w)).toEqual(['grading', 'process', 'publicSite', 'appearance', 'integrations'])
+    expect(groupKeys(w)).toEqual([
+      'grading',
+      'process',
+      'publicSite',
+      'appearance',
+      'integrations',
+      'parentsCabinet',
+    ])
     expect(itemKeys(w)).toEqual([
       'scoring',
       'rating',
@@ -66,6 +73,7 @@ describe('SettingsView: yon menyu guruhlari (rollar)', () => {
       'public',
       'branding',
       'telegram',
+      'parents',
     ])
     expect(w.get('[data-testid="settings-group-grading"]').text()).toContain(
       uz.settings.groups.grading,

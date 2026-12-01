@@ -256,6 +256,12 @@ onMounted(async () => {
           <div class="font-medium text-fg">{{ row.user.fullName }}</div>
           <BaseBadge tone="neutral">{{ t(`roles.${row.user.role}`) }}</BaseBadge>
         </template>
+        <template v-else-if="row.actorType === 'parent'">
+          <div class="font-medium text-fg">{{ t('audit.parentActor') }}</div>
+          <BaseBadge tone="info" data-testid="audit-parent-actor">{{
+            t('audit.parentActor')
+          }}</BaseBadge>
+        </template>
         <span v-else class="text-fg-muted">{{ t('audit.system') }}</span>
       </template>
       <template #cell-action="{ row }">

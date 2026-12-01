@@ -1588,6 +1588,9 @@ export interface AuditLogItem {
   before: unknown
   after: unknown
   ip: string | null
+  /** Harakat egasi: admin (`user`) yoki ota-ona (`parent`, `user` bo'sh) */
+  actorType?: 'user' | 'parent'
+  actorId?: string | null
 }
 
 export interface AuditLogParams extends PageParams {
@@ -2686,4 +2689,131 @@ export interface ExamAnalysis {
   submittedAttempts: number
   blocks?: ExamResultBlockHeader[]
   questions: ExamAnalysisQuestion[]
+}
+
+// ---- Ota-ona kabineti (admin: /parents) ----
+export type ParentRelation = 'father' | 'mother' | 'guardian' | 'other'
+export type ParentLinkStatus = 'pending' | 'active' | 'blocked'
+export type ParentLinkSource = 'admin' | 'import' | 'phone_match' | 'invite_code'
+
+export interface ParentLinkParent {
+  id: string
+  fullName: string
+  phone: string
+  isActive: boolean
+  /** Ota-ona hisobini faollashtirganmi (parol qo'ygan) */
+  activated: boolean
+  lastLoginAt: string | null
+  telegramLinked: boolean
+}
+
+export interface ParentLinkItem {
+  id: string
+  studentId: string
+  relation: ParentRelation
+  status: ParentLinkStatus
+  source: ParentLinkSource
+  isPayer: boolean
+  confirmedAt: string | null
+  createdAt: string
+  createdBy: { id: string; fullName: string } | null
+  parent: ParentLinkParent | null
+}
+
+/** Maktab linklari ro'yxati qatori (o'quvchi va sinf bilan) */
+export interface ParentLinkRow extends ParentLinkItem {
+  student: { id: string; fullName: string; classId: string; className: string | null } | null
+}
+
+export interface StudentParents {
+  student: { id: string; fullName: string }
+  parents: ParentLinkItem[]
+  /** Amaldagi (ishlatilmagan) taklif kodi: kodning o'zi qaytmaydi */
+  activeInvite: { createdAt: string; expiresAt: string } | null
+}
+
+export interface ParentAddPayload {
+  phone: string
+  fullName: string
+  relation: ParentRelation
+}
+
+export interface ParentLinkUpdatePayload {
+  relation?: ParentRelation
+  status?: 'active' | 'blocked'
+}
+
+export interface ParentLinksParams extends PageParams {
+  status?: ParentLinkStatus
+  source?: ParentLinkSource
+  classId?: string
+}
+
+/** Bitta o'quvchiga taklif kodi: kod faqat shu javobda bir marta */
+export interface StudentInvite {
+  studentId: string
+  fullName: string
+  code: string
+  expiresAt: string
+}
+
+export interface ClassInvites {
+  class: { id: string; name: string }
+  count: number
+  items: (StudentInvite & { className: string })[]
+}
+
+export interface ClassInvitesPayload {
+  relation?: ParentRelation
+  skipLinked: boolean
+}
+
+export type ParentSkipReason =
+  'invalid' | 'foreign' | 'multiple' | 'not_mobile' | 'suspicious' | 'already_linked'
+
+export interface FromPhoneCounts {
+  students: number
+  withPhone: number
+  toCreate: number
+  newParents: number
+  alreadyLinked: number
+  suspicious: number
+  invalid: number
+  foreign: number
+  multiple: number
+  notMobile: number
+}
+
+export interface FromPhonePreview {
+  counts: FromPhoneCounts
+  samples: { studentId: string; fullName: string; className: string; phone: string }[]
+  skipped: { fullName: string; className: string; reason: ParentSkipReason; value: string }[]
+}
+
+export interface FromPhoneResult {
+  created: number
+  newParents: number
+  skipped: number
+}
+
+// ---- Ota-ona kabineti sozlamalari ----
+export type AbsenceNotifyMode = 'immediate' | 'delayed' | 'end_of_day' | 'off'
+
+export interface ParentsSettings {
+  enabled: boolean
+  autoLinkByPhone: boolean
+  showGrades: boolean
+  showAttendance: boolean
+  showConduct: boolean
+  showExams: boolean
+  showRating: boolean
+  showTimetable: boolean
+  showHomeroom: boolean
+  showComments: boolean
+  showConductTeacher: boolean
+  showHomeroomPhone: boolean
+  showPhoto: boolean
+  afterLeave: 'close' | 'keep'
+  showPastYears: boolean
+  absenceNotify: { mode: AbsenceNotifyMode; delayMinutes: number }
 }

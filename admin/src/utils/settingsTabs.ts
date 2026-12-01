@@ -8,6 +8,7 @@ export type SettingsTabKey =
   | 'branding'
   | 'schoolLogo'
   | 'telegram'
+  | 'parents'
 
 export const ALL_SETTINGS_TABS: SettingsTabKey[] = [
   'scoring',
@@ -18,6 +19,7 @@ export const ALL_SETTINGS_TABS: SettingsTabKey[] = [
   'exams',
   'branding',
   'telegram',
+  'parents',
 ]
 
 /**

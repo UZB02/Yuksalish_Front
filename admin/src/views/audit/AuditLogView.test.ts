@@ -88,6 +88,26 @@ describe('AuditLogView', () => {
     expect(w.text()).toContain('10.0.0.1')
   })
 
+  it("ota-ona harakati: aktor 'Ota-ona' deb, harakat o'zbekcha ko'rsatiladi", async () => {
+    vi.mocked(auditApi.list).mockResolvedValue(
+      page([
+        item({
+          user: null,
+          action: 'parent.login',
+          entity: 'parent',
+          actorType: 'parent',
+          actorId: 'p1',
+        }),
+        item({ id: 'a2', action: 'parent.link.block', entity: 'parent_link' }),
+      ]),
+    )
+    const { w } = await mountView()
+    expect(w.find('[data-testid="audit-parent-actor"]').text()).toBe('Ota-ona')
+    expect(w.text()).toContain('Ota-ona kabinetga kirdi')
+    expect(w.text()).toContain('Ota-ona ulanishini blokladi')
+    expect(w.text()).not.toContain('parent.link.block')
+  })
+
   it("vaqt Asia/Tashkent bo'yicha aniq ko'rsatiladi (UTC 05:30 -> 10:30:00)", async () => {
     const { w } = await mountView()
     expect(w.text()).toContain('17.10.2026 10:30:00')

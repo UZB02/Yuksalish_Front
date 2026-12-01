@@ -11,6 +11,7 @@ import {
   Image as ImageIcon,
   Palette,
   Send,
+  HeartHandshake,
   Trophy,
 } from 'lucide-vue-next'
 import PageHeader from '@/components/ui/PageHeader.vue'
@@ -27,6 +28,7 @@ import ScoringSettingsTab from './ScoringSettingsTab.vue'
 import ExamsSettingsTab from './ExamsSettingsTab.vue'
 import TimetableSettingsTab from './TimetableSettingsTab.vue'
 import TelegramSettingsTab from './TelegramSettingsTab.vue'
+import ParentsSettingsTab from './ParentsSettingsTab.vue'
 
 interface SettingsTab {
   key: SettingsTabKey
@@ -80,6 +82,12 @@ const ALL: SettingsTab[] = [
     icon: Send,
     component: TelegramSettingsTab,
   },
+  {
+    key: 'parents',
+    labelKey: 'settings.tabs.parents',
+    icon: HeartHandshake,
+    component: ParentsSettingsTab,
+  },
 ]
 
 /** Yon menyu guruhlari (bo'sh guruhlar rolga qarab yashiriladi) */
@@ -89,6 +97,7 @@ const GROUPS: { key: string; tabs: SettingsTabKey[] }[] = [
   { key: 'publicSite', tabs: ['public'] },
   { key: 'appearance', tabs: ['branding', 'schoolLogo'] },
   { key: 'integrations', tabs: ['telegram'] },
+  { key: 'parentsCabinet', tabs: ['parents'] },
 ]
 
 const { t } = useI18n()

@@ -30,6 +30,7 @@ const PATHS: Record<string, string> = {
   attendance: '/attendance',
   'attendance-history': '/attendance/history',
   students: '/students',
+  parents: '/parents',
   ratings: '/ratings',
   reports: '/reports',
   teachers: '/teachers',
@@ -202,7 +203,7 @@ describe('AppSidebar guruhlash', () => {
     const { w } = await setup({ role: 'superadmin' })
     expect(structure(w)).toEqual([
       T.dashboard,
-      `${label('academic')}: ${T.classes}, ${T.timetable}, ${T.substitutions}, ${T.students}, ${T.teachers}, ${T.academicYears}`,
+      `${label('academic')}: ${T.classes}, ${T.timetable}, ${T.substitutions}, ${T.students}, ${T.parents}, ${T.teachers}, ${T.academicYears}`,
       `${label('grading')}: ${T.scoring}, ${T.grading}, ${T.journal}, ${T.scoresHistory}`,
       `${label('attendance')}: ${T.attendance}, ${T.attendanceHistory}`,
       `${label('results')}: ${T.ratings}, ${T.reports}`,
@@ -369,6 +370,7 @@ describe('AppSidebar ixcham (rail) rejim', () => {
       T.timetable,
       T.substitutions,
       T.students,
+      T.parents,
       T.teachers,
       T.academicYears,
       T.scoring,

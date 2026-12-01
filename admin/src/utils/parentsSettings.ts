@@ -1,0 +1,61 @@
+import type { ParentsSettings } from '@/api/types'
+
+/** Serverdagi (Yuksalish_backend: parents.settings.ts) kalitlar va standart qiymatlar bilan bir xil */
+export const PARENTS_KEYS = [
+  'enabled',
+  'autoLinkByPhone',
+  'showGrades',
+  'showAttendance',
+  'showConduct',
+  'showExams',
+  'showRating',
+  'showTimetable',
+  'showHomeroom',
+  'showComments',
+  'showConductTeacher',
+  'showHomeroomPhone',
+  'showPhoto',
+  'afterLeave',
+  'showPastYears',
+  'absenceNotify',
+] as const
+export type ParentsKey = (typeof PARENTS_KEYS)[number]
+export type ParentsFormErrors = Partial<Record<ParentsKey, string>>
+
+export const ABSENCE_MODES = ['immediate', 'delayed', 'end_of_day', 'off'] as const
+export const DELAY_MIN = 0
+export const DELAY_MAX = 720
+
+export const DEFAULT_PARENTS_FORM: ParentsSettings = {
+  enabled: false,
+  autoLinkByPhone: true,
+  showGrades: true,
+  showAttendance: true,
+  showConduct: true,
+  showExams: true,
+  showRating: true,
+  showTimetable: true,
+  showHomeroom: true,
+  showComments: false,
+  showConductTeacher: false,
+  showHomeroomPhone: true,
+  showPhoto: true,
+  afterLeave: 'close',
+  showPastYears: false,
+  absenceNotify: { mode: 'delayed', delayMinutes: 15 },
+}
+
+export function validateParentsSettings(
+  v: ParentsSettings,
+  t: (key: string, p?: Record<string, unknown>) => string,
+): ParentsFormErrors {
+  const e: ParentsFormErrors = {}
+  const a = v.absenceNotify
+  if (
+    a?.mode === 'delayed' &&
+    (!Number.isInteger(a.delayMinutes) || a.delayMinutes < DELAY_MIN || a.delayMinutes > DELAY_MAX)
+  ) {
+    e.absenceNotify = t('settingsParents.delayRange')
+  }
+  return e
+}

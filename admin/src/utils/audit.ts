@@ -118,6 +118,7 @@ export function actionTone(action: string): ActionTone {
   const verb = rest.join('.')
   if (group === 'auth') return verb === 'locked' || verb === 'refresh_reuse' ? 'warning' : 'neutral'
   if (group === 'settings') return 'primary'
+  if (group === 'parent' && /locked|refresh_reuse|block/.test(verb)) return 'warning'
   if (/(^|[._])(create|created|import|add|upload)/.test(verb)) return 'success'
   if (/(^|[._])(delete|remove|deactivate)/.test(verb)) return 'danger'
   if (/login|logout/.test(verb)) return 'neutral'

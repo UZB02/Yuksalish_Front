@@ -88,3 +88,79 @@
     @apply rounded-xl border border-border bg-surface shadow-card;
   }
 }
+
+/* Ota-ona taklif varag'i: ekranda yashirin, chop etishda faqat shu ko'rinadi (printInviteSheet) */
+.invite-print-root {
+  display: none;
+}
+@media print {
+  body.printing-invites {
+    background: #fff !important;
+  }
+  body.printing-invites > *:not(.invite-print-root) {
+    display: none !important;
+  }
+  body.printing-invites .invite-print-root {
+    display: block;
+    color: #000;
+    background: #fff;
+    font-family: system-ui, sans-serif;
+  }
+  .invite-print-title {
+    margin: 0 0 6mm;
+    font-size: 12pt;
+    font-weight: 600;
+  }
+  .invite-print-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0;
+  }
+  .invite-card {
+    break-inside: avoid;
+    padding: 5mm;
+    border: 1px dashed #000;
+    margin: -0.5px 0 0 -0.5px;
+  }
+  .invite-card p {
+    margin: 0 0 1.2mm;
+  }
+  .invite-card-school {
+    font-size: 9pt;
+    font-weight: 600;
+  }
+  .invite-card-heading {
+    font-size: 8pt;
+    color: #444;
+  }
+  .invite-card-student {
+    margin-top: 2mm !important;
+    font-size: 12pt;
+    font-weight: 700;
+  }
+  .invite-card-class {
+    font-size: 10pt;
+  }
+  .invite-card-label {
+    margin-top: 2mm !important;
+    font-size: 8pt;
+    color: #444;
+  }
+  .invite-card-code {
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 18pt;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+  }
+  .invite-card-site {
+    font-size: 10pt;
+    font-weight: 600;
+  }
+  .invite-card-note {
+    font-size: 8pt;
+    color: #333;
+  }
+  @page {
+    margin: 10mm;
+  }
+}

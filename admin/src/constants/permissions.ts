@@ -25,6 +25,7 @@ export const PERMISSIONS = {
   EXAMS_MANAGE: 'exams.manage',
   EXAMS_GRADE: 'exams.grade',
   EXAMS_RESULTS: 'exams.results',
+  PARENTS_MANAGE: 'parents.manage',
 } as const
 
 /** O'qituvchida doim mavjud ruxsatlar (TZ 4.5.3): ro'yxatda bo'lmasa ham ruxsat beriladi. */
@@ -139,4 +140,5 @@ export const FALLBACK_PERMISSIONS: PermissionMeta[] = [
     label: 'exams.results',
     roles: ['school_admin', 'teacher'],
   },
+  { key: 'parents.manage', group: 'parents', label: 'parents.manage', roles: ['school_admin'] },
 ]

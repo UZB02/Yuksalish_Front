@@ -18,6 +18,10 @@ export function formatSetting(t: Translate, key: string, value: unknown): string
     if (key === 'topStudents') return t('settings.options.topStudents.all')
     return t('settings.notSet')
   }
+  if (key === 'absenceNotify' && typeof value === 'object') {
+    const a = value as { mode: string; delayMinutes: number }
+    return t(`settingsParents.summary.${a.mode}`, { n: a.delayMinutes })
+  }
   if (key === 'workingWeekdays' && Array.isArray(value)) {
     return value.map((d) => t(`settingsAttendance.weekdays.${d}`)).join(', ')
   }

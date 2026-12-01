@@ -30,6 +30,7 @@ import {
   CalendarDays,
   Crown,
   UserRoundCheck,
+  HeartHandshake,
 } from 'lucide-vue-next'
 import type { Role } from '@/api/types'
 import type { FeatureKey } from '@/stores/features'
@@ -288,6 +289,13 @@ export const NAV_ITEMS: NavItem[] = [
     activePrefixes: ['/exams/sessions', '/exams/results', '/exams/candidates'],
   },
   {
+    name: 'parents',
+    group: 'academic',
+    labelKey: 'nav.parents',
+    icon: HeartHandshake,
+    permission: PERMISSIONS.PARENTS_MANAGE,
+  },
+  {
     name: 'superadmins',
     group: 'system',
     labelKey: 'nav.superadmins',
@@ -309,6 +317,7 @@ export const NAV_DISPLAY_ORDER: string[] = [
   'timetable',
   'substitutions',
   'students',
+  'parents',
   'teachers',
   'academic-years',
   'scoring',

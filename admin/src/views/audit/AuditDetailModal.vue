@@ -55,7 +55,13 @@ async function copy() {
         <dd>{{ formatDateTimeTashkent(item.createdAt) }}</dd>
         <dt class="text-fg-muted">{{ t('audit.cols.user') }}</dt>
         <dd>
-          {{ item.user ? `${item.user.fullName} (${item.user.username})` : t('audit.system') }}
+          {{
+            item.user
+              ? `${item.user.fullName} (${item.user.username})`
+              : item.actorType === 'parent'
+                ? t('audit.parentActor')
+                : t('audit.system')
+          }}
         </dd>
         <dt class="text-fg-muted">{{ t('audit.cols.action') }}</dt>
         <dd>

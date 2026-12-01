@@ -30,6 +30,7 @@ import Skeleton from '@/components/ui/Skeleton.vue'
 import StudentAttendanceSection from '@/components/attendance/StudentAttendanceSection.vue'
 import StudentGradesSection from '@/components/grading/StudentGradesSection.vue'
 import ProfileExamResults from '@/components/exams/ProfileExamResults.vue'
+import StudentParentsSection from '@/components/parents/StudentParentsSection.vue'
 import { useFeaturesStore } from '@/stores/features'
 import { PERMISSIONS } from '@/constants/permissions'
 import { useAcademicYearLookup } from '@/composables/useLookups'
@@ -73,6 +74,8 @@ const periodOptions = computed(() => [
 ])
 
 const auth = useAuthStore()
+// Ota-onalar bo'limi: parents.manage ruxsati bilan
+const canParents = computed(() => auth.hasPermission(PERMISSIONS.PARENTS_MANAGE))
 // Davomat bo'limi: attendance.view|take yoki students.view bo'lsa
 const canAttendance = computed(() =>
   [PERMISSIONS.ATTENDANCE_VIEW, PERMISSIONS.ATTENDANCE_TAKE, PERMISSIONS.STUDENTS_VIEW].some((p) =>
@@ -420,6 +423,15 @@ const metaItems = computed(() => {
           </header>
           <BehaviorBars :items="summary?.byBehaviorType ?? []" />
         </section>
+
+        <StudentParentsSection
+          v-if="canParents && student"
+          :key="studentId"
+          :student-id="studentId"
+          :student-name="student.fullName"
+          :class-name="student.class?.name"
+          :invite-disabled="student.status !== 'active'"
+        />
       </div>
     </div>
   </template>

@@ -11,6 +11,7 @@ import {
   ChevronDown,
   ClipboardCheck,
   FileBarChart,
+  KeyRound,
   Pencil,
   UserPlus,
   Users,
@@ -29,6 +30,7 @@ import { groupBySubject, shortName } from '@/utils/classSubjects'
 import { errorMessage } from '@/utils/errors'
 import StudentsPanel from '../students/StudentsPanel.vue'
 import ClassTeachersModal from './ClassTeachersModal.vue'
+import ClassInvitesModal from '@/components/parents/ClassInvitesModal.vue'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -41,11 +43,14 @@ const schoolClass = ref<SchoolClass | null>(null)
 const loading = ref(true)
 const error = ref('')
 const assignOpen = ref(false)
+const invitesOpen = ref(false)
 const expanded = ref(false)
 const VISIBLE_ROWS = 6
 
 const classId = computed(() => String(route.params.id))
 const canManage = computed(() => auth.hasPermission(PERMISSIONS.CLASSES_MANAGE))
+/** Ota-ona taklif kodlari: parents.manage ruxsati bilan */
+const canParents = computed(() => auth.hasPermission(PERMISSIONS.PARENTS_MANAGE))
 /** "Ingliz tili — Aliyeva, G'aniyeva": bir fanning barcha o'qituvchilari birga */
 const subjectGroups = computed(() => groupBySubject(schoolClass.value?.subjects))
 /** O'qituvchi sahifasi (teacher-detail) faqat o'qituvchilarni boshqarish huquqi bor adminlarga ochiq */
@@ -403,10 +408,40 @@ watch(classId, () => load())
       </template>
     </section>
 
+    <section
+      v-if="canParents && !schoolClass.isArchived"
+      class="card mb-6 flex flex-wrap items-center gap-3 p-4 sm:p-5"
+      aria-labelledby="class-invites-title"
+      data-testid="class-parent-invites"
+    >
+      <span
+        class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary-50 text-primary-600"
+      >
+        <KeyRound class="h-[1.125rem] w-[1.125rem]" aria-hidden="true" />
+      </span>
+      <div class="min-w-0 flex-1">
+        <h2 id="class-invites-title" class="text-base font-semibold text-fg">
+          {{ t('parents.classInvites.title') }}
+        </h2>
+        <p class="text-sm text-fg-muted">{{ t('parents.classInvites.text') }}</p>
+      </div>
+      <BaseButton variant="secondary" data-testid="class-invites-open" @click="invitesOpen = true">
+        {{ t('parents.classInvites.button') }}
+      </BaseButton>
+    </section>
+
     <StudentsPanel
       :class-id="schoolClass.id"
       :class-name="schoolClass.name"
       @changed="load(true)"
+    />
+
+    <ClassInvitesModal
+      v-if="canParents"
+      :open="invitesOpen"
+      :class-id="schoolClass.id"
+      :class-name="schoolClass.name"
+      @close="invitesOpen = false"
     />
 
     <ClassTeachersModal
