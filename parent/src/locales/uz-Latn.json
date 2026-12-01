@@ -1,0 +1,187 @@
+{
+  "app": { "name": "Yuksalish EDU" },
+  "nav": { "label": "Asosiy bo'limlar", "home": "Bosh", "grades": "Baholar", "attendance": "Davomat", "menu": "Menyu" },
+  "common": {
+    "close": "Yopish",
+    "loading": "Yuklanmoqda...",
+    "retry": "Qayta urinish",
+    "back": "Orqaga",
+    "sectionOff": "Bu bo'lim maktabingizda yoqilmagan.",
+    "show": "Ko'rsat",
+    "hide": "Yashir",
+    "save": "Saqlash",
+    "lessonNo": "{n}-dars",
+    "prevMonth": "Oldingi oy",
+    "nextMonth": "Keyingi oy",
+    "prevWeek": "Oldingi hafta",
+    "nextWeek": "Keyingi hafta"
+  },
+  "err": {
+    "generic": "Ma'lumotni yuklab bo'lmadi. Qayta urinib ko'ring.",
+    "network": "Internet aloqasi yo'q. Aloqani tekshirib, qayta urinib ko'ring.",
+    "server": "Server javob bermadi. Birozdan so'ng urinib ko'ring.",
+    "rateLimited": "Juda ko'p urinish. Birozdan so'ng qayta urinib ko'ring.",
+    "credentials": "Telefon raqami yoki parol noto'g'ri.",
+    "inactive": "Hisobingiz faol emas. Maktabingizga murojaat qiling.",
+    "conflict": "Bu raqam allaqachon ro'yxatdan o'tgan. Kirish sahifasidan kiring yoki maktabga murojaat qiling.",
+    "invalidCode": "Taklif kodi yoki ma'lumotlar noto'g'ri yoki muddati o'tgan.",
+    "wrongPassword": "Joriy parol noto'g'ri yoki yangi parol mos emas.",
+    "notFound": "Topilmadi."
+  },
+  "val": {
+    "phone": "Telefon raqamini to'liq kiriting (9 ta raqam).",
+    "code": "Taklif kodini to'liq kiriting (XXXX-XXXX).",
+    "name": "Ism familiyangizni kiriting.",
+    "required": "Bu maydon to'ldirilishi shart.",
+    "password": "Parol kamida 8 ta belgi, bitta harf va bitta raqam bo'lsin.",
+    "terms": "Davom etish uchun shartlarga rozilik bering.",
+    "relation": "Farzandingizga kimligingizni tanlang."
+  },
+  "months": ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentabr", "oktabr", "noyabr", "dekabr"],
+  "monthsNom": ["Yanvar", "Fevral", "Mart", "Aprel", "May", "Iyun", "Iyul", "Avgust", "Sentabr", "Oktabr", "Noyabr", "Dekabr"],
+  "weekdays": ["Dushanba", "Seshanba", "Chorshanba", "Payshanba", "Juma", "Shanba", "Yakshanba"],
+  "weekdaysShort": ["Du", "Se", "Ch", "Pa", "Ju", "Sh", "Ya"],
+  "rel": { "father": "Ota", "mother": "Ona", "guardian": "Vasiy" },
+  "login": {
+    "subtitle": "Ota-ona kabineti",
+    "phone": "Telefon raqami",
+    "password": "Parol",
+    "submit": "Kirish",
+    "withCode": "Taklif kodi bilan kirish",
+    "forgot": "Parolni unutdingizmi?",
+    "forgotHelp": "Maktabingizga murojaat qiling."
+  },
+  "activate": {
+    "title": "Faollashtirish",
+    "subtitle": "Maktab bergan taklif kodi orqali hisob oching.",
+    "code": "Taklif kodi",
+    "fullName": "Ism familiyangiz",
+    "who": "Farzandingizga kim bo'lasiz?",
+    "password": "Yangi parol",
+    "agree": "Men o'qib chiqdim va roziman:",
+    "termsLink": "foydalanish shartlari va maxfiylik",
+    "submit": "Faollashtirish",
+    "haveAccount": "Hisobim bor, kirish"
+  },
+  "terms": {
+    "title": "Shartlar va maxfiylik",
+    "draft": "Qoralama: maktab tasdiqlaydi. Yakuniy matn o'zgarishi mumkin.",
+    "s1h": "Umumiy qoidalar",
+    "s1p": "Bu ilova maktab o'quvchilarining ota-onalari va vasiylariga farzandining o'quv natijalarini ko'rish uchun beriladi. Ilovadan foydalanib, siz ushbu shartlarga rozilik bildirasiz.",
+    "s2h": "Qanday ma'lumot ko'rsatiladi",
+    "s2p": "Faqat sizga bog'langan farzandning baholari, davomati, xulq ballari, imtihon natijalari, reytingi, dars jadvali va sinf rahbari ma'lumoti. Ko'rinadigan bo'limlarni maktab belgilaydi.",
+    "s3h": "Maxfiylik va saqlash",
+    "s3p": "Ma'lumotlar O'zbekiston hududidagi serverda saqlanadi va uchinchi shaxslarga berilmaydi. Ma'lumotlar faqat o'quv jarayonini yuritish maqsadida qayta ishlanadi.",
+    "s4h": "Hisob xavfsizligi",
+    "s4p": "Parolingizni boshqalarga bermang. Hisobingiz orqali amalga oshirilgan harakatlar uchun o'zingiz javobgarsiz. Shubhali holatda maktabga xabar bering.",
+    "s5h": "Ruxsat etilmagan foydalanish",
+    "s5p": "Ilovadagi ma'lumotni boshqalarga tarqatish, o'quvchilar haqidagi ma'lumotni ommaga e'lon qilish va tizimga ruxsatsiz kirishga urinish taqiqlanadi.",
+    "s6h": "Ma'lumotni ko'rish va o'chirish",
+    "s6p": "O'z ma'lumotingizni ko'rishni, tuzatishni yoki hisobni o'chirishni maktab ma'muriyatidan so'rashingiz mumkin.",
+    "s7h": "Aloqa",
+    "s7p": "Savol va murojaatlar uchun farzandingiz o'qiydigan maktab ma'muriyatiga murojaat qiling.",
+    "s8h": "O'zgarishlar",
+    "s8p": "Shartlar o'zgarganda ilovada yangi matn e'lon qilinadi. Ilovadan foydalanishni davom ettirish o'zgarishlarga rozilik hisoblanadi."
+  },
+  "child": { "choose": "Farzandni tanlang", "none": "Hali farzand biriktirilmagan. Maktab bergan taklif kodini kiriting." },
+  "home": {
+    "today": "Bugun",
+    "stats": "Asosiy ko'rsatkichlar",
+    "average": "O'rtacha",
+    "attRate": "Davomat",
+    "rating": "Reyting",
+    "todayGrades": "Bugungi baholar",
+    "todayConduct": "Bugungi xulq",
+    "tomorrowChanges": "Ertangi o'zgarishlar",
+    "fullTimetable": "To'liq jadval",
+    "lessonsCame": "{a} / {n} darsda qatnashdi"
+  },
+  "att": {
+    "status": {
+      "present": "Maktabda",
+      "late": "Kechikdi",
+      "absent_excused": "Sababli yo'q",
+      "absent_unexcused": "Sababsiz yo'q",
+      "partial": "Qisman",
+      "none": "Belgilanmagan"
+    },
+    "rate": "Oylik davomat",
+    "empty": "Bu oyda davomat yozuvi yo'q.",
+    "wholeDay": "Butun kun",
+    "minutesLate": "{n} daqiqa kechikdi"
+  },
+  "grades": {
+    "period": "Davr",
+    "average": "O'rtacha baho",
+    "count": "Baholar: {n}",
+    "empty": "Bu davrda baho yo'q.",
+    "subject": "Fan",
+    "distribution": "Baholar taqsimoti",
+    "truncated": "Faqat so'nggi baholar ko'rsatilgan."
+  },
+  "period": { "year": "Yil", "quarter": "{n}-chorak" },
+  "tt": {
+    "yesterday": "Kecha",
+    "today": "Bugun",
+    "tomorrow": "Ertaga",
+    "week": "Hafta",
+    "empty": "Bu kun dars yo'q.",
+    "cancelled": "Bekor qilindi",
+    "was": "avval: {s}",
+    "change": { "substitute": "Almashtirildi", "cancel": "Bekor qilindi", "replace": "Almashtirildi", "extra": "Qo'shimcha dars", "other": "O'zgardi" }
+  },
+  "menu": {
+    "timetable": "Dars jadvali",
+    "exams": "Imtihonlar",
+    "rating": "Reyting",
+    "conduct": "Xulq",
+    "homeroom": "Sinf rahbari",
+    "addChild": "Farzand qo'shish",
+    "profile": "Profil va sozlamalar"
+  },
+  "exams": {
+    "empty": "Imtihon natijalari yo'q.",
+    "result": "Imtihon natijasi",
+    "status": { "unpublished": "E'lon qilinmagan", "pending": "Tekshirilmoqda" },
+    "hint": {
+      "unpublished": "Natija hali e'lon qilinmagan. E'lon qilingach shu yerda ko'rinadi.",
+      "pending": "Ish tekshirilmoqda. Natija tez orada chiqadi.",
+      "available": ""
+    },
+    "score": "Ball",
+    "passed": "O'tdi",
+    "failed": "O'tmadi",
+    "essayPending": "Yozma javoblar hali tekshirilmoqda, ball o'zgarishi mumkin.",
+    "correct": "To'g'ri",
+    "wrong": "Xato",
+    "time": "Vaqt"
+  },
+  "rating": {
+    "inClass": "Sinfdagi o'rni",
+    "inSchool": "Maktabdagi o'rni",
+    "score": "Ball",
+    "notRated": "Farzandingiz hozircha reytingga kirmagan.",
+    "history": "Oldingi davrlar",
+    "up": "{n} o'rin yuqoriladi",
+    "down": "{n} o'rin tushdi"
+  },
+  "conduct": { "monthScore": "Oy bali", "empty": "Bu oyda yozuv yo'q." },
+  "homeroom": { "none": "Sinf rahbari ko'rsatilmagan.", "role": "Sinf rahbari", "call": "Qo'ng'iroq", "sms": "SMS" },
+  "addChild": {
+    "hint": "Maktab bergan yangi taklif kodini kiriting. Farzand ro'yxatga qo'shiladi.",
+    "who": "Bu farzandga kim bo'lasiz?",
+    "submit": "Qo'shish"
+  },
+  "profile": {
+    "language": "Til",
+    "theme": "Mavzu",
+    "theme_auto": "Avto",
+    "theme_light": "Yorug'",
+    "theme_dark": "Qorong'i",
+    "changePassword": "Parolni o'zgartirish",
+    "currentPassword": "Joriy parol",
+    "newPassword": "Yangi parol",
+    "passwordChanged": "Parol o'zgartirildi.",
+    "logout": "Chiqish"
+  }
+}

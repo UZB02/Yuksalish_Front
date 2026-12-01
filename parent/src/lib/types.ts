@@ -1,0 +1,154 @@
+export interface Child {
+  linkId: string
+  fullName: string
+  className: string
+  schoolName: string
+  relation: string
+  hasPhoto: boolean
+}
+export type Section =
+  'grades' | 'attendance' | 'conduct' | 'rating' | 'timetable' | 'exams' | 'homeroom'
+export type AttCategory = 'present' | 'late' | 'absent_excused' | 'absent_unexcused'
+export type DayStatus = AttCategory | 'partial'
+export interface AttCounts {
+  present: number
+  late: number
+  absent_excused: number
+  absent_unexcused: number
+  total: number
+}
+export interface Lesson {
+  date: string
+  weekday: number
+  lessonNo: number
+  subject: string
+  teacherName: string | null
+  change: string | null
+  cancelled: boolean
+  originalSubject: string | null
+}
+export interface ConductRecord {
+  date: string
+  typeName: string
+  kind: string | null
+  color: string | null
+  value: number
+  comment?: string
+  teacherName?: string
+}
+export interface Summary {
+  child: Child
+  date: string
+  grades?: {
+    current: { period: { label: string }; average: number | null; count: number } | null
+    today: {
+      subjectId: string
+      subject: string
+      value: number
+      lessonNo: number | null
+      comment?: string
+    }[]
+  }
+  attendance?: {
+    today: {
+      date: string
+      recorded?: boolean
+      status: DayStatus | null
+      lessons: number
+      attended: number
+      late: number
+      absent: number
+    } | null
+    month: { month: string; rate: number | null; counts: AttCounts } | null
+  }
+  conduct?: { today: ConductRecord[] }
+  rating?: {
+    rated: boolean
+    schoolRank: number | null
+    classRank: number | null
+    classTotal: number | null
+    change: number | null
+  } | null
+  tomorrow?: { date: string; changes: Lesson[] }
+}
+export interface GradesOverview {
+  period: { type: string; key: string; label: string }
+  options: { key: string; label: string }[]
+  average: number | null
+  count: number
+  subjects: {
+    subjectId: string
+    name: string
+    average: number | null
+    count: number
+    lastDate: string | null
+  }[]
+}
+export interface GradeDetail {
+  subject: { id: string; name: string }
+  average: number | null
+  count: number
+  distribution: Record<'2' | '3' | '4' | '5', number>
+  teacherNames: string[]
+  grades: { date: string; value: number; lessonNo: number | null; comment?: string }[]
+  truncated: boolean
+}
+export interface AttMonth {
+  month: string
+  days: { date: string; status: DayStatus; category: AttCategory; lessons: number }[]
+  counts: AttCounts
+  rate: number | null
+}
+export interface AttDayLesson {
+  lessonNo: number
+  subject: string | null
+  statusName: string
+  shortName: string
+  color: string
+  category: AttCategory
+  minutesLate: number | null
+}
+export interface AttDay {
+  date: string
+  status: DayStatus | null
+  lessons: AttDayLesson[]
+}
+export interface Exam {
+  attemptId: string
+  title: string
+  type: string
+  date: string
+  resultStatus: 'available' | 'unpublished' | 'pending'
+  earned?: number
+  max?: number
+  percent?: number
+  passed?: boolean | null
+  essayPending?: boolean
+  questions?: number
+  correct?: number
+  wrong?: number
+  spentSeconds?: number | null
+}
+export interface Rating {
+  period: { label: string }
+  rated: boolean
+  score: number | null
+  schoolRank: number | null
+  classRank: number | null
+  schoolTotal: number | null
+  classTotal: number | null
+  change: number | null
+  history: {
+    label: string
+    rank: number | null
+    score: number | null
+    total: number | null
+    announcedAt?: string
+  }[]
+}
+export interface Homeroom {
+  fullName: string
+  subjects: string[]
+  hasPhoto: boolean
+  contactPhone?: string
+}
