@@ -158,7 +158,11 @@ function createdBy(l: ParentLinkItem): string {
       >
         <HeartHandshake class="h-[1.125rem] w-[1.125rem]" aria-hidden="true" />
       </span>
-      <h2 id="student-parents-title" class="min-w-0 flex-1 text-base font-semibold text-fg">
+      <!-- Tor kartada sarlavha siqilib bo'linmasin: joy yetmasa tugmalar keyingi qatorga tushadi -->
+      <h2
+        id="student-parents-title"
+        class="min-w-[9rem] flex-1 whitespace-nowrap text-base font-semibold text-fg"
+      >
         {{ t('parents.student.title') }}<span v-if="data"> ({{ parents.length }})</span>
       </h2>
       <div class="flex flex-wrap gap-2">
