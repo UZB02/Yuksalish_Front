@@ -152,3 +152,16 @@ export interface Homeroom {
   hasPhoto: boolean
   contactPhone?: string
 }
+
+/** GET|PATCH /parent/notify-prefs */
+export interface NotifyPrefs {
+  telegramLinked: boolean
+  attendance: boolean
+  children: {
+    linkId: string
+    fullName: string
+    className: string
+    schoolName: string
+    attendance: boolean
+  }[]
+}

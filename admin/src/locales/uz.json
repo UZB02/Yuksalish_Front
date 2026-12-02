@@ -1833,6 +1833,15 @@
     "disabledNote": "Ota-ona kabineti bu maktab uchun hozircha o'chiq. Ota-onalar kira olmaydi va farzandlar ularga ko'rinmaydi.",
     "delayRange": "0 dan 720 gacha butun son kiriting",
     "delayMinutes": "Kechikish (daqiqa)",
+    "endOfDayTime": "Kun oxiri vaqti (soat:daqiqa)",
+    "endOfDayInvalid": "Vaqtni SS:DD ko'rinishida kiriting (masalan 15:00)",
+    "modeHint": {
+      "immediate": "Davomat saqlangan zahoti xabar ketadi. Tuzatilsa, ota-ona xato xabarni ham olishi mumkin.",
+      "delayed": "Davomat saqlangandan keyin belgilangan daqiqa kutiladi; shu vaqtda tuzatilsa, xabar ketmaydi.",
+      "end_of_day": "Kun davomidagi yo'qliklar bitta xabarda, belgilangan vaqtda yuboriladi.",
+      "off": "Davomat bo'yicha ota-onaga xabar yuborilmaydi."
+    },
+    "absenceRules": "Soat 21:00 dan 07:00 gacha va dam olish kunlari xabar ketmaydi (ertasi ish kuniga qoldiriladi). Sababli yo'qlik haqida xabar yuborilmaydi.",
     "fields": {
       "enabled": {
         "label": "Ota-ona kabineti yoqilgan",
@@ -1910,7 +1919,7 @@
     "summary": {
       "immediate": "darhol",
       "delayed": "{n} daqiqadan keyin",
-      "end_of_day": "kun oxirida",
+      "end_of_day": "kun oxirida ({time})",
       "off": "o'chiq"
     }
   },

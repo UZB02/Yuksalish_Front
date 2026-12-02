@@ -31,7 +31,7 @@ describe('Ota-ona kabineti sozlamalari', () => {
       showHomeroomPhone: true,
       afterLeave: 'close',
       showPastYears: false,
-      absenceNotify: { mode: 'delayed', delayMinutes: 15 },
+      absenceNotify: { mode: 'delayed', delayMinutes: 15, endOfDayTime: '15:00' },
     })
     expect(PARENTS_KEYS).toHaveLength(16)
   })
@@ -55,6 +55,40 @@ describe('Ota-ona kabineti sozlamalari', () => {
       absenceNotify: { mode: 'off' as const, delayMinutes: 15 },
     }
     expect(mountFields(off).find('[data-testid="parents-absence-delay"]').exists()).toBe(false)
+  })
+
+  it("'kun oxirida' rejimida vaqt maydoni chiqadi, standart 15:00, o'zgarish payloadda", async () => {
+    const eod = {
+      ...DEFAULT_PARENTS_FORM,
+      absenceNotify: { mode: 'end_of_day' as const, delayMinutes: 15 },
+    }
+    const w = mountFields(eod)
+    expect(w.find('[data-testid="parents-absence-delay"]').exists()).toBe(false)
+    const input = w.get('[data-testid="parents-absence-endtime"]')
+    const el = (input.element.tagName === 'INPUT' ? input : input.get('input'))
+      .element as HTMLInputElement
+    expect(el.value).toBe('15:00')
+    await (input.element.tagName === 'INPUT' ? input : input.get('input')).setValue('16:30')
+    const ev = w.emitted('update:modelValue')!
+    expect((ev.at(-1)![0] as ParentsSettings).absenceNotify).toEqual({
+      mode: 'end_of_day',
+      delayMinutes: 15,
+      endOfDayTime: '16:30',
+    })
+    expect(
+      mountFields(DEFAULT_PARENTS_FORM).find('[data-testid="parents-absence-endtime"]').exists(),
+    ).toBe(false)
+    expect(w.get('[data-testid="parents-absence-rules"]').text()).toContain('21:00')
+  })
+
+  it("'kun oxirida' vaqti noto'g'ri bo'lsa xato", () => {
+    const bad = {
+      ...DEFAULT_PARENTS_FORM,
+      absenceNotify: { mode: 'end_of_day' as const, delayMinutes: 15, endOfDayTime: '25:99' },
+    }
+    expect(validateParentsSettings(bad, tr).absenceNotify).toContain('SS:DD')
+    const ok = { ...bad, absenceNotify: { ...bad.absenceNotify, endOfDayTime: '15:00' } }
+    expect(validateParentsSettings(ok, tr).absenceNotify).toBeUndefined()
   })
 
   it("almashtirgich o'zgarishi to'liq qiymatni chiqaradi", async () => {

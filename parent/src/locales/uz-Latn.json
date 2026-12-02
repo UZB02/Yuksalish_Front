@@ -173,6 +173,13 @@
     "who": "Bu farzandga kim bo'lasiz?",
     "submit": "Qo'shish"
   },
+  "notify": {
+    "title": "Xabarlar",
+    "unlinkedTitle": "Telegram bot ulanmagan",
+    "attendance": "Davomat xabarlari",
+    "attendanceHelp": "Farzandingiz darsga kelmasa yoki kechikib kelsa, Telegramga xabar keladi.",
+    "children": "Farzandlar bo'yicha xabarlar"
+  },
   "profile": {
     "language": "Til",
     "theme": "Mavzu",
@@ -185,6 +192,6 @@
     "passwordChanged": "Parol o'zgartirildi.",
     "logout": "Chiqish",
     "telegram": "Telegram",
-    "telegramHelp": "Ota-onalar botida raqamingizni ulashing"
+    "telegramHelp": "Telegram botni ulang: botda raqamingizni ulashing"
   }
 }

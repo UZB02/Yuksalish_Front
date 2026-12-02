@@ -7,6 +7,7 @@ import BaseSelect from '@/components/ui/BaseSelect.vue'
 import BaseSwitch from '@/components/ui/BaseSwitch.vue'
 import {
   ABSENCE_MODES,
+  DEFAULT_END_OF_DAY,
   DELAY_MAX,
   DELAY_MIN,
   PARENTS_KEYS,
@@ -48,6 +49,13 @@ const leaveOptions = computed(() =>
   })),
 )
 const delay = computed(() => props.modelValue.absenceNotify.delayMinutes)
+const endTime = computed(() => props.modelValue.absenceNotify.endOfDayTime ?? DEFAULT_END_OF_DAY)
+function setEndTime(raw: string) {
+  set('absenceNotify', { ...props.modelValue.absenceNotify, endOfDayTime: raw })
+}
+const modeHint = computed(() =>
+  t(`settingsParents.modeHint.${props.modelValue.absenceNotify.mode}`),
+)
 function setMode(mode: string) {
   set('absenceNotify', { ...props.modelValue.absenceNotify, mode: mode as AbsenceNotifyMode })
 }
@@ -108,6 +116,20 @@ function setDelay(raw: string) {
           data-testid="parents-absence-delay"
           @update:model-value="setDelay"
         />
+        <BaseInput
+          v-if="modelValue.absenceNotify.mode === 'end_of_day'"
+          :model-value="endTime"
+          type="time"
+          :disabled="!enabled(k)"
+          :label="t('settingsParents.endOfDayTime')"
+          :error="errors.absenceNotify"
+          data-testid="parents-absence-endtime"
+          @update:model-value="setEndTime"
+        />
+        <p class="text-xs text-fg-muted" data-testid="parents-absence-modehint">{{ modeHint }}</p>
+        <p class="text-xs text-fg-muted" data-testid="parents-absence-rules">
+          {{ t('settingsParents.absenceRules') }}
+        </p>
       </div>
       <BaseSwitch
         v-else

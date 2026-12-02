@@ -25,6 +25,8 @@ export type ParentsFormErrors = Partial<Record<ParentsKey, string>>
 export const ABSENCE_MODES = ['immediate', 'delayed', 'end_of_day', 'off'] as const
 export const DELAY_MIN = 0
 export const DELAY_MAX = 720
+export const DEFAULT_END_OF_DAY = '15:00'
+const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/
 
 export const DEFAULT_PARENTS_FORM: ParentsSettings = {
   enabled: false,
@@ -42,7 +44,7 @@ export const DEFAULT_PARENTS_FORM: ParentsSettings = {
   showPhoto: true,
   afterLeave: 'close',
   showPastYears: false,
-  absenceNotify: { mode: 'delayed', delayMinutes: 15 },
+  absenceNotify: { mode: 'delayed', delayMinutes: 15, endOfDayTime: DEFAULT_END_OF_DAY },
 }
 
 export function validateParentsSettings(
@@ -56,6 +58,9 @@ export function validateParentsSettings(
     (!Number.isInteger(a.delayMinutes) || a.delayMinutes < DELAY_MIN || a.delayMinutes > DELAY_MAX)
   ) {
     e.absenceNotify = t('settingsParents.delayRange')
+  }
+  if (a?.mode === 'end_of_day' && !TIME_RE.test(a.endOfDayTime ?? DEFAULT_END_OF_DAY)) {
+    e.absenceNotify = t('settingsParents.endOfDayInvalid')
   }
   return e
 }

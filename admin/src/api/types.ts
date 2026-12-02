@@ -2817,5 +2817,5 @@ export interface ParentsSettings {
   showPhoto: boolean
   afterLeave: 'close' | 'keep'
   showPastYears: boolean
-  absenceNotify: { mode: AbsenceNotifyMode; delayMinutes: number }
+  absenceNotify: { mode: AbsenceNotifyMode; delayMinutes: number; endOfDayTime?: string }
 }

@@ -2,6 +2,7 @@
 import { reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink, useRouter } from 'vue-router'
+import NotifyPrefs from '@/components/NotifyPrefs.vue'
 import Icon from '@/components/Icon.vue'
 import LangSwitch from '@/components/LangSwitch.vue'
 import { errKey } from '@/lib/errors'
@@ -54,10 +55,7 @@ async function exit() {
       <p class="text-fg-soft">{{ showPhone(session.parent.phone) }}</p>
     </div>
 
-    <section class="card space-y-1" data-testid="profile-telegram">
-      <h2 class="font-bold">{{ t('profile.telegram') }}</h2>
-      <p class="text-sm text-fg-soft">{{ t('profile.telegramHelp') }}</p>
-    </section>
+    <NotifyPrefs />
 
     <section class="card space-y-2">
       <h2 class="font-bold">{{ t('profile.language') }}</h2>
