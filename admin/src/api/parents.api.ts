@@ -1,3 +1,4 @@
+import { downloadFile } from './download'
 import { deleteData, getData, getPage, sendData } from './http'
 import type {
   ClassInvites,
@@ -9,6 +10,9 @@ import type {
   ParentLinkItem,
   ParentLinkRow,
   ParentLinksParams,
+  ParentsCoverage,
+  ParentsCoverageStudent,
+  ParentsCoverageStudentsParams,
   ParentLinkUpdatePayload,
   ParentRelation,
   StudentInvite,
@@ -35,6 +39,18 @@ export const parentsApi = {
     sendData<FromPhonePreview>('post', '/parents/from-phone/preview', { classId }),
   fromPhoneConfirm: (expected: number, classId?: string) =>
     sendData<FromPhoneResult>('post', '/parents/from-phone/confirm', { classId, expected }),
+  /** Qamrov: umumiy ko'rsatkichlar va sinflar kesimi */
+  stats: () => getData<ParentsCoverage>('/parents/stats'),
+  /** Qamrov: filtr bo'yicha o'quvchilar (sahifalangan) */
+  statsStudents: (
+    params: ParentsCoverageStudentsParams = {},
+  ): Promise<Paginated<ParentsCoverageStudent>> => getPage('/parents/stats/students', params),
+  /** Qamrov hisoboti (Excel): autentifikatsiyali yuklash */
+  exportCoverage: (): Promise<string> =>
+    downloadFile('/reports/parents-coverage/export', {
+      params: { format: 'xlsx' },
+      fallbackName: 'ota-onalar-qamrovi.xlsx',
+    }),
   /** Faqat superadmin: telefonni almashtirish (ikki marta kiritiladi, joriy parol bilan) */
   changePhone: (
     parentId: string,

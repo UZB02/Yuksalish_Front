@@ -2745,6 +2745,47 @@ export interface ParentLinkUpdatePayload {
   status?: 'active' | 'blocked'
 }
 
+/** Qamrov ko'rsatkichlari (maktab va sinf uchun bir xil) */
+export interface ParentsCoverageMetrics {
+  students: number
+  withParent: number
+  activated: number
+  telegram: number
+  noPhone: number
+  pendingLinks: number
+  unusedInvites: number
+  withParentPct: number
+  activatedPct: number
+  telegramPct: number
+}
+export interface ParentsCoverageClass extends ParentsCoverageMetrics {
+  classId: string
+  className: string
+  grade: number
+}
+export interface ParentsCoverage extends ParentsCoverageMetrics {
+  linksBySource: Record<ParentLinkSource, number>
+  classes: ParentsCoverageClass[]
+}
+export type ParentsCoverageFilter = 'no_parent' | 'not_activated' | 'no_telegram' | 'no_phone'
+export type ParentsCoverageStatus = 'no_parent' | 'not_activated' | 'activated'
+export interface ParentsCoverageStudent {
+  id: string
+  fullName: string
+  classId: string
+  className: string
+  hasParentPhone: boolean
+  status: ParentsCoverageStatus
+  activeParents: number
+  telegramLinked: boolean
+  pendingLinks: number
+  unusedInvites: number
+}
+export interface ParentsCoverageStudentsParams extends PageParams {
+  classId?: string
+  filter?: ParentsCoverageFilter
+}
+
 export interface ParentLinksParams extends PageParams {
   status?: ParentLinkStatus
   source?: ParentLinkSource

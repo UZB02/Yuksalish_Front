@@ -63,3 +63,17 @@ describe('parentsApi', () => {
     })
   })
 })
+
+describe('parentsApi qamrov', () => {
+  it("stats, statsStudents va Excel yo'llari", async () => {
+    await parentsApi.stats()
+    expect(getData).toHaveBeenCalledWith('/parents/stats')
+    await parentsApi.statsStudents({ classId: 'c1', filter: 'no_parent', page: 2, limit: 20 })
+    expect(getPage).toHaveBeenCalledWith('/parents/stats/students', {
+      classId: 'c1',
+      filter: 'no_parent',
+      page: 2,
+      limit: 20,
+    })
+  })
+})
