@@ -51,7 +51,9 @@ const tabs = [
       {{ t(x.label) }}
     </button>
   </div>
-  <!-- Maktab o'zgarganda panel qayta yaratiladi -->
-  <ParentsCoveragePanel v-else-if="tab === 'coverage'" :key="schoolId ?? 'own'" />
-  <ParentsPanel v-else :key="schoolId ?? 'own'" v-model:wizard-open="wizardOpen" />
+  <!-- Maktab o'zgarganda panel qayta yaratiladi. Alohida shart: yuqoridagi tablar `v-if` zanjiriga qo'shilib ketmasin -->
+  <template v-if="!needsSchool">
+    <ParentsCoveragePanel v-if="tab === 'coverage'" :key="`cov-${schoolId ?? 'own'}`" />
+    <ParentsPanel v-else :key="`links-${schoolId ?? 'own'}`" v-model:wizard-open="wizardOpen" />
+  </template>
 </template>
