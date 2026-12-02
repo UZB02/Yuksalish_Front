@@ -5,6 +5,7 @@ import { Ban, CheckCircle2, HeartHandshake, Phone, Trash2 } from 'lucide-vue-nex
 import { toApiError, type ApiError } from '@/api/errors'
 import { parentsApi } from '@/api/parents.api'
 import type { ParentLinkRow, ParentLinkSource, ParentLinkStatus } from '@/api/types'
+import ParentsImportWizard from '@/components/parents/ParentsImportWizard.vue'
 import FromPhoneWizard from '@/components/parents/FromPhoneWizard.vue'
 import ParentPhoneChangeModal from '@/components/parents/ParentPhoneChangeModal.vue'
 import ParentPhoneVerifiedBadge from '@/components/parents/ParentPhoneVerifiedBadge.vue'
@@ -23,6 +24,7 @@ import { formatDateTimeTashkent } from '@/utils/format'
 import { formatPhone, PARENT_SOURCES, PARENT_STATUSES, statusTone } from '@/utils/parents'
 
 const wizardOpen = defineModel<boolean>('wizardOpen', { default: false })
+const importOpen = defineModel<boolean>('importOpen', { default: false })
 
 const { t } = useI18n()
 const classes = useClassLookup()
@@ -292,4 +294,5 @@ const createdBy = (r: ParentLinkRow) =>
     @close="wizardOpen = false"
     @done="load()"
   />
+  <ParentsImportWizard :open="importOpen" @close="importOpen = false" @done="load()" />
 </template>

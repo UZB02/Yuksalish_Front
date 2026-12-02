@@ -1,8 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { deleteData, getData, getPage, sendData } from './http'
+import { downloadFile } from './download'
+import { deleteData, getData, getPage, http, sendData } from './http'
 import { parentsApi } from './parents.api'
 
+vi.mock('./download', () => ({ downloadFile: vi.fn(async () => 'f.xlsx') }))
 vi.mock('./http', () => ({
+  http: { post: vi.fn(async () => ({ data: { data: { importId: 'i1' } } })) },
   getData: vi.fn(async () => ({})),
   getPage: vi.fn(async () => ({ items: [], meta: {} })),
   sendData: vi.fn(async () => ({})),
@@ -75,5 +78,22 @@ describe('parentsApi qamrov', () => {
       page: 2,
       limit: 20,
     })
+  })
+})
+
+describe('parentsApi Excel import', () => {
+  it('preview: multipart file; confirm; shablon va xatolar yuklash', async () => {
+    const f = new File(['x'], 'p.xlsx')
+    const res = await parentsApi.importPreview(f)
+    expect(res).toEqual({ importId: 'i1' })
+    const [url, form] = vi.mocked(http.post).mock.calls[0] as unknown as [string, FormData]
+    expect(url).toBe('/parents/import/preview')
+    expect(form.get('file')).toBeInstanceOf(File)
+    await parentsApi.importConfirm('i1')
+    expect(sendData).toHaveBeenLastCalledWith('post', '/parents/import/confirm', { importId: 'i1' })
+    await parentsApi.importTemplate()
+    expect(downloadFile).toHaveBeenLastCalledWith('/parents/import/template', expect.anything())
+    await parentsApi.importErrors('i1')
+    expect(downloadFile).toHaveBeenLastCalledWith('/parents/import/i1/errors', expect.anything())
   })
 })

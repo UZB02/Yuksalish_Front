@@ -49,4 +49,11 @@ describe('ParentsView', () => {
     expect(w.find('[data-testid="links-panel"]').exists()).toBe(false)
     expect(w.find('[data-testid="coverage-panel"]').exists()).toBe(false)
   })
+
+  it("'Excel import' tugmasi faqat Bog'lanishlar tabida", async () => {
+    const w = mountView()
+    expect(w.find('[data-testid="open-excel-import"]').exists()).toBe(true)
+    await w.find('[data-testid="parents-tab-coverage"]').trigger('click')
+    expect(w.find('[data-testid="open-excel-import"]').exists()).toBe(false)
+  })
 })

@@ -1624,6 +1624,44 @@
     "behaviorPenalty": "Xulq jarimasi",
     "behaviorPenaltyHint": "Xulq turlari bo'yicha ayirilgan ball (Sozlamalar → Reyting'da yoqilgan)"
   },
+  "parentsImport": {
+    "title": {
+      "upload": "Ota-onalarni Excel'dan yuklash",
+      "preview": "Oldindan ko'rish",
+      "result": "Yuklash natijasi"
+    },
+    "note": "Import qilingan ota-onalar parolsiz yaratiladi va taklif kodi yoki Telegram bot orqali faollashadi. Bloklangan bog'lanishlar qayta ochilmaydi.",
+    "templateHint": "Ustunlar: o'quvchi ID yoki F.I.Sh. va sinf, ota-ona ismi, telefon, kim bo'ladi.",
+    "student": "O'quvchi",
+    "parent": "Ota-ona",
+    "relation": "Kim",
+    "filterAll": "Hammasi",
+    "filterError": "Xatolar",
+    "filterWarning": "Ogohlantirishlar",
+    "nothingToImport": "Saqlanadigan qator yo'q: faylni tuzatib, qayta yuklang.",
+    "summary": {
+      "total": "Jami qatorlar",
+      "newParents": "Yangi ota-ona",
+      "link": "Ulanadi",
+      "exists": "Allaqachon bor",
+      "error": "Xato",
+      "warnings": "Ogohlantirish"
+    },
+    "status": {
+      "create": "Yangi",
+      "link": "Ulanadi",
+      "exists": "Bor",
+      "error": "Xato"
+    },
+    "result": {
+      "created": "Yaratildi",
+      "linked": "Ulandi",
+      "skipped": "O'tkazildi",
+      "failed": "Xato"
+    },
+    "resultNewParents": "Yangi ota-ona hisoblari: {n}",
+    "changed": "Yuklash vaqtida o'zgargan qatorlar"
+  },
   "parents": {
     "title": "Ota-onalar",
     "tabs": { "label": "Bo'limlar", "links": "Bog'lanishlar", "coverage": "Qamrov" },
@@ -1754,7 +1792,8 @@
       "openStudent": "O'quvchi sahifasi",
       "more": "Amallar",
       "invite": "Taklif kodi",
-      "fromPhone": "Telefon raqamlardan yaratish"
+      "fromPhone": "Telefon raqamlardan yaratish",
+      "excelImport": "Excel import"
     },
     "confirmDialog": {
       "blockTitle": "Ulanishni bloklaysizmi?",

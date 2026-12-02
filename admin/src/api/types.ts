@@ -2839,6 +2839,52 @@ export interface FromPhoneResult {
   skipped: number
 }
 
+// ---- Ota-onalarni Excel'dan import ----
+export type ParentImportStatus = 'create' | 'link' | 'exists' | 'error'
+
+export interface ParentImportRow {
+  row: number
+  status: ParentImportStatus
+  data: {
+    studentCode: string
+    studentName: string
+    className: string
+    parentName: string
+    phone: string
+    relation: string
+  }
+  studentId: string | null
+  student: { fullName: string; className: string } | null
+  errors: string[]
+  warnings: string[]
+}
+
+export interface ParentImportSummary {
+  total: number
+  create: number
+  link: number
+  exists: number
+  error: number
+  newParents: number
+  warnings: number
+}
+
+export interface ParentImportPreview {
+  importId: string
+  expiresAt: string
+  summary: ParentImportSummary
+  rows: ParentImportRow[]
+}
+
+export interface ParentImportResult {
+  created: number
+  linked: number
+  newParents: number
+  skipped: number
+  failed: number
+  changed: { row: number; reason: string }[]
+}
+
 // ---- Ota-ona kabineti sozlamalari ----
 export type GradeNotifyMode = 'digest' | 'instant' | 'low_instant' | 'off'
 export type AbsenceNotifyMode = 'immediate' | 'delayed' | 'end_of_day' | 'off'

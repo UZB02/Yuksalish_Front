@@ -1,11 +1,14 @@
 import { downloadFile } from './download'
-import { deleteData, getData, getPage, sendData } from './http'
+import { deleteData, getData, getPage, http, sendData } from './http'
 import type {
+  ApiSuccess,
   ClassInvites,
   ClassInvitesPayload,
   FromPhonePreview,
   FromPhoneResult,
   Paginated,
+  ParentImportPreview,
+  ParentImportResult,
   ParentAddPayload,
   ParentLinkItem,
   ParentLinkRow,
@@ -39,6 +42,26 @@ export const parentsApi = {
     sendData<FromPhonePreview>('post', '/parents/from-phone/preview', { classId }),
   fromPhoneConfirm: (expected: number, classId?: string) =>
     sendData<FromPhoneResult>('post', '/parents/from-phone/confirm', { classId, expected }),
+  importTemplate: () =>
+    downloadFile('/parents/import/template', { fallbackName: 'ota-onalar-shablon.xlsx' }),
+  async importPreview(
+    file: File,
+    onProgress?: (percent: number) => void,
+  ): Promise<ParentImportPreview> {
+    const form = new FormData()
+    form.append('file', file)
+    const res = await http.post<ApiSuccess<ParentImportPreview>>('/parents/import/preview', form, {
+      timeout: 120000,
+      onUploadProgress: (e) => {
+        if (onProgress && e.total) onProgress(Math.round((e.loaded / e.total) * 100))
+      },
+    })
+    return res.data.data
+  },
+  importConfirm: (importId: string) =>
+    sendData<ParentImportResult>('post', '/parents/import/confirm', { importId }),
+  importErrors: (importId: string) =>
+    downloadFile(`/parents/import/${importId}/errors`, { fallbackName: 'xato-qatorlar.xlsx' }),
   /** Qamrov: umumiy ko'rsatkichlar va sinflar kesimi */
   stats: () => getData<ParentsCoverage>('/parents/stats'),
   /** Qamrov: filtr bo'yicha o'quvchilar (sahifalangan) */
