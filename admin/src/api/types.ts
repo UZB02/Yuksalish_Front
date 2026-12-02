@@ -2705,6 +2705,8 @@ export interface ParentLinkParent {
   activated: boolean
   lastLoginAt: string | null
   telegramLinked: boolean
+  /** Telefon Telegram orqali tasdiqlangan vaqti (null: tasdiqlanmagan) */
+  phoneVerifiedAt?: string | null
 }
 
 export interface ParentLinkItem {

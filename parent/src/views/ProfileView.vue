@@ -54,6 +54,11 @@ async function exit() {
       <p class="text-fg-soft">{{ showPhone(session.parent.phone) }}</p>
     </div>
 
+    <section class="card space-y-1" data-testid="profile-telegram">
+      <h2 class="font-bold">{{ t('profile.telegram') }}</h2>
+      <p class="text-sm text-fg-soft">{{ t('profile.telegramHelp') }}</p>
+    </section>
+
     <section class="card space-y-2">
       <h2 class="font-bold">{{ t('profile.language') }}</h2>
       <LangSwitch />

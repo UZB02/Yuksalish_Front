@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { Ban, CheckCircle2, HeartHandshake, Trash2 } from 'lucide-vue-next'
+import { Ban, CheckCircle2, HeartHandshake, Phone, Trash2 } from 'lucide-vue-next'
 import { toApiError, type ApiError } from '@/api/errors'
 import { parentsApi } from '@/api/parents.api'
 import type { ParentLinkRow, ParentLinkSource, ParentLinkStatus } from '@/api/types'
 import FromPhoneWizard from '@/components/parents/FromPhoneWizard.vue'
+import ParentPhoneChangeModal from '@/components/parents/ParentPhoneChangeModal.vue'
+import ParentPhoneVerifiedBadge from '@/components/parents/ParentPhoneVerifiedBadge.vue'
 import BaseBadge from '@/components/ui/BaseBadge.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import BasePagination from '@/components/ui/BasePagination.vue'
@@ -14,6 +16,8 @@ import BaseTable, { type TableColumn } from '@/components/ui/BaseTable.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import { useClassLookup } from '@/composables/useLookups'
 import { useParentLinkActions } from '@/composables/useParentLinkActions'
+import { useAuthStore } from '@/stores/auth'
+import type { ParentLinkParent } from '@/api/types'
 import { errorMessage } from '@/utils/errors'
 import { formatDateTimeTashkent } from '@/utils/format'
 import { formatPhone, PARENT_SOURCES, PARENT_STATUSES, statusTone } from '@/utils/parents'
@@ -22,6 +26,14 @@ const wizardOpen = defineModel<boolean>('wizardOpen', { default: false })
 
 const { t } = useI18n()
 const classes = useClassLookup()
+const auth = useAuthStore()
+// Telefonni faqat superadmin o'zgartiradi (Parent global hisob)
+const phoneTarget = ref<ParentLinkParent | null>(null)
+const phoneOpen = ref(false)
+function openPhone(p: ParentLinkParent) {
+  phoneTarget.value = p
+  phoneOpen.value = true
+}
 
 const LIMIT = 20
 const filters = reactive({ status: '', source: '', classId: '' })
@@ -156,8 +168,11 @@ const createdBy = (r: ParentLinkRow) =>
       :caption="t('parents.title')"
     >
       <template #cell-parent="{ row }">
-        <div class="font-medium text-fg" data-testid="link-parent-name">
-          {{ row.parent?.fullName }}
+        <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <span class="font-medium text-fg" data-testid="link-parent-name">
+            {{ row.parent?.fullName }}
+          </span>
+          <ParentPhoneVerifiedBadge v-if="row.parent?.phoneVerifiedAt" />
         </div>
         <div class="text-xs text-fg-muted">
           {{ formatPhone(row.parent?.phone) }} · {{ t(`parents.relations.${row.relation}`) }}
@@ -232,6 +247,17 @@ const createdBy = (r: ParentLinkRow) =>
             <span class="max-sm:hidden">{{ t('parents.actions.unblock') }}</span>
           </BaseButton>
           <BaseButton
+            v-if="auth.isSuperadmin && row.parent"
+            size="sm"
+            variant="secondary"
+            :aria-label="`${t('parents.phoneChange.action')}: ${row.parent.fullName}`"
+            data-testid="link-phone-change"
+            @click="openPhone(row.parent)"
+          >
+            <Phone class="h-4 w-4" aria-hidden="true" />
+            <span class="max-sm:hidden">{{ t('parents.phoneChange.action') }}</span>
+          </BaseButton>
+          <BaseButton
             size="sm"
             variant="ghost"
             :disabled="actions.busyId.value === row.id"
@@ -254,6 +280,12 @@ const createdBy = (r: ParentLinkRow) =>
     />
   </div>
 
+  <ParentPhoneChangeModal
+    :open="phoneOpen"
+    :parent="phoneTarget"
+    @close="phoneOpen = false"
+    @done="load()"
+  />
   <FromPhoneWizard
     :open="wizardOpen"
     :classes="classes.items.value"

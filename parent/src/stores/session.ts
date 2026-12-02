@@ -46,6 +46,24 @@ export async function login(phone: string, password: string) {
   )
 }
 
+const tokenAttempts = new Map<string, Promise<void>>()
+/**
+ * Telegram `/kirish` havolasi bilan kirish. Token bir martalik: bir xil token ikkinchi marta
+ * yuborilmaydi (qayta render/qayta ochilishda ham). Token hech qayerda saqlanmaydi va loglanmaydi.
+ */
+export function loginWithToken(token: string): Promise<void> {
+  const prev = tokenAttempts.get(token)
+  if (prev) return prev
+  const p = api<AuthResult>('/parent-auth/token-login', {
+    method: 'POST',
+    body: { token },
+    anonymous: true,
+  }).then(accept)
+  // Ishlatilgan token qayta yuborilmaydi (muvaffaqiyatli ham, xato ham): u baribir bir martalik
+  tokenAttempts.set(token, p)
+  return p
+}
+
 export interface ActivateInput {
   phone: string
   code: string

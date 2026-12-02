@@ -35,4 +35,14 @@ export const parentsApi = {
     sendData<FromPhonePreview>('post', '/parents/from-phone/preview', { classId }),
   fromPhoneConfirm: (expected: number, classId?: string) =>
     sendData<FromPhoneResult>('post', '/parents/from-phone/confirm', { classId, expected }),
+  /** Faqat superadmin: telefonni almashtirish (ikki marta kiritiladi, joriy parol bilan) */
+  changePhone: (
+    parentId: string,
+    payload: { phone: string; phoneConfirm: string; currentPassword: string },
+  ) =>
+    sendData<{ id: string; phone: string; phoneVerifiedAt: null }>(
+      'patch',
+      `/parents/${parentId}/phone`,
+      payload,
+    ),
 }

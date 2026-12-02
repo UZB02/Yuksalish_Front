@@ -7,6 +7,7 @@ import { parentsApi } from '@/api/parents.api'
 import type { ParentLinkItem, StudentParents } from '@/api/types'
 import { __resetBodyLock } from '@/composables/useBodyLock'
 import { useConfirm } from '@/composables/useConfirm'
+import { useAuthStore } from '@/stores/auth'
 import StudentParentsSection from './StudentParentsSection.vue'
 
 vi.mock('@/api/parents.api', () => ({
@@ -83,6 +84,32 @@ describe('StudentParentsSection', () => {
     expect(text).toContain("Admin qo'shgan")
     expect(text).toContain('Admin Adminov tomonidan')
     expect(text).toContain('Hali kirmagan')
+  })
+
+  it("tasdiqlangan telefon belgisi va superadmin uchun 'Telefonni o'zgartirish' menyusi", async () => {
+    const l = link()
+    vi.mocked(parentsApi.forStudent).mockResolvedValue(
+      data({
+        parents: [{ ...l, parent: { ...l.parent!, phoneVerifiedAt: '2026-12-01T09:00:00.000Z' } }],
+      }),
+    )
+    const labels = async () => {
+      const w = mountSection()
+      await flushPromises()
+      await w.get('[data-testid^="parent-menu-"]').trigger('click')
+      const items = Array.from(document.querySelectorAll('[role="menuitem"]')).map((e) =>
+        e.textContent?.trim(),
+      )
+      return { w, items }
+    }
+    let r = await labels()
+    expect(r.w.find('[data-testid="phone-verified"]').exists()).toBe(true)
+    expect(r.items).not.toContain("Telefonni o'zgartirish")
+    r.w.unmount()
+    document.body.innerHTML = ''
+    useAuthStore().user = { id: 'u1', role: 'superadmin' } as never
+    r = await labels()
+    expect(r.items).toContain("Telefonni o'zgartirish")
   })
 
   it("bo'sh ro'yxatda tushuntirish chiqadi", async () => {

@@ -26,7 +26,8 @@
     "conflict": "Bu raqam allaqachon ro'yxatdan o'tgan. Kirish sahifasidan kiring yoki maktabga murojaat qiling.",
     "invalidCode": "Taklif kodi yoki ma'lumotlar noto'g'ri yoki muddati o'tgan.",
     "wrongPassword": "Joriy parol noto'g'ri yoki yangi parol mos emas.",
-    "notFound": "Topilmadi."
+    "notFound": "Topilmadi.",
+    "linkInvalid": "Havola yaroqsiz yoki muddati o'tgan. Botda {cmd} ni qayta yuboring"
   },
   "val": {
     "phone": "Telefon raqamini to'liq kiriting (9 ta raqam).",
@@ -49,7 +50,7 @@
     "submit": "Kirish",
     "withCode": "Taklif kodi bilan kirish",
     "forgot": "Parolni unutdingizmi?",
-    "forgotHelp": "Maktabingizga murojaat qiling."
+    "forgotHelp": "Telegram botimizda {cmd} buyrug'ini yuboring"
   },
   "activate": {
     "title": "Faollashtirish",
@@ -182,6 +183,8 @@
     "currentPassword": "Joriy parol",
     "newPassword": "Yangi parol",
     "passwordChanged": "Parol o'zgartirildi.",
-    "logout": "Chiqish"
+    "logout": "Chiqish",
+    "telegram": "Telegram",
+    "telegramHelp": "Ota-onalar botida raqamingizni ulashing"
   }
 }

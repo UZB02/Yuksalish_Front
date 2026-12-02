@@ -62,3 +62,20 @@ export function printInviteSheet(): void {
   window.addEventListener('afterprint', done)
   window.print()
 }
+
+/** Telefon maskasi: har qanday kirishdan `+998 90 123 45 67` ko'rinishi (bo'sh kirish - bo'sh) */
+export function maskPhoneInput(raw: string): string {
+  let digits = raw.replace(/\D/g, '')
+  if (digits.startsWith('998')) digits = digits.slice(3)
+  digits = digits.slice(0, 9)
+  if (!digits) return ''
+  const parts = [digits.slice(0, 2), digits.slice(2, 5), digits.slice(5, 7), digits.slice(7, 9)]
+  return `+998 ${parts.filter(Boolean).join(' ')}`
+}
+
+/** To'liq (9 raqamli) maskalangan raqam -> `+998901234567`; to'liq bo'lmasa null */
+export function toE164Phone(masked: string): string | null {
+  const digits = masked.replace(/\D/g, '')
+  const local = digits.startsWith('998') ? digits.slice(3) : digits
+  return local.length === 9 ? `+998${local}` : null
+}

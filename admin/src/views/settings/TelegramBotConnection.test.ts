@@ -11,6 +11,9 @@ const api = vi.hoisted(() => ({
   getConfig: vi.fn(),
   updateConfig: vi.fn(),
   deleteConfig: vi.fn(),
+  getParentsConfig: vi.fn(),
+  updateParentsConfig: vi.fn(),
+  deleteParentsConfig: vi.fn(),
 }))
 vi.mock('@/api/telegram.api', () => ({ telegramApi: api }))
 const confirmFn = vi.hoisted(() => vi.fn())
@@ -137,5 +140,78 @@ describe('Telegram bot ulanishi', () => {
     const w = await mountTab(empty)
     expect(w.get('[data-testid="telegram-guide"]').text()).toContain('@BotFather')
     expect(w.findAll('[data-testid="telegram-guide"] li')).toHaveLength(6)
+  })
+})
+
+describe('Ota-onalar boti ulanishi (kind=parents)', () => {
+  async function mountParents(cfg: TelegramConfig) {
+    api.getParentsConfig.mockResolvedValue(cfg)
+    const w = mount(TelegramBotConnection, {
+      props: { kind: 'parents' },
+      global: { plugins: [i18n] },
+    })
+    await flushPromises()
+    return w
+  }
+
+  it('ota-onalar endpointini chaqiradi, token maskalangan, xodim endpointiga tegmaydi', async () => {
+    const w = await mountParents({ ...running, botUsername: 'ota_bot' })
+    expect(api.getConfig).not.toHaveBeenCalled()
+    expect(w.get('[data-testid="parents-telegram-bot-link"]').text()).toBe('@ota_bot')
+    expect(w.get('input').attributes('placeholder')).toBe('••••••x9Zq')
+  })
+
+  it('tokenni saqlaydi', async () => {
+    const w = await mountParents(empty)
+    api.updateParentsConfig.mockResolvedValue({ ...running, botUsername: 'ota_bot' })
+    await w.get('input').setValue('123:ABC')
+    await w.get('form').trigger('submit')
+    await flushPromises()
+    expect(api.updateParentsConfig).toHaveBeenCalledWith({ token: '123:ABC' })
+    expect(api.updateConfig).not.toHaveBeenCalled()
+    expect(toast.success).toHaveBeenCalledWith('✓ @ota_bot ulandi')
+  })
+
+  it('bir xil token (400) maydonda serverning aniq matni bilan chiqadi', async () => {
+    const w = await mountParents(empty)
+    const msg = 'Bu token xodimlar botiga kiritilgan. Ota-onalar uchun alohida bot kerak'
+    api.updateParentsConfig.mockRejectedValue(
+      new ApiError('VALIDATION_ERROR', 'x', 400, [{ path: 'token', message: msg }]),
+    )
+    await w.get('input').setValue('123:SAME')
+    await w.get('form').trigger('submit')
+    await flushPromises()
+    expect(w.get('[role="alert"]').text()).toBe(msg)
+    expect(toast.error).not.toHaveBeenCalled()
+  })
+
+  it('yoqish/ochirish kaliti', async () => {
+    const w = await mountParents(running)
+    api.updateParentsConfig.mockResolvedValue({ ...running, enabled: false, status: 'stopped' })
+    await w.get('[role="switch"]').trigger('click')
+    await flushPromises()
+    expect(api.updateParentsConfig).toHaveBeenCalledWith({ enabled: false })
+  })
+
+  it('botni ochirish tasdiq bilan, ota-onalar endpointi orqali', async () => {
+    const w = await mountParents(running)
+    confirmFn.mockResolvedValueOnce(false)
+    await w.get('[data-testid="parents-telegram-delete"]').trigger('click')
+    await flushPromises()
+    expect(api.deleteParentsConfig).not.toHaveBeenCalled()
+
+    confirmFn.mockResolvedValueOnce(true)
+    api.deleteParentsConfig.mockResolvedValue(empty)
+    await w.get('[data-testid="parents-telegram-delete"]').trigger('click')
+    await flushPromises()
+    expect(confirmFn).toHaveBeenCalledWith(
+      expect.objectContaining({
+        variant: 'danger',
+        title: uz.telegram.settings.parentsDeleteTitle,
+      }),
+    )
+    expect(api.deleteParentsConfig).toHaveBeenCalledTimes(1)
+    expect(api.deleteConfig).not.toHaveBeenCalled()
+    expect(toast.success).toHaveBeenCalledWith(uz.telegram.settings.parentsDeleted)
   })
 })

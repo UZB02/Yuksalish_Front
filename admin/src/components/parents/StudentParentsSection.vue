@@ -7,6 +7,7 @@ import {
   HeartHandshake,
   KeyRound,
   Pencil,
+  Phone,
   Trash2,
   UserPlus,
 } from 'lucide-vue-next'
@@ -19,11 +20,14 @@ import EmptyState from '@/components/ui/EmptyState.vue'
 import Skeleton from '@/components/ui/Skeleton.vue'
 import { useConfirm } from '@/composables/useConfirm'
 import { useParentLinkActions } from '@/composables/useParentLinkActions'
+import { useAuthStore } from '@/stores/auth'
 import { useToast } from '@/composables/useToast'
 import { errorMessage, detailedErrorMessage } from '@/utils/errors'
 import { formatDate, formatDateTimeTashkent } from '@/utils/format'
 import { formatPhone, statusTone } from '@/utils/parents'
 import ParentFormModal from './ParentFormModal.vue'
+import ParentPhoneChangeModal from './ParentPhoneChangeModal.vue'
+import ParentPhoneVerifiedBadge from './ParentPhoneVerifiedBadge.vue'
 import ParentInviteModal from './ParentInviteModal.vue'
 
 const props = defineProps<{
@@ -37,6 +41,7 @@ const props = defineProps<{
 const { t } = useI18n()
 const toast = useToast()
 const { confirm } = useConfirm()
+const auth = useAuthStore()
 
 const data = ref<StudentParents | null>(null)
 const loading = ref(true)
@@ -80,6 +85,10 @@ function openEdit(link: ParentLinkItem) {
   formOpen.value = true
 }
 
+// ---- Telefonni o'zgartirish (faqat superadmin) ----
+const phoneLink = ref<ParentLinkItem | null>(null)
+const phoneOpen = ref(false)
+
 // ---- Taklif kodi (kod faqat bir marta ko'rsatiladi) ----
 const invite = ref<StudentInvite | null>(null)
 const inviteOpen = ref(false)
@@ -121,6 +130,9 @@ function menuItems(l: ParentLinkItem): DropdownItem[] {
       ? { key: 'unblock', label: t('parents.actions.unblock'), icon: CheckCircle2 }
       : { key: 'block', label: t('parents.actions.block'), icon: Ban, danger: true },
   )
+  if (auth.isSuperadmin && l.parent) {
+    items.push({ key: 'phone', label: t('parents.phoneChange.action'), icon: Phone })
+  }
   items.push({
     key: 'remove',
     label: t('parents.actions.remove'),
@@ -136,7 +148,10 @@ function onMenu(l: ParentLinkItem, key: string) {
   else if (key === 'confirm') void actions.approve(l)
   else if (key === 'block') void actions.block(l, props.studentName)
   else if (key === 'unblock') void actions.unblock(l, props.studentName)
-  else if (key === 'remove') void actions.remove(l, props.studentName)
+  else if (key === 'phone') {
+    phoneLink.value = l
+    phoneOpen.value = true
+  } else if (key === 'remove') void actions.remove(l, props.studentName)
 }
 
 function createdBy(l: ParentLinkItem): string {
@@ -215,6 +230,7 @@ function createdBy(l: ParentLinkItem): string {
           <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
             <span class="min-w-0 break-words font-medium text-fg">{{ l.parent?.fullName }}</span>
             <BaseBadge tone="neutral">{{ t(`parents.relations.${l.relation}`) }}</BaseBadge>
+            <ParentPhoneVerifiedBadge v-if="l.parent?.phoneVerifiedAt" />
             <BaseBadge :tone="statusTone(l.status)" data-testid="parent-status">
               {{ t(`parents.statuses.${l.status}`) }}
             </BaseBadge>
@@ -254,6 +270,12 @@ function createdBy(l: ParentLinkItem): string {
       :link="editing"
       @close="formOpen = false"
       @saved="load(true)"
+    />
+    <ParentPhoneChangeModal
+      :open="phoneOpen"
+      :parent="phoneLink?.parent ?? null"
+      @close="phoneOpen = false"
+      @done="load(true)"
     />
     <ParentInviteModal
       :open="inviteOpen"

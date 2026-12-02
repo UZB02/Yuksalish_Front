@@ -674,6 +674,11 @@
       "deleteTitle": "Bot tokenini o'chirish",
       "deleteMessage": "Token o'chiriladi va bot ishlashdan to'xtaydi. Davom etasizmi?",
       "deleted": "Token o'chirildi",
+      "parentsTokenLabel": "Ota-onalar boti tokeni",
+      "parentsDelete": "Botni o'chirish",
+      "parentsDeleteTitle": "Ota-onalar botini o'chirish",
+      "parentsDeleteMessage": "Bot tokeni o'chiriladi va ota-onalar boti ishlashdan to'xtaydi: ota-onalar Telegram orqali raqamini tasdiqlay olmaydi va kirish havolasini ololmaydi. Davom etasizmi?",
+      "parentsDeleted": "Ota-onalar boti o'chirildi",
       "guideTitle": "Botni qanday yaratish",
       "guide": [
         "Telegramda {'@'}BotFather ni oching.",
@@ -1621,6 +1626,19 @@
   },
   "parents": {
     "title": "Ota-onalar",
+    "phoneVerified": "Telegram orqali tasdiqlangan",
+    "phoneChange": {
+      "action": "Telefonni o'zgartirish",
+      "title": "Ota-ona telefonini o'zgartirish",
+      "warning": "O'quvchi kartasidagi ota-ona telefoni o'zgarmaydi. Ota-onaning ilova va Telegram ulanishi uziladi. Yangi raqam egasi botda raqamini tasdiqlashi kerak.",
+      "newPhone": "Yangi telefon raqami",
+      "confirmPhone": "Yangi raqamni takrorlang",
+      "mismatch": "Raqamlar bir xil emas",
+      "taken": "Bu raqam boshqa ota-onada band",
+      "rateLimited": "Urinishlar limiti tugadi. Bir soatdan keyin qayta urinib ko'ring.",
+      "submit": "Telefonni o'zgartirish",
+      "done": "Telefon o'zgartirildi"
+    },
     "description": "Maktab o'quvchilariga ulangan ota-onalar: kim, qachon va qaysi yo'l bilan ulangani. Eng yangilari birinchi.",
     "relations": {
       "father": "Ota",
@@ -2309,6 +2327,8 @@
   },
   "settingsTelegram": {
     "connectionTitle": "Bot ulanishi",
+    "parentsTitle": "Ota-onalar boti",
+    "parentsHint": "Ota-onalar Telegramda raqamini tasdiqlaydi va ilovaga kirish havolasini oladi. Xodimlar botidan alohida bot yarating: bir xil token ikkala joyga kiritilmaydi.",
     "botConnected": "Bot ulangan",
     "messagesTitle": "Xabarlar sozlamalari",
     "messagesText": "Bot qaysi kunlari va soatlarda, kimga qanday xabar yuborishini belgilang. Vaqt Toshkent vaqti bilan.",
@@ -2822,6 +2842,7 @@
       "subject_grade": "Fan bahosi",
       "timetable": "Dars jadvali",
       "telegram": "Telegram",
+      "telegram_config": "Telegram bot sozlamasi",
       "exam_question": "Imtihon savoli",
       "exam_asset": "Savol rasmi",
       "exam_import": "Savollar importi",
@@ -2840,6 +2861,11 @@
         "activate": "Ota-ona hisobini faollashtirdi",
         "refresh_reuse": "Ota-ona sessiyasi qayta ishlatildi (xavfsizlik)",
         "password_change": "Ota-ona parolini o'zgartirdi",
+      "login_token": "Ota-onaga Telegram orqali kirish havolasi berildi",
+      "phone_change": "Ota-ona telefonini almashtirdi",
+      "takeover": "Telefon Telegram orqali tasdiqlanib, hisob egasiga o'tdi",
+      "telegram_link": "Ota-ona Telegramni raqam orqali ulagan",
+      "telegram_unlink": "Ota-onaning Telegram ulanishi uzildi",
         "invite": {
           "use": "Ota-ona taklif kodini ishlatdi",
           "create": "Taklif kodi yaratdi"
@@ -2927,6 +2953,11 @@
           "update": "Telegram bot sozlamasi o'zgartirildi",
           "delete": "Telegram bot tokeni o'chirildi"
         },
+        "parents_config": {
+          "update": "Ota-onalar boti sozlamasi o'zgartirildi",
+          "delete": "Ota-onalar boti tokeni o'chirildi"
+        },
+        "report_scope": "Hisobot doirasi o'zgartirildi",
         "link": "Telegram ulandi",
         "unlink": "Telegram uzildi"
       },

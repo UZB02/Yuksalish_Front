@@ -9,6 +9,7 @@ import { classesApi } from '@/api/classes.api'
 import type { ParentLinkRow } from '@/api/types'
 import { __resetBodyLock } from '@/composables/useBodyLock'
 import { useConfirm } from '@/composables/useConfirm'
+import { useAuthStore } from '@/stores/auth'
 import BaseSelect from '@/components/ui/BaseSelect.vue'
 import ParentsPanel from './ParentsPanel.vue'
 
@@ -87,6 +88,34 @@ describe('ParentsPanel (maktab linklari)', () => {
     expect(text).toContain('7-A')
     expect(text).toContain("Telefon raqami bo'yicha")
     expect(text).toContain('Ota-onaning o')
+  })
+
+  it("phoneVerifiedAt bo'lsa 'Telegram orqali tasdiqlangan' belgisi, bo'lmasa yo'q", async () => {
+    const r = row()
+    vi.mocked(parentsApi.list).mockResolvedValue(
+      page([
+        { ...r, parent: { ...r.parent!, phoneVerifiedAt: '2026-12-01T09:00:00.000Z' } },
+        row({ id: 'l2' }),
+      ]),
+    )
+    const w = mountPanel()
+    await flushPromises()
+    const badges = w.findAll('[data-testid="phone-verified"]')
+    expect(badges).toHaveLength(1)
+    expect(badges[0]!.text()).toBe('Telegram orqali tasdiqlangan')
+  })
+
+  it("telefonni o'zgartirish tugmasi faqat superadminga", async () => {
+    let w = mountPanel()
+    await flushPromises()
+    expect(w.find('[data-testid="link-phone-change"]').exists()).toBe(false)
+    w.unmount()
+    useAuthStore().user = { id: 'u1', role: 'superadmin' } as never
+    w = mountPanel()
+    await flushPromises()
+    await w.get('[data-testid="link-phone-change"]').trigger('click')
+    await flushPromises()
+    expect(document.querySelector('[data-testid="phone-change-warning"]')).not.toBeNull()
   })
 
   it("holat filtri so'rovga ketadi", async () => {

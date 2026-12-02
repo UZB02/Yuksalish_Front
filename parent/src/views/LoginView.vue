@@ -1,22 +1,45 @@
 <script setup lang="ts">
-import { reactive, ref } from 'vue'
+import { onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { RouterLink, useRouter } from 'vue-router'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 import LangSwitch from '@/components/LangSwitch.vue'
 import PhoneInput from '@/components/PhoneInput.vue'
 import { errKey } from '@/lib/errors'
 import { toApiPhone } from '@/lib/phone'
 import { validateLogin } from '@/lib/validate'
-import { login } from '@/stores/session'
+import { login, loginWithToken } from '@/stores/session'
 
 const { t } = useI18n()
 const router = useRouter()
+const route = useRoute()
 const logo = '/pwa-192x192.png'
 const form = reactive({ phone: '', password: '' })
 const errors = ref<Record<string, string>>({})
 const serverError = ref('')
 const busy = ref(false)
 const forgot = ref(false)
+const tokenBusy = ref(false)
+// Bot buyrug'i har doim lotinda (kirillga o'girilmaydi)
+const BOT_CMD = '/kirish'
+
+/** `/login?t=<token>` (Telegram `/kirish`): token URL dan darhol olib tashlanadi, bir marta yuboriladi */
+onMounted(async () => {
+  const raw = route.query.t
+  const token = Array.isArray(raw) ? raw[0] : raw
+  if (!token) return
+  const url = new URL(window.location.href)
+  url.searchParams.delete('t')
+  window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash)
+  tokenBusy.value = true
+  try {
+    await loginWithToken(token)
+    await router.replace('/')
+  } catch (e) {
+    serverError.value = errKey(e, 'token')
+  } finally {
+    tokenBusy.value = false
+  }
+})
 
 async function submit() {
   serverError.value = ''
@@ -63,8 +86,11 @@ async function submit() {
           {{ t(errors.password) }}
         </p>
       </div>
-      <p v-if="serverError" class="err" role="alert">{{ t(serverError) }}</p>
-      <button type="submit" class="btn-primary w-full" :disabled="busy">
+      <p v-if="tokenBusy" class="text-center text-fg-soft" role="status" data-testid="token-busy">
+        {{ t('common.loading') }}
+      </p>
+      <p v-if="serverError" class="err" role="alert">{{ t(serverError, { cmd: BOT_CMD }) }}</p>
+      <button type="submit" class="btn-primary w-full" :disabled="busy || tokenBusy">
         {{ busy ? t('common.loading') : t('login.submit') }}
       </button>
     </form>
@@ -82,7 +108,7 @@ async function submit() {
         {{ t('login.forgot') }}
       </button>
       <p v-if="forgot" class="card text-sm text-fg-soft" role="status">
-        {{ t('login.forgotHelp') }}
+        {{ t('login.forgotHelp', { cmd: BOT_CMD }) }}
       </p>
     </div>
 

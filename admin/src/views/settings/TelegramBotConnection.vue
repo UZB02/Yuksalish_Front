@@ -14,9 +14,28 @@ import { useToast } from '@/composables/useToast'
 import { applyServerErrors, errorMessage } from '@/utils/errors'
 import SettingRow from './SettingRow.vue'
 
+const props = withDefaults(defineProps<{ kind?: 'staff' | 'parents' }>(), { kind: 'staff' })
+
 const { t, tm, rt } = useI18n()
 const toast = useToast()
 const { confirm } = useConfirm()
+
+const isParents = computed(() => props.kind === 'parents')
+// Bir sahifada ikki karta: testid va nomlar ota-onalar botida alohida
+const id = (name: string) => (isParents.value ? `parents-${name}` : name)
+const api = computed(() =>
+  isParents.value
+    ? {
+        get: telegramApi.getParentsConfig,
+        update: telegramApi.updateParentsConfig,
+        remove: telegramApi.deleteParentsConfig,
+      }
+    : {
+        get: telegramApi.getConfig,
+        update: telegramApi.updateConfig,
+        remove: telegramApi.deleteConfig,
+      },
+)
 
 const config = ref<TelegramConfig | null>(null)
 const loading = ref(true)
@@ -37,13 +56,16 @@ const statusLabel = computed(() => {
 const placeholder = computed(() =>
   config.value?.tokenLast4 ? `••••••${config.value.tokenLast4}` : '123456789:AA...',
 )
+const tokenLabel = computed(() =>
+  t(isParents.value ? 'telegram.settings.parentsTokenLabel' : 'telegram.settings.tokenLabel'),
+)
 const guide = computed(() =>
   (tm('telegram.settings.guide') as unknown[]).map((m) => rt(m as never)),
 )
 
 async function load() {
   try {
-    config.value = await telegramApi.getConfig()
+    config.value = await api.value.get()
   } catch (e) {
     toast.error(errorMessage(e, t))
   } finally {
@@ -61,7 +83,7 @@ async function save() {
   }
   saving.value = true
   try {
-    config.value = await telegramApi.updateConfig({ token: value })
+    config.value = await api.value.update({ token: value })
     token.value = ''
     toast.success(t('telegram.settings.connected', { username: `@${config.value.botUsername}` }))
   } catch (e) {
@@ -75,7 +97,7 @@ async function save() {
 async function toggle(enabled: boolean) {
   toggling.value = true
   try {
-    config.value = await telegramApi.updateConfig({ enabled })
+    config.value = await api.value.update({ enabled })
     toast.success(t(enabled ? 'telegram.settings.enabledOn' : 'telegram.settings.enabledOff'))
   } catch (e) {
     toast.error(errorMessage(e, t))
@@ -86,18 +108,28 @@ async function toggle(enabled: boolean) {
 
 async function remove() {
   const ok = await confirm({
-    title: t('telegram.settings.deleteTitle'),
-    message: t('telegram.settings.deleteMessage'),
-    confirmText: t('telegram.settings.delete'),
+    title: t(
+      isParents.value ? 'telegram.settings.parentsDeleteTitle' : 'telegram.settings.deleteTitle',
+    ),
+    message: t(
+      isParents.value
+        ? 'telegram.settings.parentsDeleteMessage'
+        : 'telegram.settings.deleteMessage',
+    ),
+    confirmText: t(
+      isParents.value ? 'telegram.settings.parentsDelete' : 'telegram.settings.delete',
+    ),
     variant: 'danger',
   })
   if (!ok) return
   deleting.value = true
   try {
-    config.value = await telegramApi.deleteConfig()
+    config.value = await api.value.remove()
     token.value = ''
     tokenError.value = ''
-    toast.success(t('telegram.settings.deleted'))
+    toast.success(
+      t(isParents.value ? 'telegram.settings.parentsDeleted' : 'telegram.settings.deleted'),
+    )
   } catch (e) {
     toast.error(errorMessage(e, t))
   } finally {
@@ -107,7 +139,7 @@ async function remove() {
 </script>
 
 <template>
-  <div data-testid="telegram-connection">
+  <div :data-testid="id('telegram-connection')">
     <div v-if="loading" class="divide-y divide-border" aria-busy="true">
       <div v-for="n in 2" :key="n" class="flex items-center justify-between gap-6 py-4">
         <Skeleton class="h-4 w-1/3" />
@@ -117,12 +149,12 @@ async function remove() {
     <div v-else-if="config" class="divide-y divide-border">
       <div
         class="flex flex-wrap items-start justify-between gap-3 py-3.5"
-        data-testid="telegram-status"
+        :data-testid="id('telegram-status')"
       >
         <div class="min-w-0 space-y-1.5">
           <div class="flex flex-wrap items-center gap-2">
             <h3 class="text-sm font-medium text-fg">{{ t('telegram.settings.status') }}</h3>
-            <BaseBadge :tone="statusTone" data-testid="telegram-status-badge">
+            <BaseBadge :tone="statusTone" :data-testid="id('telegram-status-badge')">
               {{ statusLabel }}
             </BaseBadge>
             <a
@@ -131,7 +163,7 @@ async function remove() {
               target="_blank"
               rel="noopener noreferrer"
               class="text-sm font-medium text-primary-700 hover:underline"
-              data-testid="telegram-bot-link"
+              :data-testid="id('telegram-bot-link')"
             >
               @{{ config.botUsername }}
             </a>
@@ -139,14 +171,14 @@ async function remove() {
           <p
             v-if="config.status === 'error' && config.lastError"
             class="break-words rounded-lg bg-danger-soft p-3 text-sm text-danger"
-            data-testid="telegram-last-error"
+            :data-testid="id('telegram-last-error')"
           >
             {{ config.lastError }}
           </p>
           <p
             v-if="config.source === 'env'"
             class="text-xs text-fg-muted"
-            data-testid="telegram-env"
+            :data-testid="id('telegram-env')"
           >
             {{ t('telegram.settings.sourceEnv') }}
           </p>
@@ -157,25 +189,22 @@ async function remove() {
           :model-value="config.enabled"
           :label="t('telegram.settings.enabled')"
           :disabled="toggling"
-          data-testid="telegram-enabled"
+          :data-testid="id('telegram-enabled')"
           @update:model-value="toggle"
         />
       </div>
 
       <form novalidate @submit.prevent="save">
-        <SettingRow
-          :label="t('telegram.settings.tokenLabel')"
-          :hint="t('telegram.settings.tokenHint')"
-        >
+        <SettingRow :label="tokenLabel" :hint="t('telegram.settings.tokenHint')">
           <BaseInput
             v-model="token"
             type="password"
             autocomplete="off"
             spellcheck="false"
-            :aria-label="t('telegram.settings.tokenLabel')"
+            :aria-label="tokenLabel"
             :placeholder="placeholder"
             :error="tokenError"
-            data-testid="telegram-token"
+            :data-testid="id('telegram-token')"
           />
           <div class="mt-2 flex flex-wrap gap-2 sm:justify-end">
             <BaseButton
@@ -183,19 +212,19 @@ async function remove() {
               type="button"
               variant="danger"
               :loading="deleting"
-              data-testid="telegram-delete"
+              :data-testid="id('telegram-delete')"
               @click="remove"
             >
               {{ t('telegram.settings.delete') }}
             </BaseButton>
-            <BaseButton type="submit" :loading="saving" data-testid="telegram-save">
+            <BaseButton type="submit" :loading="saving" :data-testid="id('telegram-save')">
               {{ t('telegram.settings.saveVerify') }}
             </BaseButton>
           </div>
         </SettingRow>
       </form>
 
-      <details class="group py-3.5" data-testid="telegram-guide">
+      <details class="group py-3.5" :data-testid="id('telegram-guide')">
         <summary
           class="flex cursor-pointer list-none items-center justify-between text-sm font-medium text-fg"
         >

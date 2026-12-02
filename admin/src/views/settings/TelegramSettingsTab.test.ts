@@ -14,7 +14,7 @@ import { visibleSettingsTabs } from '@/utils/settingsTabs'
 import TelegramSettingsTab from './TelegramSettingsTab.vue'
 
 vi.mock('@/api/settings.api', () => ({ settingsApi: { get: vi.fn(), save: vi.fn() } }))
-const tg = vi.hoisted(() => ({ getConfig: vi.fn(), me: vi.fn() }))
+const tg = vi.hoisted(() => ({ getConfig: vi.fn(), getParentsConfig: vi.fn(), me: vi.fn() }))
 vi.mock('@/api/telegram.api', () => ({ telegramApi: tg }))
 vi.mock('@/composables/useToast', () => ({
   useToast: () => ({ success: vi.fn(), error: vi.fn(), info: vi.fn() }),
@@ -70,6 +70,7 @@ const override = (w: ReturnType<typeof mount>, n: number) =>
 beforeEach(() => {
   vi.clearAllMocks()
   tg.getConfig.mockResolvedValue(config)
+  tg.getParentsConfig.mockResolvedValue({ ...config, botUsername: 'ota_ona_bot' })
   tg.me.mockResolvedValue({ available: true, botUsername: 'maktab_bot', linked: false })
   respond(DEFAULT_TELEGRAM_FORM, null)
 })
@@ -93,6 +94,28 @@ describe('TelegramSettingsTab: ulanish bolimi', () => {
     expect(w.find('[data-testid="telegram-connection"]').exists()).toBe(true)
     expect(w.find('[data-testid="telegram-token"]').exists()).toBe(true)
     expect(tg.me).not.toHaveBeenCalled()
+  })
+
+  it('ota-onalar boti kartasi: faqat superadmin, xodim kartasidan alohida', async () => {
+    setup('superadmin')
+    const w = await mountTab()
+    const card = w.get('[data-testid="parents-telegram-card"]')
+    expect(card.text()).toContain(uz.settingsTelegram.parentsTitle)
+    expect(w.get('[data-testid="parents-telegram-bot-link"]').attributes('href')).toBe(
+      'https://t.me/ota_ona_bot',
+    )
+    expect(w.get('[data-testid="telegram-bot-link"]').attributes('href')).toBe(
+      'https://t.me/maktab_bot',
+    )
+    expect(tg.getParentsConfig).toHaveBeenCalledTimes(1)
+  })
+
+  it('maktab admini ota-onalar botini koʻrmaydi va yuklamaydi', async () => {
+    setup('school_admin')
+    const w = await mountTab()
+    expect(w.find('[data-testid="parents-telegram-card"]').exists()).toBe(false)
+    expect(w.find('[data-testid="parents-telegram-token"]').exists()).toBe(false)
+    expect(tg.getParentsConfig).not.toHaveBeenCalled()
   })
 
   it('maktab admini faqat oqiladigan holatni koradi (token yoq)', async () => {

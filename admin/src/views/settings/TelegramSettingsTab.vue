@@ -45,8 +45,17 @@ const showStatus = computed(() => !auth.isSuperadmin && !!me.value?.available)
     >
       <TelegramBotConnection />
     </SettingsCard>
+    <!-- Ota-onalar boti: xodim botidan alohida token, faqat superadmin -->
     <SettingsCard
-      v-else-if="showStatus"
+      v-if="auth.isSuperadmin"
+      :title="t('settingsTelegram.parentsTitle')"
+      :description="t('settingsTelegram.parentsHint')"
+      data-testid="parents-telegram-card"
+    >
+      <TelegramBotConnection kind="parents" />
+    </SettingsCard>
+    <SettingsCard
+      v-if="!auth.isSuperadmin && showStatus"
       :title="t('settingsTelegram.connectionTitle')"
       data-testid="telegram-readonly-status"
     >
