@@ -1,15 +1,18 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import type { AbsenceNotifyMode, ParentsSettings } from '@/api/types'
+import type { AbsenceNotifyMode, GradeNotifyMode, ParentsSettings } from '@/api/types'
 import BaseInput from '@/components/ui/BaseInput.vue'
 import BaseSelect from '@/components/ui/BaseSelect.vue'
 import BaseSwitch from '@/components/ui/BaseSwitch.vue'
 import {
   ABSENCE_MODES,
+  DEFAULT_DIGEST_TIME,
   DEFAULT_END_OF_DAY,
   DELAY_MAX,
   DELAY_MIN,
+  GRADE_NOTIFY_MODES,
+  hasDigest,
   PARENTS_KEYS,
   type ParentsFormErrors,
   type ParentsKey,
@@ -37,7 +40,6 @@ const globalText = (k: ParentsKey) =>
 function set<K extends ParentsKey>(key: K, value: ParentsSettings[K]) {
   emit('update:modelValue', { ...props.modelValue, [key]: value })
 }
-const flag = (k: ParentsKey) => props.modelValue[k] as boolean
 
 const modeOptions = computed(() =>
   ABSENCE_MODES.map((m) => ({ value: m, label: t(`settingsParents.options.absenceMode.${m}`) })),
@@ -48,6 +50,22 @@ const leaveOptions = computed(() =>
     label: t(`settings.options.afterLeave.${v}`),
   })),
 )
+const gradeModeOptions = computed(() =>
+  GRADE_NOTIFY_MODES.map((m) => ({
+    value: m,
+    label: t(`settingsParents.options.gradeNotify.${m}`),
+  })),
+)
+const gradeMode = computed(() => props.modelValue.gradeNotify ?? 'digest')
+const digestOn = computed(() => hasDigest(gradeMode.value))
+const digestTime = computed(() => props.modelValue.digestTime ?? DEFAULT_DIGEST_TIME)
+/** Eski saqlangan sozlamada maydon bo'lmasa standart (true) ko'rsatiladi */
+const flagOr = (k: ParentsKey) => (props.modelValue[k] as boolean | undefined) ?? true
+/** Rejimga bog'liq maydonlar: yakun rejimida bo'lmasa yashiriladi */
+const visible = (k: ParentsKey) =>
+  k === 'digestTime' || k === 'digestIncludeConduct' || k === 'digestIncludeAttendance'
+    ? digestOn.value
+    : true
 const delay = computed(() => props.modelValue.absenceNotify.delayMinutes)
 const endTime = computed(() => props.modelValue.absenceNotify.endOfDayTime ?? DEFAULT_END_OF_DAY)
 function setEndTime(raw: string) {
@@ -77,7 +95,7 @@ function setDelay(raw: string) {
       {{ t('settingsParents.disabledNote') }}
     </p>
     <SettingRow
-      v-for="k in PARENTS_KEYS"
+      v-for="k in PARENTS_KEYS.filter(visible)"
       :key="k"
       :label="t(`settingsParents.fields.${k}.label`)"
       :hint="t(`settingsParents.fields.${k}.hint`)"
@@ -93,6 +111,32 @@ function setDelay(raw: string) {
         :aria-label="t('settingsParents.fields.afterLeave.label')"
         data-testid="parents-afterLeave"
         @update:model-value="set('afterLeave', $event === 'keep' ? 'keep' : 'close')"
+      />
+      <div v-else-if="k === 'gradeNotify'" class="space-y-2">
+        <BaseSelect
+          :model-value="gradeMode"
+          :options="gradeModeOptions"
+          :disabled="!enabled(k)"
+          :aria-label="t('settingsParents.fields.gradeNotify.label')"
+          data-testid="parents-grade-mode"
+          @update:model-value="set('gradeNotify', $event as GradeNotifyMode)"
+        />
+        <p class="text-xs text-fg-muted" data-testid="parents-grade-modehint">
+          {{ t(`settingsParents.gradeModeHint.${gradeMode}`) }}
+        </p>
+        <p v-if="digestOn" class="text-xs text-fg-muted" data-testid="parents-digest-rules">
+          {{ t('settingsParents.digestRules') }}
+        </p>
+      </div>
+      <BaseInput
+        v-else-if="k === 'digestTime'"
+        :model-value="digestTime"
+        type="time"
+        :disabled="!enabled(k)"
+        :aria-label="t('settingsParents.fields.digestTime.label')"
+        :error="errors.digestTime"
+        data-testid="parents-digest-time"
+        @update:model-value="set('digestTime', $event)"
       />
       <div v-else-if="k === 'absenceNotify'" class="space-y-2">
         <BaseSelect
@@ -134,9 +178,9 @@ function setDelay(raw: string) {
       <BaseSwitch
         v-else
         class="sm:justify-end"
-        :model-value="flag(k)"
+        :model-value="flagOr(k)"
         :disabled="!enabled(k)"
-        :label="flag(k) ? t('settings.yes') : t('settings.no')"
+        :label="flagOr(k) ? t('settings.yes') : t('settings.no')"
         :data-testid="`parents-switch-${k}`"
         @update:model-value="set(k, $event as never)"
       />

@@ -3,7 +3,7 @@ import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { errKey } from '@/lib/errors'
 import { api } from '@/lib/http'
-import type { NotifyPrefs } from '@/lib/types'
+import { NOTIFY_KINDS, type NotifyKind, type NotifyPrefs } from '@/lib/types'
 
 const { t } = useI18n()
 const prefs = ref<NotifyPrefs | null>(null)
@@ -43,21 +43,28 @@ async function patch(apply: (p: NotifyPrefs, v: boolean) => void, value: boolean
   }
 }
 
-const toggleAll = () =>
-  patch((p, v) => (p.attendance = v), !prefs.value!.attendance, {
-    attendance: !prefs.value!.attendance,
-  })
-function toggleChild(linkId: string) {
+const kinds = computed(() => NOTIFY_KINDS.filter((k) => prefs.value?.available?.[k] !== false))
+const childKinds = (c: NotifyPrefs['children'][number]) =>
+  kinds.value.filter((k) => c.available?.[k] !== false)
+const visibleChildren = computed(() =>
+  (prefs.value?.children ?? []).filter((c) => childKinds(c).length > 0),
+)
+
+function toggleAll(kind: NotifyKind) {
+  const next = !prefs.value![kind]
+  return patch((p, v) => (p[kind] = v), next, { [kind]: next })
+}
+function toggleChild(linkId: string, kind: NotifyKind) {
   const c = prefs.value?.children.find((x) => x.linkId === linkId)
   if (!c) return
-  const next = !c.attendance
+  const next = !c[kind]
   return patch(
     (p, v) => {
       const k = p.children.find((x) => x.linkId === linkId)
-      if (k) k.attendance = v
+      if (k) k[kind] = v
     },
     next,
-    { children: [{ linkId, attendance: next }] },
+    { children: [{ linkId, [kind]: next }] },
   )
 }
 </script>
@@ -82,55 +89,66 @@ function toggleChild(linkId: string) {
         <p class="text-fg-soft">{{ t('profile.telegramHelp') }}</p>
       </div>
 
-      <div class="flex min-h-11 items-center gap-3">
-        <div class="min-w-0 flex-1">
-          <p id="notify-att-label" class="font-semibold">{{ t('notify.attendance') }}</p>
-          <p class="text-xs text-fg-soft">{{ t('notify.attendanceHelp') }}</p>
-        </div>
-        <button
-          type="button"
-          role="switch"
-          class="notify-switch"
-          :aria-checked="prefs.attendance"
-          aria-labelledby="notify-att-label"
-          :disabled="!linked"
-          data-testid="notify-all"
-          @click="toggleAll"
-        >
-          <span class="notify-knob" />
-        </button>
-      </div>
-
-      <ul
-        v-if="prefs.children.length"
-        class="divide-y divide-line"
-        :aria-label="t('notify.children')"
-      >
-        <li
-          v-for="c in prefs.children"
-          :key="c.linkId"
-          class="flex min-h-11 items-center gap-3 py-1.5"
-        >
+      <ul class="divide-y divide-line" :aria-label="t('notify.title')">
+        <li v-for="k in kinds" :key="k" class="flex min-h-11 items-center gap-3 py-1.5">
           <div class="min-w-0 flex-1">
-            <p :id="`notify-${c.linkId}`" class="truncate font-medium">{{ c.fullName }}</p>
-            <p class="truncate text-xs text-fg-soft">
-              {{ c.className }}<template v-if="showSchool"> · {{ c.schoolName }}</template>
-            </p>
+            <p :id="`notify-all-label-${k}`" class="font-semibold">{{ t(`notify.${k}`) }}</p>
+            <p class="text-xs text-fg-soft">{{ t(`notify.${k}Help`) }}</p>
           </div>
           <button
             type="button"
             role="switch"
             class="notify-switch"
-            :aria-checked="c.attendance"
-            :aria-labelledby="`notify-${c.linkId}`"
-            :disabled="!linked || !prefs.attendance"
-            :data-testid="`notify-child-${c.linkId}`"
-            @click="toggleChild(c.linkId)"
+            :aria-checked="prefs[k]"
+            :aria-labelledby="`notify-all-label-${k}`"
+            :disabled="!linked"
+            :data-testid="`notify-all-${k}`"
+            @click="toggleAll(k)"
           >
             <span class="notify-knob" />
           </button>
         </li>
       </ul>
+
+      <div v-if="visibleChildren.length" class="space-y-2">
+        <h3 class="text-sm font-semibold text-fg-soft">{{ t('notify.children') }}</h3>
+        <ul class="space-y-2">
+          <li
+            v-for="c in visibleChildren"
+            :key="c.linkId"
+            class="rounded-xl border border-line px-3 py-1.5"
+            :data-testid="`notify-child-${c.linkId}`"
+          >
+            <p :id="`notify-${c.linkId}`" class="truncate pt-1 font-medium">{{ c.fullName }}</p>
+            <p class="truncate text-xs text-fg-soft">
+              {{ c.className }}<template v-if="showSchool"> · {{ c.schoolName }}</template>
+            </p>
+            <ul class="divide-y divide-line" :aria-labelledby="`notify-${c.linkId}`">
+              <li
+                v-for="k in childKinds(c)"
+                :key="k"
+                class="flex min-h-11 items-center gap-3 py-0.5"
+              >
+                <span :id="`notify-${c.linkId}-${k}`" class="min-w-0 flex-1 text-sm">
+                  {{ t(`notify.${k}Short`) }}
+                </span>
+                <button
+                  type="button"
+                  role="switch"
+                  class="notify-switch"
+                  :aria-checked="c[k]"
+                  :aria-labelledby="`notify-${c.linkId} notify-${c.linkId}-${k}`"
+                  :disabled="!linked || !prefs[k]"
+                  :data-testid="`notify-child-${c.linkId}-${k}`"
+                  @click="toggleChild(c.linkId, k)"
+                >
+                  <span class="notify-knob" />
+                </button>
+              </li>
+            </ul>
+          </li>
+        </ul>
+      </div>
 
       <p v-if="saveError" class="err" role="alert" data-testid="notify-error">{{ t(saveError) }}</p>
     </template>

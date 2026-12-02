@@ -7,20 +7,25 @@ import NotifyPrefs from './NotifyPrefs.vue'
 
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
-const kid = (linkId: string, school = 'Maktab 1', attendance = true) => ({
+const ALL = { attendance: true, grades: true, digest: true, exams: true }
+const kid = (linkId: string, school = 'Maktab 1', over: Record<string, unknown> = {}) => ({
   linkId,
   fullName: `Bola ${linkId}`,
   className: '5-A',
   schoolName: school,
-  attendance,
+  ...ALL,
+  available: { ...ALL },
+  ...over,
 })
 const prefs = (over: Record<string, unknown> = {}) => ({
   telegramLinked: true,
-  attendance: true,
-  children: [kid('l1'), kid('l2', 'Maktab 1', false)],
+  ...ALL,
+  available: { ...ALL },
+  children: [kid('l1'), kid('l2', 'Maktab 1', { attendance: false })],
   ...over,
 })
 
+const KINDS = ['attendance', 'grades', 'digest', 'exams'] as const
 let fetchMock: ReturnType<typeof vi.fn>
 async function open(first: unknown) {
   fetchMock.mockResolvedValueOnce(json(200, { data: first }))
@@ -46,18 +51,51 @@ describe('NotifyPrefs', () => {
   it("telegramLinked=false: ogohlantirish va kalitlar o'chiq", async () => {
     const w = await open(prefs({ telegramLinked: false }))
     expect(w.get('[data-testid="notify-unlinked"]').text()).toContain('botda raqamingizni ulashing')
-    expect(w.get('[data-testid="notify-all"]').attributes('disabled')).toBeDefined()
-    expect(w.get('[data-testid="notify-child-l1"]').attributes('disabled')).toBeDefined()
+    for (const k of KINDS) {
+      expect(w.get(`[data-testid="notify-all-${k}"]`).attributes('disabled')).toBeDefined()
+      expect(w.get(`[data-testid="notify-child-l1-${k}"]`).attributes('disabled')).toBeDefined()
+    }
   })
 
-  it('telegramLinked=true: ogohlantirish yoq, farzandlar ismi/sinfi, bitta maktabda maktab nomi yoq', async () => {
+  it("telegramLinked=true: 4 ta umumiy kalit, farzand ismi/sinfi, bitta maktabda maktab nomi yo'q", async () => {
     const w = await open(prefs())
     expect(w.find('[data-testid="notify-unlinked"]').exists()).toBe(false)
+    for (const k of KINDS) expect(w.find(`[data-testid="notify-all-${k}"]`).exists()).toBe(true)
+    expect(w.text()).toContain('Baho xabarlari')
+    expect(w.text()).toContain('Kunlik yakun')
+    expect(w.text()).toContain('Imtihon natijalari')
     expect(w.text()).toContain('Bola l1')
     expect(w.text()).toContain('5-A')
     expect(w.text()).not.toContain('Maktab 1')
-    expect(w.get('[data-testid="notify-child-l1"]').attributes('aria-checked')).toBe('true')
-    expect(w.get('[data-testid="notify-child-l2"]').attributes('aria-checked')).toBe('false')
+    expect(w.get('[data-testid="notify-child-l1-attendance"]').attributes('aria-checked')).toBe(
+      'true',
+    )
+    expect(w.get('[data-testid="notify-child-l2-attendance"]').attributes('aria-checked')).toBe(
+      'false',
+    )
+  })
+
+  it("available=false: tur umumiyda ham, farzandda ham ko'rinmaydi", async () => {
+    const w = await open(
+      prefs({
+        available: { ...ALL, grades: false, exams: false },
+        children: [kid('l1'), kid('l2', 'Maktab 1', { available: { ...ALL, digest: false } })],
+      }),
+    )
+    expect(w.find('[data-testid="notify-all-grades"]').exists()).toBe(false)
+    expect(w.find('[data-testid="notify-all-exams"]').exists()).toBe(false)
+    expect(w.find('[data-testid="notify-child-l1-grades"]').exists()).toBe(false)
+    expect(w.find('[data-testid="notify-child-l1-exams"]').exists()).toBe(false)
+    expect(w.find('[data-testid="notify-all-digest"]').exists()).toBe(true)
+    expect(w.find('[data-testid="notify-child-l1-digest"]').exists()).toBe(true)
+    expect(w.find('[data-testid="notify-child-l2-digest"]').exists()).toBe(false)
+    expect(w.find('[data-testid="notify-child-l2-attendance"]').exists()).toBe(true)
+  })
+
+  it("farzandda hamma tur yo'q bo'lsa farzand qatori ko'rinmaydi", async () => {
+    const none = { attendance: false, grades: false, digest: false, exams: false }
+    const w = await open(prefs({ children: [kid('l1', 'Maktab 1', { available: none })] }))
+    expect(w.find('[data-testid="notify-child-l1"]').exists()).toBe(false)
   })
 
   it("ko'p maktabda maktab nomi ko'rinadi", async () => {
@@ -65,39 +103,47 @@ describe('NotifyPrefs', () => {
     expect(w.text()).toContain('Maktab 2')
   })
 
-  it('umumiy kalit: darhol almashadi va PATCH {attendance:false}; farzand kalitlari nofaol', async () => {
-    const w = await open(prefs())
-    fetchMock.mockResolvedValueOnce(json(200, { data: prefs({ attendance: false }) }))
-    await w.get('[data-testid="notify-all"]').trigger('click')
-    expect(JSON.parse((patchCall()![1] as RequestInit).body as string)).toEqual({
-      attendance: false,
-    })
-    await flushPromises()
-    expect(w.get('[data-testid="notify-all"]').attributes('aria-checked')).toBe('false')
-    expect(w.get('[data-testid="notify-child-l1"]').attributes('disabled')).toBeDefined()
-  })
+  it.each(KINDS)(
+    'umumiy %s: darhol almashadi, PATCH faqat shu maydon, farzand kaliti nofaol',
+    async (k) => {
+      const w = await open(prefs())
+      fetchMock.mockResolvedValueOnce(json(200, { data: prefs({ [k]: false }) }))
+      await w.get(`[data-testid="notify-all-${k}"]`).trigger('click')
+      expect(JSON.parse((patchCall()![1] as RequestInit).body as string)).toEqual({ [k]: false })
+      await flushPromises()
+      expect(w.get(`[data-testid="notify-all-${k}"]`).attributes('aria-checked')).toBe('false')
+      expect(w.get(`[data-testid="notify-child-l1-${k}"]`).attributes('disabled')).toBeDefined()
+    },
+  )
 
-  it('farzand kaliti: PATCH {children:[{linkId, attendance}]}', async () => {
-    const w = await open(prefs())
+  it.each(KINDS)('farzand %s: PATCH {children:[{linkId, %s}]}', async (k) => {
+    const w = await open(prefs({ children: [kid('l1'), kid('l2', 'Maktab 1', { [k]: false })] }))
     fetchMock.mockResolvedValueOnce(
-      json(200, { data: prefs({ children: [kid('l1'), kid('l2', 'Maktab 1', true)] }) }),
+      json(200, { data: prefs({ children: [kid('l1'), kid('l2')] }) }),
     )
-    await w.get('[data-testid="notify-child-l2"]').trigger('click')
+    await w.get(`[data-testid="notify-child-l2-${k}"]`).trigger('click')
     expect(JSON.parse((patchCall()![1] as RequestInit).body as string)).toEqual({
-      children: [{ linkId: 'l2', attendance: true }],
+      children: [{ linkId: 'l2', [k]: true }],
     })
     await flushPromises()
-    expect(w.get('[data-testid="notify-child-l2"]').attributes('aria-checked')).toBe('true')
+    expect(w.get(`[data-testid="notify-child-l2-${k}"]`).attributes('aria-checked')).toBe('true')
   })
 
-  it('xatoda kalit qaytadi va xato matni chiqadi', async () => {
-    const w = await open(prefs())
-    fetchMock.mockResolvedValueOnce(json(500, { error: { code: 'X', message: 'x' } }))
-    await w.get('[data-testid="notify-all"]').trigger('click')
-    await flushPromises()
-    expect(w.get('[data-testid="notify-all"]').attributes('aria-checked')).toBe('true')
-    expect(w.get('[data-testid="notify-error"]').text()).toBe(uzLatn.err.server)
-  })
+  it.each(KINDS)(
+    'xatoda %s kaliti qaytadi (umumiy va farzand) va xato matni chiqadi',
+    async (k) => {
+      const w = await open(prefs())
+      fetchMock.mockResolvedValueOnce(json(500, { error: { code: 'X', message: 'x' } }))
+      await w.get(`[data-testid="notify-all-${k}"]`).trigger('click')
+      await flushPromises()
+      expect(w.get(`[data-testid="notify-all-${k}"]`).attributes('aria-checked')).toBe('true')
+      expect(w.get('[data-testid="notify-error"]').text()).toBe(uzLatn.err.server)
+      fetchMock.mockResolvedValueOnce(json(500, { error: { code: 'X', message: 'x' } }))
+      await w.get(`[data-testid="notify-child-l1-${k}"]`).trigger('click')
+      await flushPromises()
+      expect(w.get(`[data-testid="notify-child-l1-${k}"]`).attributes('aria-checked')).toBe('true')
+    },
+  )
 
   it('yuklash xatosida qayta urinish tugmasi', async () => {
     fetchMock.mockResolvedValueOnce(json(500, { error: { code: 'X', message: 'x' } }))

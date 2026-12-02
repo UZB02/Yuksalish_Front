@@ -153,15 +153,20 @@ export interface Homeroom {
   contactPhone?: string
 }
 
-/** GET|PATCH /parent/notify-prefs */
-export interface NotifyPrefs {
+/** Xabar turlari (ota-ona kabineti Telegram bildirishnomalari) */
+export const NOTIFY_KINDS = ['attendance', 'grades', 'digest', 'exams'] as const
+export type NotifyKind = (typeof NOTIFY_KINDS)[number]
+export type NotifyFlags = Record<NotifyKind, boolean>
+
+/** GET|PATCH /parent/notify-prefs. `available.<tur>` false bo'lsa maktab sozlamasi shu turni o'chirgan */
+export interface NotifyPrefs extends NotifyFlags {
   telegramLinked: boolean
-  attendance: boolean
-  children: {
+  available?: Partial<NotifyFlags>
+  children: ({
     linkId: string
     fullName: string
     className: string
     schoolName: string
-    attendance: boolean
-  }[]
+    available?: Partial<NotifyFlags>
+  } & NotifyFlags)[]
 }

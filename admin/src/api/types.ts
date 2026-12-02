@@ -2799,6 +2799,7 @@ export interface FromPhoneResult {
 }
 
 // ---- Ota-ona kabineti sozlamalari ----
+export type GradeNotifyMode = 'digest' | 'instant' | 'low_instant' | 'off'
 export type AbsenceNotifyMode = 'immediate' | 'delayed' | 'end_of_day' | 'off'
 
 export interface ParentsSettings {
@@ -2817,5 +2818,10 @@ export interface ParentsSettings {
   showPhoto: boolean
   afterLeave: 'close' | 'keep'
   showPastYears: boolean
+  gradeNotify: GradeNotifyMode
+  digestTime: string
+  digestIncludeConduct: boolean
+  digestIncludeAttendance: boolean
+  examNotify: boolean
   absenceNotify: { mode: AbsenceNotifyMode; delayMinutes: number; endOfDayTime?: string }
 }

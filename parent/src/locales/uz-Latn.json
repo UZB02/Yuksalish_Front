@@ -178,7 +178,17 @@
     "unlinkedTitle": "Telegram bot ulanmagan",
     "attendance": "Davomat xabarlari",
     "attendanceHelp": "Farzandingiz darsga kelmasa yoki kechikib kelsa, Telegramga xabar keladi.",
-    "children": "Farzandlar bo'yicha xabarlar"
+    "children": "Farzandlar bo'yicha xabarlar",
+    "grades": "Baho xabarlari",
+    "gradesHelp": "Farzandingiz baho olganda Telegramga xabar keladi (maktab tartibiga qarab: darhol yoki kunlik yakunda).",
+    "digest": "Kunlik yakun",
+    "digestHelp": "Kun oxirida bugungi baholar, xulq va davomat bitta xabarda keladi.",
+    "exams": "Imtihon natijalari",
+    "examsHelp": "Imtihon natijasi e'lon qilinganda Telegramga xabar keladi.",
+    "attendanceShort": "Davomat",
+    "gradesShort": "Baholar",
+    "digestShort": "Kunlik yakun",
+    "examsShort": "Imtihon natijalari"
   },
   "profile": {
     "language": "Til",

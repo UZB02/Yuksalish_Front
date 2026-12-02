@@ -1841,6 +1841,14 @@
       "end_of_day": "Kun davomidagi yo'qliklar bitta xabarda, belgilangan vaqtda yuboriladi.",
       "off": "Davomat bo'yicha ota-onaga xabar yuborilmaydi."
     },
+    "digestTimeInvalid": "Yakun vaqtini SS:DD ko'rinishida kiriting (masalan 19:00)",
+    "digestRules": "Yakun vaqti 21:00 dan keyin yoki 07:00 dan oldin bo'lsa va dam olish kunlari yakun yuborilmaydi.",
+    "gradeModeHint": {
+      "digest": "Kun davomidagi baholar, xulq va davomat bitta xabarda, belgilangan vaqtda yuboriladi. Tuzatilgan yoki o'chirilgan baho avtomatik to'g'ri chiqadi.",
+      "instant": "Har bir baho qo'yilishi bilan alohida xabar ketadi. Yuborilgandan keyingi o'zgarish alohida xabar qilinmaydi.",
+      "low_instant": "Faqat \"2\" bahosi darhol yuboriladi, qolganlari kunlik yakunda.",
+      "off": "Baholar bo'yicha ota-onaga xabar yuborilmaydi."
+    },
     "absenceRules": "Soat 21:00 dan 07:00 gacha va dam olish kunlari xabar ketmaydi (ertasi ish kuniga qoldiriladi). Sababli yo'qlik haqida xabar yuborilmaydi.",
     "fields": {
       "enabled": {
@@ -1906,6 +1914,26 @@
       "absenceNotify": {
         "label": "Kelmagani haqida xabar",
         "hint": "Telegram orqali ota-onaga qachon xabar yuborilishi. Davomat tuzatilishi mumkinligi uchun kechikish bilan yuborish tavsiya etiladi."
+      },
+      "gradeNotify": {
+        "label": "Baho xabarlari",
+        "hint": "Ota-onaga baholar haqida Telegram xabari qanday yuborilishi."
+      },
+      "digestTime": {
+        "label": "Kunlik yakun vaqti",
+        "hint": "Yakun xabari yuboriladigan vaqt (Toshkent vaqti bilan)."
+      },
+      "digestIncludeConduct": {
+        "label": "Yakunda xulq",
+        "hint": "Kunlik yakunga xulq baholari qo'shiladi."
+      },
+      "digestIncludeAttendance": {
+        "label": "Yakunda davomat",
+        "hint": "Kunlik yakunga davomat holati qo'shiladi."
+      },
+      "examNotify": {
+        "label": "Imtihon natijasi xabari",
+        "hint": "Imtihon yakunlanib, natijani ko'rsatish ruxsat etilganda ota-onaga bir marta xabar yuboriladi."
       }
     },
     "options": {
@@ -1913,6 +1941,12 @@
         "immediate": "Darhol",
         "delayed": "Kechikish bilan",
         "end_of_day": "Kun oxirida",
+        "off": "O'chiq"
+      },
+      "gradeNotify": {
+        "digest": "Kunlik yakun",
+        "instant": "Har baho darhol",
+        "low_instant": "Faqat \"2\" darhol + kunlik yakun",
         "off": "O'chiq"
       }
     },
@@ -2870,11 +2904,11 @@
         "activate": "Ota-ona hisobini faollashtirdi",
         "refresh_reuse": "Ota-ona sessiyasi qayta ishlatildi (xavfsizlik)",
         "password_change": "Ota-ona parolini o'zgartirdi",
-      "login_token": "Ota-onaga Telegram orqali kirish havolasi berildi",
-      "phone_change": "Ota-ona telefonini almashtirdi",
-      "takeover": "Telefon Telegram orqali tasdiqlanib, hisob egasiga o'tdi",
-      "telegram_link": "Ota-ona Telegramni raqam orqali ulagan",
-      "telegram_unlink": "Ota-onaning Telegram ulanishi uzildi",
+        "login_token": "Ota-onaga Telegram orqali kirish havolasi berildi",
+        "phone_change": "Ota-ona telefonini almashtirdi",
+        "takeover": "Telefon Telegram orqali tasdiqlanib, hisob egasiga o'tdi",
+        "telegram_link": "Ota-ona Telegramni raqam orqali ulagan",
+        "telegram_unlink": "Ota-onaning Telegram ulanishi uzildi",
         "invite": {
           "use": "Ota-ona taklif kodini ishlatdi",
           "create": "Taklif kodi yaratdi"
