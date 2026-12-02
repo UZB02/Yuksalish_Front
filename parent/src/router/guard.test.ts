@@ -18,10 +18,17 @@ describe('router guard', () => {
     expect(guardDecision(to({ open: true }), false)).toBeNull()
     expect(guardDecision(to({ open: true }), true)).toBeNull()
   })
+  it('/install kirishsiz ham, kirgan holda ham ochiladi', () => {
+    const r = routes.find((x) => x.path === '/install')
+    expect(r?.meta?.open).toBe(true)
+    expect(guardDecision(to(r?.meta ?? {}), false)).toBeNull()
+    expect(guardDecision(to(r?.meta ?? {}), true)).toBeNull()
+  })
   it('marshrutlar: login/activate guest, terms open', () => {
     const by = (n: string) => routes.find((r) => r.name === n)
     expect(by('login')?.meta?.guest).toBe(true)
     expect(by('activate')?.meta?.guest).toBe(true)
     expect(by('terms')?.meta?.open).toBe(true)
+    expect(by('install')?.meta?.open).toBe(true)
   })
 })

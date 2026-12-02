@@ -2,6 +2,7 @@
 import { onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
+import InstallBanner from '@/components/InstallBanner.vue'
 import LangSwitch from '@/components/LangSwitch.vue'
 import PhoneInput from '@/components/PhoneInput.vue'
 import { errKey } from '@/lib/errors'
@@ -59,6 +60,8 @@ async function submit() {
 
 <template>
   <div class="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-6 px-5 py-8">
+    <InstallBanner />
+
     <div class="text-center">
       <img :src="logo" alt="" class="mx-auto mb-3 h-16 w-16 rounded-2xl" />
       <h1 class="text-2xl font-bold">{{ t('app.name') }}</h1>

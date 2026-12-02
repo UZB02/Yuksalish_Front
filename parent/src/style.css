@@ -75,6 +75,12 @@ body {
   .chip-on {
     @apply border-brand bg-brand-soft text-brand;
   }
+  .step-n {
+    @apply flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand text-sm font-bold text-brand-fg;
+  }
+  .step-ic {
+    @apply flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand;
+  }
   .err {
     @apply rounded-xl bg-bad/10 px-3 py-2 text-sm text-bad;
   }

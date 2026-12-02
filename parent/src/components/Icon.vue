@@ -25,6 +25,10 @@ const PATHS: Record<string, string> = {
   up: 'M12 19V5M6 11l6-6 6 6',
   logout: 'M10 4H5v16h5M15 8l4 4-4 4M19 12H9',
   check: 'M5 12l5 5 9-10',
+  share: 'M12 15V3M8 7l4-4 4 4M6 10H5v11h14V10h-1',
+  addSquare: 'M4 4h16v16H4zM12 8v8M8 12h8',
+  download: 'M12 3v12M7 10l5 5 5-5M5 20h14',
+  dots: 'M12 5h.01M12 12h.01M12 19h.01',
 }
 const d = computed(() => PATHS[props.name] ?? '')
 </script>

@@ -37,6 +37,12 @@ export const routes: RouteRecordRaw[] = [
     meta: { open: true, title: 'terms.title' },
   },
   {
+    path: '/install',
+    name: 'install',
+    component: () => import('@/views/InstallView.vue'),
+    meta: { open: true, title: 'install.title' },
+  },
+  {
     path: '/',
     component: () => import('@/components/AppShell.vue'),
     children: [

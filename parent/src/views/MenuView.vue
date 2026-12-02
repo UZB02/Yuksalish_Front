@@ -3,10 +3,12 @@ import { computed, onMounted, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
 import Icon from '@/components/Icon.vue'
+import { useInstall } from '@/lib/install'
 import { accountItems, menuItems } from '@/lib/nav'
 import { kids, probeSections, sectionOn } from '@/stores/children'
 
 const { t } = useI18n()
+const { installed } = useInstall()
 // bo'lim 404 bo'lsa (sozlamada o'chiq) qator chiqmaydi
 const items = computed(() => menuItems.filter((i) => sectionOn(i.section)))
 
@@ -38,6 +40,15 @@ watch(
             ><Icon :name="i.icon"
           /></span>
           <span class="flex-1 font-semibold">{{ t(i.labelKey) }}</span>
+          <Icon name="chevron" class="text-fg-soft" />
+        </RouterLink>
+      </li>
+      <li v-if="!installed">
+        <RouterLink to="/install" class="row" data-testid="menu-install">
+          <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-muted"
+            ><Icon name="download"
+          /></span>
+          <span class="flex-1 font-semibold">{{ t('install.menuRow') }}</span>
           <Icon name="chevron" class="text-fg-soft" />
         </RouterLink>
       </li>
