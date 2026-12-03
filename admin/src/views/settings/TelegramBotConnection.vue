@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { ChevronDown } from 'lucide-vue-next'
 import { useI18n } from 'vue-i18n'
 import { telegramApi } from '@/api/telegram.api'
-import type { TelegramConfig } from '@/api/types'
+import type { BackupConfig, TelegramConfig } from '@/api/types'
 import BaseBadge from '@/components/ui/BaseBadge.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseInput from '@/components/ui/BaseInput.vue'
@@ -14,30 +14,46 @@ import { useToast } from '@/composables/useToast'
 import { applyServerErrors, errorMessage } from '@/utils/errors'
 import SettingRow from './SettingRow.vue'
 
-const props = withDefaults(defineProps<{ kind?: 'staff' | 'parents' }>(), { kind: 'staff' })
+const props = withDefaults(defineProps<{ kind?: 'staff' | 'parents' | 'backup' }>(), {
+  kind: 'staff',
+})
+// Zaxira kartasi umumiy konfigni (publicKey, qabul qiluvchilar...) shu yerdan oladi
+const emit = defineEmits<{ config: [config: TelegramConfig | BackupConfig] }>()
 
 const { t, tm, rt } = useI18n()
 const toast = useToast()
 const { confirm } = useConfirm()
 
 const isParents = computed(() => props.kind === 'parents')
-// Bir sahifada ikki karta: testid va nomlar ota-onalar botida alohida
-const id = (name: string) => (isParents.value ? `parents-${name}` : name)
-const api = computed(() =>
-  isParents.value
-    ? {
-        get: telegramApi.getParentsConfig,
-        update: telegramApi.updateParentsConfig,
-        remove: telegramApi.deleteParentsConfig,
-      }
-    : {
-        get: telegramApi.getConfig,
-        update: telegramApi.updateConfig,
-        remove: telegramApi.deleteConfig,
-      },
+const isBackup = computed(() => props.kind === 'backup')
+// Bir sahifada uch karta: testid va nomlar ota-onalar/zaxira botida alohida
+const id = (name: string) => (props.kind === 'staff' ? name : `${props.kind}-${name}`)
+const api = computed(() => {
+  if (isParents.value)
+    return {
+      get: telegramApi.getParentsConfig,
+      update: telegramApi.updateParentsConfig,
+      remove: telegramApi.deleteParentsConfig,
+    }
+  if (isBackup.value)
+    return {
+      get: telegramApi.getBackupConfig,
+      update: telegramApi.updateBackupConfig,
+      remove: telegramApi.deleteBackupConfig,
+    }
+  return {
+    get: telegramApi.getConfig,
+    update: telegramApi.updateConfig,
+    remove: telegramApi.deleteConfig,
+  }
+})
+// Zaxira botida token faqat bazada: source maydoni yo'q
+const canDelete = computed(
+  () => !!config.value?.configured && (isBackup.value || config.value.source === 'db'),
 )
 
 const config = ref<TelegramConfig | null>(null)
+watch(config, (c) => c && emit('config', c))
 const loading = ref(true)
 const token = ref('')
 const tokenError = ref('')
@@ -57,8 +73,16 @@ const placeholder = computed(() =>
   config.value?.tokenLast4 ? `••••••${config.value.tokenLast4}` : '123456789:AA...',
 )
 const tokenLabel = computed(() =>
-  t(isParents.value ? 'telegram.settings.parentsTokenLabel' : 'telegram.settings.tokenLabel'),
+  t(
+    isBackup.value
+      ? 'telegram.settings.backupTokenLabel'
+      : isParents.value
+        ? 'telegram.settings.parentsTokenLabel'
+        : 'telegram.settings.tokenLabel',
+  ),
 )
+const pick = (staff: string, parents: string, backup: string) =>
+  t(`telegram.settings.${isBackup.value ? backup : isParents.value ? parents : staff}`)
 const guide = computed(() =>
   (tm('telegram.settings.guide') as unknown[]).map((m) => rt(m as never)),
 )
@@ -108,17 +132,9 @@ async function toggle(enabled: boolean) {
 
 async function remove() {
   const ok = await confirm({
-    title: t(
-      isParents.value ? 'telegram.settings.parentsDeleteTitle' : 'telegram.settings.deleteTitle',
-    ),
-    message: t(
-      isParents.value
-        ? 'telegram.settings.parentsDeleteMessage'
-        : 'telegram.settings.deleteMessage',
-    ),
-    confirmText: t(
-      isParents.value ? 'telegram.settings.parentsDelete' : 'telegram.settings.delete',
-    ),
+    title: pick('deleteTitle', 'parentsDeleteTitle', 'backupDeleteTitle'),
+    message: pick('deleteMessage', 'parentsDeleteMessage', 'backupDeleteMessage'),
+    confirmText: pick('delete', 'parentsDelete', 'parentsDelete'),
     variant: 'danger',
   })
   if (!ok) return
@@ -127,9 +143,7 @@ async function remove() {
     config.value = await api.value.remove()
     token.value = ''
     tokenError.value = ''
-    toast.success(
-      t(isParents.value ? 'telegram.settings.parentsDeleted' : 'telegram.settings.deleted'),
-    )
+    toast.success(pick('deleted', 'parentsDeleted', 'backupDeleted'))
   } catch (e) {
     toast.error(errorMessage(e, t))
   } finally {
@@ -208,7 +222,7 @@ async function remove() {
           />
           <div class="mt-2 flex flex-wrap gap-2 sm:justify-end">
             <BaseButton
-              v-if="config.configured && config.source === 'db'"
+              v-if="canDelete"
               type="button"
               variant="danger"
               :loading="deleting"

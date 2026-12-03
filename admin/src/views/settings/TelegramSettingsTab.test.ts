@@ -14,7 +14,13 @@ import { visibleSettingsTabs } from '@/utils/settingsTabs'
 import TelegramSettingsTab from './TelegramSettingsTab.vue'
 
 vi.mock('@/api/settings.api', () => ({ settingsApi: { get: vi.fn(), save: vi.fn() } }))
-const tg = vi.hoisted(() => ({ getConfig: vi.fn(), getParentsConfig: vi.fn(), me: vi.fn() }))
+const tg = vi.hoisted(() => ({
+  getConfig: vi.fn(),
+  getParentsConfig: vi.fn(),
+  getBackupConfig: vi.fn(),
+  getBackupDeliveries: vi.fn(),
+  me: vi.fn(),
+}))
 vi.mock('@/api/telegram.api', () => ({ telegramApi: tg }))
 vi.mock('@/composables/useToast', () => ({
   useToast: () => ({ success: vi.fn(), error: vi.fn(), info: vi.fn() }),
@@ -71,6 +77,17 @@ beforeEach(() => {
   vi.clearAllMocks()
   tg.getConfig.mockResolvedValue(config)
   tg.getParentsConfig.mockResolvedValue({ ...config, botUsername: 'ota_ona_bot' })
+  tg.getBackupConfig.mockResolvedValue({
+    ...config,
+    source: null,
+    botUsername: 'zaxira_bot',
+    publicKey: null,
+    sendTime: '03:30',
+    recipients: [],
+    latestFile: null,
+    lastDelivery: null,
+  })
+  tg.getBackupDeliveries.mockResolvedValue([])
   tg.me.mockResolvedValue({ available: true, botUsername: 'maktab_bot', linked: false })
   respond(DEFAULT_TELEGRAM_FORM, null)
 })
@@ -108,6 +125,21 @@ describe('TelegramSettingsTab: ulanish bolimi', () => {
       'https://t.me/maktab_bot',
     )
     expect(tg.getParentsConfig).toHaveBeenCalledTimes(1)
+  })
+
+  it('zaxira boti kartasi: superadmin koradi, maktab admini yoq va yuklanmaydi', async () => {
+    setup('superadmin')
+    const w = await mountTab()
+    expect(w.get('[data-testid="backup-telegram-card"]').text()).toContain(
+      uz.settingsTelegram.backupTitle,
+    )
+    expect(w.find('[data-testid="backup-panel"]').exists()).toBe(true)
+    expect(tg.getBackupConfig).toHaveBeenCalledTimes(1)
+
+    setup('school_admin')
+    const w2 = await mountTab()
+    expect(w2.find('[data-testid="backup-telegram-card"]').exists()).toBe(false)
+    expect(tg.getBackupConfig).toHaveBeenCalledTimes(1)
   })
 
   it('maktab admini ota-onalar botini koʻrmaydi va yuklamaydi', async () => {

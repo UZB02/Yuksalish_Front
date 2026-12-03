@@ -2,7 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { telegramApi } from '@/api/telegram.api'
-import type { TelegramMe, TelegramMessageSettings } from '@/api/types'
+import type { BackupConfig, TelegramConfig, TelegramMe, TelegramMessageSettings } from '@/api/types'
 import BaseBadge from '@/components/ui/BaseBadge.vue'
 import { useAuthStore } from '@/stores/auth'
 import { applyChanges } from '@/utils/scopeSettings'
@@ -13,6 +13,7 @@ import {
   validateTelegramSettings,
   type TelegramKey,
 } from '@/utils/telegramForm'
+import BackupBotPanel from './BackupBotPanel.vue'
 import SettingsCard from './SettingsCard.vue'
 import SettingsScopeEditor from './SettingsScopeEditor.vue'
 import TelegramBotConnection from './TelegramBotConnection.vue'
@@ -33,6 +34,9 @@ onMounted(async () => {
     me.value = null
   }
 })
+// Zaxira boti: ulanish komponenti konfigni beradi, panel shundan foydalanadi
+const backupCfg = ref<BackupConfig | null>(null)
+const onBackupConfig = (c: TelegramConfig | BackupConfig) => (backupCfg.value = c as BackupConfig)
 const showStatus = computed(() => !auth.isSuperadmin && !!me.value?.available)
 </script>
 
@@ -53,6 +57,16 @@ const showStatus = computed(() => !auth.isSuperadmin && !!me.value?.available)
       data-testid="parents-telegram-card"
     >
       <TelegramBotConnection kind="parents" />
+    </SettingsCard>
+    <!-- Zaxira boti: bazani shifrlab Telegramga yuboradi, faqat superadmin -->
+    <SettingsCard
+      v-if="auth.isSuperadmin"
+      :title="t('settingsTelegram.backupTitle')"
+      :description="t('settingsTelegram.backupHint')"
+      data-testid="backup-telegram-card"
+    >
+      <TelegramBotConnection kind="backup" @config="onBackupConfig" />
+      <BackupBotPanel v-if="backupCfg && backupCfg.sendTime" :config="backupCfg" />
     </SettingsCard>
     <SettingsCard
       v-if="!auth.isSuperadmin && showStatus"

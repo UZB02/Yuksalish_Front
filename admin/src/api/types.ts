@@ -1653,6 +1653,43 @@ export interface TelegramConfig {
   updatedAt: string | null
 }
 
+export interface BackupDelivery {
+  id: string
+  fileName: string
+  kind: 'scheduled' | 'manual'
+  status: 'sending' | 'sent' | 'partial' | 'failed'
+  originalSize: number
+  encryptedSize: number | null
+  sha256: string | null
+  parts: number
+  recipients: { userId: string; ok: boolean; error: string | null }[]
+  error: string | null
+  startedAt: string
+  finishedAt: string | null
+}
+
+/** Zaxira boti (faqat superadmin): token + age ochiq kalit + qabul qiluvchilar */
+export interface BackupConfig extends TelegramConfig {
+  publicKey: string | null
+  sendTime: string
+  recipients: { userId: string; fullName: string; username: string; linkedAt: string }[]
+  latestFile: {
+    name: string
+    size: number
+    modifiedAt: string
+    ageHours: number
+    stale: boolean
+  } | null
+  lastDelivery: BackupDelivery | null
+}
+
+export interface BackupLinkInfo {
+  code: string
+  url: string
+  expiresAt: string
+  botUsername: string
+}
+
 export interface TelegramNotifyToggles {
   morningSchedule: boolean
   substitutions: boolean
