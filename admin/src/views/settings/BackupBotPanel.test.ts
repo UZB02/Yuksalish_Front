@@ -183,11 +183,88 @@ describe('Zaxira boti paneli', () => {
     const writeText = vi.fn().mockResolvedValue(undefined)
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
     const w = await mountPanel()
+    await w.get('[data-testid="backup-history-toggle"]').trigger('click')
     const row = w.get('[data-testid="backup-delivery"]')
     expect(row.text()).toContain(uz.backupBot.kind.manual)
     expect(row.text()).toContain(uz.backupBot.status.sent)
     expect(row.get('[data-testid="backup-sha"]').text()).toContain('abcdef01…6789')
     await row.get('[data-testid="backup-sha"]').trigger('click')
     expect(writeText).toHaveBeenCalledWith(delivery.sha256)
+  })
+})
+
+describe('Yuborish tarixi bloki', () => {
+  const mk = (n: number, status: BackupDelivery['status'] = 'sent'): BackupDelivery => ({
+    ...delivery,
+    id: `h${n}`,
+    status,
+    error: status === 'failed' ? 'xato' : null,
+    startedAt: `2026-12-${String(30 - n).padStart(2, '0')}T02:00:00Z`,
+  })
+  async function mountWith(list: BackupDelivery[]) {
+    api.getBackupDeliveries.mockResolvedValue(list)
+    const w = mount(BackupBotPanel, { props: { config: cfg }, global: { plugins: [i18n] } })
+    await flushPromises()
+    return w
+  }
+  const rows = (w: Awaited<ReturnType<typeof mountWith>>) =>
+    w.findAll('[data-testid="backup-delivery"]')
+  const toggle = (w: Awaited<ReturnType<typeof mountWith>>) =>
+    w.get('[data-testid="backup-history-toggle"]')
+
+  it('yopiq: jami, oxirgi holat, aria-expanded=false', async () => {
+    const w = await mountWith([mk(1, 'failed'), mk(2), mk(3)])
+    expect(toggle(w).attributes('aria-expanded')).toBe('false')
+    expect(toggle(w).text()).toContain('3 ta')
+    expect(toggle(w).text()).toContain(uz.backupBot.status.failed)
+    expect(w.get('#backup-history-panel').attributes('style')).toContain('display: none')
+    await toggle(w).trigger('click')
+    expect(toggle(w).attributes('aria-expanded')).toBe('true')
+    expect(w.get('#backup-history-panel').attributes('style') ?? '').not.toContain('display: none')
+  })
+
+  it('bo`sh tarix: matn bor, tugma yo`q', async () => {
+    const w = await mountWith([])
+    expect(w.find('[data-testid="backup-history-toggle"]').exists()).toBe(false)
+    expect(w.get('[data-testid="backup-history"]').text()).toContain(uz.backupBot.historyEmpty)
+  })
+
+  it('avval 5 ta, "yana" 5 tadan qo`shadi va tugagach yo`qoladi', async () => {
+    const w = await mountWith(Array.from({ length: 12 }, (_, i) => mk(i + 1)))
+    await toggle(w).trigger('click')
+    expect(rows(w)).toHaveLength(5)
+    await w.get('[data-testid="backup-history-more"]').trigger('click')
+    expect(rows(w)).toHaveLength(10)
+    await w.get('[data-testid="backup-history-more"]').trigger('click')
+    expect(rows(w)).toHaveLength(12)
+    expect(w.find('[data-testid="backup-history-more"]').exists()).toBe(false)
+  })
+
+  it('filtr: failed va partial kiradi, hisoblagich 5 ga qaytadi', async () => {
+    const list = [
+      ...Array.from({ length: 8 }, (_, i) => mk(i + 1, 'failed')),
+      mk(9, 'partial'),
+      mk(10),
+    ]
+    const w = await mountWith(list)
+    await toggle(w).trigger('click')
+    await w.get('[data-testid="backup-history-more"]').trigger('click')
+    expect(rows(w)).toHaveLength(10)
+    await w.get('[data-testid="backup-filter-errors"]').trigger('click')
+    expect(rows(w)).toHaveLength(5)
+    await w.get('[data-testid="backup-history-more"]').trigger('click')
+    expect(rows(w)).toHaveLength(9)
+    await w.get('[data-testid="backup-filter-all"]').trigger('click')
+    expect(rows(w)).toHaveLength(5)
+  })
+
+  it('filtr natijasi bo`sh bo`lsa "Xato yo`q"', async () => {
+    const w = await mountWith([mk(1), mk(2)])
+    await toggle(w).trigger('click')
+    await w.get('[data-testid="backup-filter-errors"]').trigger('click')
+    expect(rows(w)).toHaveLength(0)
+    expect(w.get('[data-testid="backup-history-filter-empty"]').text()).toBe(
+      uz.backupBot.filter.empty,
+    )
   })
 })

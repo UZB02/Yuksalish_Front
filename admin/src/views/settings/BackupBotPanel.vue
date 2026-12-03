@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
-import { AlertTriangle, Copy, KeyRound, Link2, LockOpen, Send } from 'lucide-vue-next'
+import { AlertTriangle, ChevronDown, Copy, KeyRound, Link2, LockOpen, Send } from 'lucide-vue-next'
 import { useI18n } from 'vue-i18n'
 import { telegramApi } from '@/api/telegram.api'
 import { isApiError } from '@/api/errors'
@@ -25,6 +25,8 @@ const { confirm } = useConfirm()
 
 /** "Hozir yuborish"dan keyin tarixni yangilashdan oldingi kutish */
 const REFRESH_AFTER_MS = 4000
+/** Tarix jadvalida bir bosishda ko'rsatiladigan qatorlar */
+const PAGE = 5
 
 const cfg = ref<BackupConfig>(props.config)
 // Token/holat o'zgarsa ota-komponent yangi konfig beradi: qolgan maydonlar ham yangilanadi
@@ -161,6 +163,20 @@ async function copySha(sha: string) {
 
 const statusTone = (s: BackupDelivery['status']) =>
   s === 'sent' ? 'success' : s === 'failed' ? 'danger' : s === 'partial' ? 'warning' : 'neutral'
+const historyOpen = ref(false)
+const historyFilter = ref<'all' | 'errors'>('all')
+const shown = ref(PAGE)
+// "Xatolar": failed va partial (qisman yetkazilmagan ham e'tibor talab qiladi)
+const filtered = computed(() =>
+  historyFilter.value === 'all'
+    ? history.value
+    : history.value.filter((d) => d.status === 'failed' || d.status === 'partial'),
+)
+const visible = computed(() => filtered.value.slice(0, shown.value))
+function setFilter(f: 'all' | 'errors') {
+  historyFilter.value = f
+  shown.value = PAGE
+}
 const mb = (n: number) => (n / 1024 / 1024).toFixed(1)
 const size = (d: BackupDelivery) => formatBytes(d.encryptedSize ?? d.originalSize)
 </script>
@@ -309,53 +325,120 @@ const size = (d: BackupDelivery) => formatBytes(d.encryptedSize ?? d.originalSiz
     </section>
 
     <section class="py-3.5" data-testid="backup-history">
-      <h3 class="text-sm font-medium text-fg">{{ t('backupBot.historyTitle') }}</h3>
-      <p v-if="historyLoaded && !history.length" class="mt-1 text-sm text-fg-muted">
-        {{ t('backupBot.historyEmpty') }}
+      <p v-if="historyLoaded && !history.length" class="text-sm text-fg-muted">
+        <span class="font-medium text-fg">{{ t('backupBot.historyTitle') }}</span>
+        · {{ t('backupBot.historyEmpty') }}
       </p>
-      <div v-else class="mt-2 overflow-x-auto">
-        <table class="w-full min-w-[40rem] text-left text-xs">
-          <thead class="text-fg-muted">
-            <tr>
-              <th class="py-1.5 pr-3 font-medium">{{ t('backupBot.col.time') }}</th>
-              <th class="py-1.5 pr-3 font-medium">{{ t('backupBot.col.file') }}</th>
-              <th class="py-1.5 pr-3 font-medium">{{ t('backupBot.col.kind') }}</th>
-              <th class="py-1.5 pr-3 font-medium">{{ t('backupBot.col.status') }}</th>
-              <th class="py-1.5 pr-3 font-medium">{{ t('backupBot.col.size') }}</th>
-              <th class="py-1.5 pr-3 font-medium">{{ t('backupBot.col.parts') }}</th>
-              <th class="py-1.5 font-medium">{{ t('backupBot.col.error') }}</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-border">
-            <tr v-for="d in history" :key="d.id" data-testid="backup-delivery">
-              <td class="whitespace-nowrap py-2 pr-3">{{ formatDateTime(d.startedAt) }}</td>
-              <td class="py-2 pr-3">
-                <span class="break-all font-mono">{{ d.fileName }}</span>
-                <button
-                  v-if="d.sha256"
-                  type="button"
-                  class="mt-0.5 flex items-center gap-1 font-mono text-fg-muted hover:text-fg"
-                  :title="d.sha256"
-                  :aria-label="t('backupBot.copySha')"
-                  data-testid="backup-sha"
-                  @click="copySha(d.sha256)"
-                >
-                  {{ d.sha256.slice(0, 8) }}…{{ d.sha256.slice(-4) }}
-                  <Copy class="h-3 w-3" aria-hidden="true" />
-                </button>
-              </td>
-              <td class="whitespace-nowrap py-2 pr-3">{{ t(`backupBot.kind.${d.kind}`) }}</td>
-              <td class="py-2 pr-3">
-                <BaseBadge :tone="statusTone(d.status)">{{
-                  t(`backupBot.status.${d.status}`)
-                }}</BaseBadge>
-              </td>
-              <td class="whitespace-nowrap py-2 pr-3">{{ size(d) }}</td>
-              <td class="py-2 pr-3">{{ d.parts }}</td>
-              <td class="break-words py-2 text-danger">{{ d.error ?? '' }}</td>
-            </tr>
-          </tbody>
-        </table>
+      <button
+        v-else-if="history.length"
+        type="button"
+        class="flex w-full items-center justify-between gap-2 rounded-lg text-left hover:bg-surface-muted"
+        :aria-expanded="historyOpen"
+        aria-controls="backup-history-panel"
+        data-testid="backup-history-toggle"
+        @click="historyOpen = !historyOpen"
+      >
+        <span class="min-w-0 text-sm font-medium text-fg">
+          {{ t('backupBot.historyTitle') }} ·
+          {{ t('backupBot.historyCount', { n: history.length }) }}
+        </span>
+        <span class="flex shrink-0 items-center gap-2 text-xs text-fg-muted">
+          <span class="hidden sm:inline" data-testid="backup-history-last">
+            {{ t('backupBot.historyLast', { date: formatDateTime(history[0]!.startedAt) }) }}
+          </span>
+          <BaseBadge :tone="statusTone(history[0]!.status)">{{
+            t(`backupBot.status.${history[0]!.status}`)
+          }}</BaseBadge>
+          <ChevronDown
+            class="h-4 w-4 transition-transform"
+            :class="historyOpen ? 'rotate-180' : ''"
+            aria-hidden="true"
+          />
+        </span>
+      </button>
+
+      <div v-if="history.length" v-show="historyOpen" id="backup-history-panel" class="mt-3">
+        <div
+          class="inline-flex rounded-lg border border-border p-0.5"
+          role="group"
+          :aria-label="t('backupBot.filter.label')"
+        >
+          <button
+            v-for="f in ['all', 'errors'] as const"
+            :key="f"
+            type="button"
+            class="rounded-md px-3 py-1 text-xs font-medium"
+            :class="
+              historyFilter === f ? 'bg-primary-600 text-white' : 'text-fg-muted hover:text-fg'
+            "
+            :aria-pressed="historyFilter === f"
+            :data-testid="`backup-filter-${f}`"
+            @click="setFilter(f)"
+          >
+            {{ t(`backupBot.filter.${f}`) }}
+          </button>
+        </div>
+        <p
+          v-if="!filtered.length"
+          class="mt-3 text-sm text-fg-muted"
+          data-testid="backup-history-filter-empty"
+        >
+          {{ t('backupBot.filter.empty') }}
+        </p>
+        <div v-else class="mt-2 overflow-x-auto">
+          <table class="w-full min-w-[40rem] text-left text-xs">
+            <thead class="text-fg-muted">
+              <tr>
+                <th class="py-1.5 pr-3 font-medium">{{ t('backupBot.col.time') }}</th>
+                <th class="py-1.5 pr-3 font-medium">{{ t('backupBot.col.file') }}</th>
+                <th class="py-1.5 pr-3 font-medium">{{ t('backupBot.col.kind') }}</th>
+                <th class="py-1.5 pr-3 font-medium">{{ t('backupBot.col.status') }}</th>
+                <th class="py-1.5 pr-3 font-medium">{{ t('backupBot.col.size') }}</th>
+                <th class="py-1.5 pr-3 font-medium">{{ t('backupBot.col.parts') }}</th>
+                <th class="py-1.5 font-medium">{{ t('backupBot.col.error') }}</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-border">
+              <tr v-for="d in visible" :key="d.id" data-testid="backup-delivery">
+                <td class="whitespace-nowrap py-2 pr-3">{{ formatDateTime(d.startedAt) }}</td>
+                <td class="py-2 pr-3">
+                  <span class="break-all font-mono">{{ d.fileName }}</span>
+                  <button
+                    v-if="d.sha256"
+                    type="button"
+                    class="mt-0.5 flex items-center gap-1 font-mono text-fg-muted hover:text-fg"
+                    :title="d.sha256"
+                    :aria-label="t('backupBot.copySha')"
+                    data-testid="backup-sha"
+                    @click="copySha(d.sha256)"
+                  >
+                    {{ d.sha256.slice(0, 8) }}…{{ d.sha256.slice(-4) }}
+                    <Copy class="h-3 w-3" aria-hidden="true" />
+                  </button>
+                </td>
+                <td class="whitespace-nowrap py-2 pr-3">{{ t(`backupBot.kind.${d.kind}`) }}</td>
+                <td class="py-2 pr-3">
+                  <BaseBadge :tone="statusTone(d.status)">{{
+                    t(`backupBot.status.${d.status}`)
+                  }}</BaseBadge>
+                </td>
+                <td class="whitespace-nowrap py-2 pr-3">{{ size(d) }}</td>
+                <td class="py-2 pr-3">{{ d.parts }}</td>
+                <td class="break-words py-2 text-danger">{{ d.error ?? '' }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div v-if="filtered.length > visible.length" class="mt-2">
+          <BaseButton
+            variant="secondary"
+            size="sm"
+            data-testid="backup-history-more"
+            @click="shown += PAGE"
+          >
+            {{ t('backupBot.historyMore', { n: PAGE }) }}
+          </BaseButton>
+        </div>
       </div>
     </section>
 
