@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useId } from 'vue'
 
-defineProps<{ modelValue: boolean; label?: string; disabled?: boolean }>()
+defineProps<{ modelValue: boolean; label?: string; disabled?: boolean; ariaLabel?: string }>()
 const emit = defineEmits<{ 'update:modelValue': [value: boolean] }>()
 const id = useId()
 </script>
@@ -13,6 +13,7 @@ const id = useId()
       type="button"
       role="switch"
       :aria-checked="modelValue"
+      :aria-label="ariaLabel"
       :disabled="disabled"
       class="relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-60"
       :class="modelValue ? 'bg-primary-600' : 'bg-border'"

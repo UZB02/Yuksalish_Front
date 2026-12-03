@@ -664,7 +664,11 @@
       "sourceEnv": "Token server .env faylidan olingan",
       "tokenLabel": "Bot tokeni",
       "tokenHint": "Token xavfsiz saqlanadi va qayta ko'rsatilmaydi",
-      "saveVerify": "Saqlash va tekshirish",
+      "verify": "Tekshirish",
+      "noToken": "Token kiritilmagan",
+      "lastBackup": "oxirgi zaxira: {time}",
+      "expand": "Ochish",
+      "collapse": "Yopish",
       "tokenRequired": "Tokenni kiriting",
       "connected": "✓ {username} ulandi",
       "enabled": "Bot yoqilgan",
@@ -690,8 +694,9 @@
         "Bot uchun nom kiriting (masalan: Yuksalish maktabi).",
         "Username kiriting; u \"bot\" bilan tugashi shart (masalan: yuksalish_maktab_bot).",
         "BotFather bergan tokenni nusxalang.",
-        "Tokenni yuqoridagi maydonga qo'yib, \"Saqlash va tekshirish\" tugmasini bosing."
-      ]
+        "Kerakli bot qatorini oching, tokenni maydonga qo'yib, \"Tekshirish\" tugmasini bosing."
+      ],
+      "guideSeparate": "Xodimlar, ota-onalar va zaxira botlari uchun har safar alohida bot yarating: bir xil token ikki joyga kiritilmaydi."
     }
   },
   "academicYears": {
@@ -2552,6 +2557,8 @@
   },
   "settingsTelegram": {
     "connectionTitle": "Bot ulanishi",
+    "botsTitle": "Telegram botlar",
+    "staffTitle": "Xodimlar boti",
     "parentsTitle": "Ota-onalar boti",
     "backupTitle": "Zaxira boti",
     "backupHint": "Ma'lumotlar bazasi nusxasi shifrlangan holda faqat ulangan superadminlarga Telegram orqali yuboriladi. Xodimlar va ota-onalar botlaridan alohida bot yarating.",

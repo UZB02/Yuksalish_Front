@@ -142,6 +142,23 @@ describe('TelegramSettingsTab: ulanish bolimi', () => {
     expect(tg.getBackupConfig).toHaveBeenCalledTimes(1)
   })
 
+  it('uch bot bitta kartada; yoriqnoma havolasi bitta va modal ochadi', async () => {
+    setup('superadmin')
+    const w = await mountTab()
+    const card = w.get('[data-testid="telegram-bots-card"]')
+    expect(card.text()).toContain(uz.settingsTelegram.botsTitle)
+    expect(card.text()).toContain(uz.settingsTelegram.staffTitle)
+    expect(w.findAll('[data-testid="telegram-guide-link"]')).toHaveLength(1)
+    // xabarlar sozlamalari xodimlar boti qatori ichida
+    expect(
+      w.find('[data-testid="telegram-connection-card"] [data-testid="telegram-messages"]').exists(),
+    ).toBe(true)
+    expect(document.body.querySelector('[data-testid="telegram-guide"]')).toBeNull()
+    await w.get('[data-testid="telegram-guide-link"]').trigger('click')
+    expect(document.body.querySelectorAll('[data-testid="telegram-guide"] li')).toHaveLength(6)
+    expect(document.body.textContent).toContain('@BotFather')
+  })
+
   it('maktab admini ota-onalar botini koʻrmaydi va yuklamaydi', async () => {
     setup('school_admin')
     const w = await mountTab()

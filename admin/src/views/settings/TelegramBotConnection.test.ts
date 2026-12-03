@@ -51,6 +51,10 @@ async function mountTab(cfg: TelegramConfig) {
   return w
 }
 
+/** Panel v-show bilan yashiriladi (komponentlar tirik qoladi) */
+const shown = (w: ReturnType<typeof mount>) =>
+  !(w.get('[data-testid="telegram-panel"]').attributes('style') ?? '').includes('display: none')
+
 beforeEach(() => {
   vi.clearAllMocks()
   setActivePinia(createPinia())
@@ -136,10 +140,31 @@ describe('Telegram bot ulanishi', () => {
     )
   })
 
-  it('qollanma korinadi', async () => {
+  it('boshlangich holat: tokeni bor bot yopiq, tokeni yoq bot ochiq', async () => {
+    const w = await mountTab(running)
+    expect(shown(w)).toBe(false)
+    const w2 = await mountTab(empty)
+    expect(shown(w2)).toBe(true)
+  })
+
+  it('qatorni bosish ochadi/yopadi, kalit bosilganda qator ochilmaydi', async () => {
+    const w = await mountTab(running)
+    await w.get('[data-testid="telegram-status"]').trigger('click')
+    expect(shown(w)).toBe(true)
+    expect(w.get('[data-testid="telegram-toggle"]').attributes('aria-expanded')).toBe('true')
+    await w.get('[data-testid="telegram-toggle"]').trigger('click')
+    expect(shown(w)).toBe(false)
+
+    api.updateConfig.mockResolvedValue({ ...running, enabled: false, status: 'stopped' })
+    await w.get('[role="switch"]').trigger('click')
+    await flushPromises()
+    expect(shown(w)).toBe(false)
+  })
+
+  it('token yoq bolsa ochirish tugmasi korinmaydi, holat matni chiqadi', async () => {
     const w = await mountTab(empty)
-    expect(w.get('[data-testid="telegram-guide"]').text()).toContain('@BotFather')
-    expect(w.findAll('[data-testid="telegram-guide"] li')).toHaveLength(6)
+    expect(w.find('[data-testid="telegram-delete"]').exists()).toBe(false)
+    expect(w.get('[data-testid="telegram-status"]').text()).toContain(uz.telegram.settings.noToken)
   })
 })
 
