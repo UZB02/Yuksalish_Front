@@ -26,6 +26,7 @@ export default defineConfig({
         manualChunks(id: string) {
           if (id.includes('node_modules/pdfjs-dist')) return 'ocr-pdfjs'
           if (id.includes('tesseract.js')) return 'ocr-tesseract'
+          if (id.includes('node_modules/age-encryption')) return 'age-encryption'
           return undefined
         },
       },

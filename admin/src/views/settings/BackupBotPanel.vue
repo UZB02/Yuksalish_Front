@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
-import { AlertTriangle, Copy, Link2, Send } from 'lucide-vue-next'
+import { AlertTriangle, Copy, KeyRound, Link2, LockOpen, Send } from 'lucide-vue-next'
 import { useI18n } from 'vue-i18n'
 import { telegramApi } from '@/api/telegram.api'
 import { isApiError } from '@/api/errors'
@@ -13,6 +13,8 @@ import { useToast } from '@/composables/useToast'
 import { applyServerErrors, errorMessage } from '@/utils/errors'
 import { formatDateTime } from '@/utils/format'
 import { formatBytes } from '@/utils/importFile'
+import BackupDecryptDialog from './BackupDecryptDialog.vue'
+import BackupKeyDialog from './BackupKeyDialog.vue'
 import SettingRow from './SettingRow.vue'
 
 const props = defineProps<{ config: BackupConfig }>()
@@ -41,6 +43,8 @@ const errors = ref<Record<string, string>>({})
 const saving = ref(false)
 const linking = ref(false)
 const sending = ref(false)
+const keyDialog = ref(false)
+const decryptDialog = ref(false)
 const link = ref<{ url: string; expiresAt: string } | null>(null)
 const history = ref<BackupDelivery[]>([])
 const historyLoaded = ref(false)
@@ -89,6 +93,13 @@ async function save() {
   } finally {
     saving.value = false
   }
+}
+
+function onKeyInstalled(c: BackupConfig) {
+  keyDialog.value = false
+  cfg.value = c
+  publicKey.value = c.publicKey ?? ''
+  sendTime.value = c.sendTime
 }
 
 async function connect() {
@@ -168,6 +179,12 @@ const size = (d: BackupDelivery) => formatBytes(d.encryptedSize ?? d.originalSiz
           :error="errors.publicKey"
           data-testid="backup-public-key"
         />
+        <div class="mt-2 flex sm:justify-end">
+          <BaseButton variant="secondary" data-testid="backup-keygen" @click="keyDialog = true">
+            <KeyRound class="h-4 w-4" aria-hidden="true" />
+            {{ t('backupBot.keygen.button') }}
+          </BaseButton>
+        </div>
       </SettingRow>
       <SettingRow :label="t('backupBot.timeLabel')" :hint="t('backupBot.timeHint')">
         <BaseInput
@@ -276,6 +293,21 @@ const size = (d: BackupDelivery) => formatBytes(d.encryptedSize ?? d.originalSiz
       </div>
     </section>
 
+    <section class="py-3.5" data-testid="backup-decrypt">
+      <h3 class="text-sm font-medium text-fg">{{ t('backupBot.decrypt.title') }}</h3>
+      <p class="mt-1 text-xs leading-5 text-fg-muted">{{ t('backupBot.decrypt.sectionHint') }}</p>
+      <div class="mt-3">
+        <BaseButton
+          variant="secondary"
+          data-testid="backup-decrypt-open"
+          @click="decryptDialog = true"
+        >
+          <LockOpen class="h-4 w-4" aria-hidden="true" />
+          {{ t('backupBot.decrypt.open') }}
+        </BaseButton>
+      </div>
+    </section>
+
     <section class="py-3.5" data-testid="backup-history">
       <h3 class="text-sm font-medium text-fg">{{ t('backupBot.historyTitle') }}</h3>
       <p v-if="historyLoaded && !history.length" class="mt-1 text-sm text-fg-muted">
@@ -326,5 +358,13 @@ const size = (d: BackupDelivery) => formatBytes(d.encryptedSize ?? d.originalSiz
         </table>
       </div>
     </section>
+
+    <BackupKeyDialog
+      :open="keyDialog"
+      :has-key="!!cfg.publicKey"
+      @close="keyDialog = false"
+      @installed="onKeyInstalled"
+    />
+    <BackupDecryptDialog :open="decryptDialog" @close="decryptDialog = false" />
   </div>
 </template>
