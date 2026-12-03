@@ -44,7 +44,7 @@ describe('Imtihon sozlamalari (tab maydonlari)', () => {
     expect(rows).toHaveLength(4)
     const text = w.text()
     expect(text).toContain('Imtihon moduli yoqilgan')
-    expect(text).toContain("O'qituvchilar nazorat ishi yarata oladi")
+    expect(text).toContain("O'qituvchilar nazorat ishi tuza oladi")
     expect(text).toContain("O'qituvchi nazorat ishi tasdiq talab qiladi")
     expect(text).toContain("Nomzod ma'lumotlarini saqlash muddati")
     expect(text).toContain("Faqat superadmin o'zgartiradi")

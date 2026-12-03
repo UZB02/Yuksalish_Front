@@ -155,7 +155,7 @@ describe('TeachersImportModal', () => {
     // hech narsa yaratilmagan
     expect(teachersApi.importConfirm).not.toHaveBeenCalled()
     const body = document.body.textContent ?? ''
-    expect(body).toContain('Hozircha hech narsa yaratilmadi')
+    expect(body).toContain("Hozircha hech narsa qo'shilmadi")
     const statuses = [...document.body.querySelectorAll('[data-testid="row-status"]')].map((e) =>
       e.textContent?.trim(),
     )
@@ -164,7 +164,7 @@ describe('TeachersImportModal', () => {
     expect(document.body.querySelectorAll('[data-testid="auto-password"]')).toHaveLength(1)
     expect(body).toContain('Ismi takrorlangani uchun login ajratildi')
     expect(body).toContain('Parol yaroqsiz')
-    expect(q('[data-testid="ti-confirm"]')!.textContent).toContain('Yaratish (1)')
+    expect(q('[data-testid="ti-confirm"]')!.textContent).toContain("Qo'shish (1)")
 
     q('[data-testid="ti-confirm"]')!.click()
     await flushPromises()

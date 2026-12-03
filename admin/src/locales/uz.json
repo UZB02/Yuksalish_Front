@@ -386,7 +386,7 @@
     "searchPlaceholder": "Maktab nomi bo'yicha qidirish",
     "emptyTitle": "Maktablar topilmadi",
     "emptyText": "Birinchi maktabni qo'shishdan boshlang.",
-    "created": "Maktab yaratildi",
+    "created": "Maktab qo'shildi",
     "updated": "Maktab ma'lumotlari saqlandi",
     "activateTitle": "Maktabni faollashtirish",
     "activateText": "\"{name}\" maktabi qayta faollashtiriladi. Davom etasizmi?",
@@ -464,8 +464,8 @@
     "searchPlaceholder": "Ism yoki login bo'yicha qidirish",
     "usernameTaken": "Bu login band. Boshqasini tanlang.",
     "emptyTitle": "Maktab adminlari topilmadi",
-    "emptyText": "Maktab uchun administrator yarating.",
-    "created": "Maktab admini yaratildi",
+    "emptyText": "Maktab uchun administrator qo'shing.",
+    "created": "Maktab admini qo'shildi",
     "updated": "Ma'lumotlar saqlandi",
     "activateTitle": "Adminni faollashtirish",
     "activateText": "{name} qayta faollashtiriladi. Davom etasizmi?",
@@ -484,7 +484,7 @@
     "usernameTaken": "Bu login band. Boshqasini tanlang.",
     "emptyTitle": "O'qituvchilar topilmadi",
     "emptyText": "Birinchi o'qituvchini qo'shing.",
-    "created": "O'qituvchi yaratildi",
+    "created": "O'qituvchi qo'shildi",
     "updated": "Ma'lumotlar saqlandi",
     "activateTitle": "O'qituvchini faollashtirish",
     "activateText": "{name} qayta faollashtiriladi. Davom etasizmi?",
@@ -687,7 +687,7 @@
       "backupDeleteTitle": "Zaxira botini o'chirish",
       "backupDeleteMessage": "Bot tokeni o'chiriladi va zaxira nusxalari Telegramga yuborilmaydi. Davom etasizmi?",
       "backupDeleted": "Zaxira boti o'chirildi",
-      "guideTitle": "Botni qanday yaratish",
+      "guideTitle": "Botni qanday ochish",
       "guide": [
         "Telegramda {'@'}BotFather ni oching.",
         "/newbot buyrug'ini yuboring.",
@@ -696,7 +696,7 @@
         "BotFather bergan tokenni nusxalang.",
         "Kerakli bot qatorini oching, tokenni maydonga qo'yib, \"Tekshirish\" tugmasini bosing."
       ],
-      "guideSeparate": "Xodimlar, ota-onalar va zaxira botlari uchun har safar alohida bot yarating: bir xil token ikki joyga kiritilmaydi."
+      "guideSeparate": "Xodimlar, ota-onalar va zaxira botlari uchun har safar alohida bot oching: bir xil token ikki joyga kiritilmaydi."
     }
   },
   "academicYears": {
@@ -714,7 +714,7 @@
     "removePeriod": "Chorakni o'chirish",
     "periodName": "Chorak nomi",
     "noPeriods": "Choraklar qo'shilmagan",
-    "created": "O'quv yili yaratildi",
+    "created": "O'quv yili qo'shildi",
     "updated": "O'quv yili saqlandi",
     "activateTitle": "O'quv yilini faollashtirish",
     "activateText": "\"{name}\" faol o'quv yili bo'ladi, avvalgi faol yil nofaol qilinadi. Davom etasizmi?",
@@ -724,8 +724,8 @@
     "deleted": "O'quv yili o'chirildi",
     "hasClasses": "Bu o'quv yilida sinflar bor, avval ularni o'chiring yoki ko'chiring.",
     "emptyTitle": "O'quv yillari yo'q",
-    "emptyText": "Sinflar yaratish uchun avval o'quv yilini qo'shing.",
-    "createdInactive": "O'quv yili yaratildi. Sinflar yaratish uchun uni faollashtiring."
+    "emptyText": "Sinflar qo'shish uchun avval o'quv yilini qo'shing.",
+    "createdInactive": "O'quv yili qo'shildi. Sinflar qo'shish uchun uni faollashtiring."
   },
   "classes": {
     "title": "Sinflar",
@@ -771,7 +771,7 @@
     "unarchiveText": "\"{name}\" sinfi qayta faollashtiriladi. Davom etasizmi?",
     "archivedOk": "Sinf arxivlandi",
     "unarchivedOk": "Sinf arxivdan chiqarildi",
-    "created": "Sinf yaratildi",
+    "created": "Sinf qo'shildi",
     "updated": "Sinf saqlandi",
     "emptyTitle": "Sinflar topilmadi",
     "emptyText": "Filtrlarni o'zgartiring yoki yangi sinf qo'shing.",
@@ -780,7 +780,7 @@
     "gradeAction": "Xulq bahosi",
     "subjectGradeAction": "Fan baholari",
     "noActiveYearTitle": "Avval o'quv yilini faollashtiring",
-    "noActiveYearText": "Sinf yaratish uchun faol o'quv yili kerak. O'quv yillari sahifasida yilni yarating va faollashtiring.",
+    "noActiveYearText": "Sinf qo'shish uchun faol o'quv yili kerak. O'quv yillari sahifasida yilni qo'shing va faollashtiring.",
     "toYears": "O'quv yillariga o'tish",
     "classReport": "Sinf hisoboti",
     "subjectsSection": "Fanlar va o'qituvchilar",
@@ -949,7 +949,7 @@
       "login": "Login bo'sh bo'lsa, ism (F.I.Sh.dagi 2-so'z) lotin harflarida olinadi: O'g'ilhon -> ogilhon.",
       "duplicate": "Ismi bir xil bo'lganlarga familiya bosh harfi qo'shiladi: sardorbek.j, sardorbek.r.",
       "password": "Parol bo'sh bo'lsa: login (nuqtasiz) + 12345, masalan umida12345.",
-      "phone": "Telefon +998 XX XXX XX XX ko'rinishiga keltiriladi; noto'g'ri raqam o'qituvchini to'xtatmaydi (telefonsiz yaratiladi).",
+      "phone": "Telefon +998 XX XXX XX XX ko'rinishiga keltiriladi; noto'g'ri raqam o'qituvchini to'xtatmaydi (telefonsiz qo'shiladi).",
       "existing": "Bazada allaqachon bor o'qituvchilar (bir xil maktab va F.I.Sh.) o'tkazib yuboriladi."
     },
     "summary": {
@@ -958,14 +958,14 @@
       "skipExisting": "Mavjud",
       "error": "Xato"
     },
-    "nothingCreated": "Hozircha hech narsa yaratilmadi. Tekshirib, \"Yaratish\" tugmasini bosing.",
+    "nothingCreated": "Hozircha hech narsa qo'shilmadi. Tekshirib, \"Qo'shish\" tugmasini bosing.",
     "filter": "Qatorlarni filtrlash",
     "filterAll": "Hammasi",
     "filterError": "Xatolar",
     "filterSkip": "Mavjudlar",
     "previewTable": "Import qatorlari",
     "noRows": "Bu filtr bo'yicha qatorlar yo'q",
-    "noValid": "Yaratish uchun yangi qator yo'q.",
+    "noValid": "Qo'shish uchun yangi qator yo'q.",
     "colRow": "Qator",
     "colPhone": "Telefon",
     "colLogin": "Login",
@@ -976,16 +976,16 @@
       "create": "Yangi",
       "skip_existing": "Mavjud — o'tkaziladi",
       "error": "Xato",
-      "created": "Yaratildi",
+      "created": "Qo'shildi",
       "skipped": "Mavjud — o'tkazildi",
       "failed": "Xato"
     },
     "check": "Tekshirish",
     "back": "Orqaga",
-    "confirm": "Yaratish ({n})",
+    "confirm": "Qo'shish ({n})",
     "done": "Yuklash yakunlandi",
     "result": {
-      "created": "Yaratildi",
+      "created": "Qo'shildi",
       "skipped": "O'tkazildi",
       "failed": "Xato"
     },
@@ -1154,7 +1154,7 @@
       "global": "Faqat global",
       "school": "Tanlangan maktab"
     },
-    "created": "Xulq turi yaratildi",
+    "created": "Xulq turi qo'shildi",
     "updated": "Xulq turi saqlandi",
     "nameTaken": "Bunday nomli xulq turi mavjud",
     "emptyTitle": "Xulq turlari yo'q",
@@ -1639,7 +1639,7 @@
       "preview": "Oldindan ko'rish",
       "result": "Yuklash natijasi"
     },
-    "note": "Import qilingan ota-onalar parolsiz yaratiladi va taklif kodi yoki Telegram bot orqali faollashadi. Bloklangan bog'lanishlar qayta ochilmaydi.",
+    "note": "Import qilingan ota-onalar parolsiz qo'shiladi va taklif kodi yoki Telegram bot orqali faollashadi. Bloklangan bog'lanishlar qayta ochilmaydi.",
     "templateHint": "Ustunlar: o'quvchi ID yoki F.I.Sh. va sinf, ota-ona ismi, telefon, kim bo'ladi.",
     "student": "O'quvchi",
     "parent": "Ota-ona",
@@ -1663,7 +1663,7 @@
       "error": "Xato"
     },
     "result": {
-      "created": "Yaratildi",
+      "created": "Qo'shildi",
       "linked": "Ulandi",
       "skipped": "O'tkazildi",
       "failed": "Xato"
@@ -1785,7 +1785,7 @@
     },
     "empty": {
       "title": "Ota-onalar hali ulanmagan",
-      "text": "O'quvchi sahifasidan ota-ona qo'shing, taklif kodi bering yoki telefon raqamlardan yarating.",
+      "text": "O'quvchi sahifasidan ota-ona qo'shing, taklif kodi bering yoki telefon raqamlardan qo'shing.",
       "filteredTitle": "Filtrga mos ulanish topilmadi",
       "filteredText": "Filtrlarni o'zgartirib ko'ring."
     },
@@ -1801,7 +1801,7 @@
       "openStudent": "O'quvchi sahifasi",
       "more": "Amallar",
       "invite": "Taklif kodi",
-      "fromPhone": "Telefon raqamlardan yaratish",
+      "fromPhone": "Telefon raqamlardan qo'shish",
       "excelImport": "Excel import"
     },
     "confirmDialog": {
@@ -1850,11 +1850,11 @@
       "expires": "Muddati: {date} gacha",
       "copy": "Nusxa olish",
       "print": "Chop etish",
-      "onceWarning": "Bu kod faqat hozir ko'rsatiladi va qayta ko'rsatilmaydi. Nusxa oling yoki chop eting. Yo'qolsa, yangi kod yaratiladi.",
+      "onceWarning": "Bu kod faqat hozir ko'rsatiladi va qayta ko'rsatilmaydi. Nusxa oling yoki chop eting. Yo'qolsa, yangi kod hosil qilinadi.",
       "howTo": "Ota-ona {host} sahifasida telefon raqami va shu kod bilan ro'yxatdan o'tadi.",
-      "replaceTitle": "Yangi kod yaratilsinmi?",
+      "replaceTitle": "Yangi kod hosil qilinsinmi?",
       "replaceText": "Bu o'quvchining amaldagi kodi bekor bo'ladi va yangisi beriladi.",
-      "replaceConfirm": "Yangi kod yaratish",
+      "replaceConfirm": "Yangi kod olish",
       "close": "Yopish",
       "closeConfirmTitle": "Oynani yopasizmi?",
       "closeConfirmText": "Kod qayta ko'rsatilmaydi. Nusxa olganingiz yoki chop etganingizga ishonch hosil qiling.",
@@ -1862,15 +1862,15 @@
     },
     "classInvites": {
       "title": "Ota-ona taklif kodlari",
-      "text": "Sinfdagi har bir o'quvchi uchun kod yaratib, kesib beriladigan varaqda chop eting.",
-      "button": "Kodlarni yaratish",
+      "text": "Sinfdagi har bir o'quvchi uchun kod hosil qilib, kesib beriladigan varaqda chop eting.",
+      "button": "Kodlarni hosil qilish",
       "modalTitle": "{name}: taklif kodlari",
       "skipLinked": "Faol ota-onasi bor o'quvchilarni o'tkazib yuborish",
-      "confirmTitle": "Yangi kodlar yaratilsinmi?",
+      "confirmTitle": "Yangi kodlar hosil qilinsinmi?",
       "confirmText": "Tanlangan o'quvchilarning oldingi ishlatilmagan kodlari bekor bo'ladi. Ota-onalarga allaqachon berilgan eski kodlar ishlamay qoladi.",
-      "confirm": "Kodlarni yaratish",
-      "resultTitle": "{n} ta kod yaratildi",
-      "resultEmpty": "Kod yaratiladigan o'quvchi topilmadi.",
+      "confirm": "Kodlarni hosil qilish",
+      "resultTitle": "{n} ta kod hosil qilindi",
+      "resultEmpty": "Kod hosil qilinadigan o'quvchi topilmadi.",
       "onceWarning": "Kodlar faqat hozir ko'rsatiladi va qayta ko'rsatilmaydi. Varaqni hozir chop eting.",
       "printSheet": "Chop etish varag'i",
       "done": "Tayyor"
@@ -1886,8 +1886,8 @@
       "sheetTitle": "{school}: ota-ona taklif kodlari ({class})"
     },
     "wizard": {
-      "title": "Telefon raqamlardan ota-onalarni yaratish",
-      "intro": "O'quvchi kartasidagi ota-ona telefoni bo'yicha ulanishlar yaratiladi. Avval faqat tekshiriladi: hech narsa yaratilmaydi.",
+      "title": "Telefon raqamlardan ota-onalarni qo'shish",
+      "intro": "O'quvchi kartasidagi ota-ona telefoni bo'yicha ulanishlar qo'shiladi. Avval faqat tekshiriladi: hech narsa qo'shilmaydi.",
       "scope": "Qamrov",
       "allClasses": "Butun maktab",
       "check": "Tekshirish",
@@ -1895,7 +1895,7 @@
       "counts": {
         "students": "Faol o'quvchilar",
         "withPhone": "Telefoni bor",
-        "toCreate": "Yaratiladigan ulanish",
+        "toCreate": "Qo'shiladigan ulanish",
         "newParents": "Yangi ota-ona hisobi",
         "alreadyLinked": "Allaqachon ulangan",
         "suspicious": "Shubhali raqam",
@@ -1904,7 +1904,7 @@
         "multiple": "Bir nechta raqam",
         "notMobile": "Mobil raqam emas"
       },
-      "samplesTitle": "Yaratiladiganlardan namuna",
+      "samplesTitle": "Qo'shiladiganlardan namuna",
       "skippedTitle": "O'tkazib yuboriladi",
       "listNote": "Ro'yxat qisqartirilgan bo'lishi mumkin: birinchi qatorlar ko'rsatilgan.",
       "reasons": {
@@ -1915,14 +1915,14 @@
         "suspicious": "Shubhali: bir raqam ko'p turli oilada",
         "already_linked": "Allaqachon ulangan"
       },
-      "relationNote": "Ulanishlar \"Boshqa\" turida va \"Ota-ona\" ismi bilan yaratiladi; ota-ona kabinetga kirgach ismini o'zi tahrirlaydi. Faol ulanish farzandni ota-onaga darhol ko'rsatadi.",
-      "nothing": "Yaratiladigan ulanish yo'q.",
-      "confirmButton": "{n} ta ulanishni yaratish",
-      "confirmTitle": "Ulanishlar yaratilsinmi?",
-      "confirmText": "{n} ta ulanish yaratiladi. Raqam egasi farzandning baho va davomatini darhol ko'ra oladi. Raqamlar to'g'riligiga ishonch hosil qiling.",
-      "confirmAction": "Yaratish",
+      "relationNote": "Ulanishlar \"Boshqa\" turida va \"Ota-ona\" ismi bilan qo'shiladi; ota-ona kabinetga kirgach ismini o'zi tahrirlaydi. Faol ulanish farzandni ota-onaga darhol ko'rsatadi.",
+      "nothing": "Qo'shiladigan ulanish yo'q.",
+      "confirmButton": "{n} ta ulanishni qo'shish",
+      "confirmTitle": "Ulanishlar qo'shilsinmi?",
+      "confirmText": "{n} ta ulanish qo'shiladi. Raqam egasi farzandning baho va davomatini darhol ko'ra oladi. Raqamlar to'g'riligiga ishonch hosil qiling.",
+      "confirmAction": "Qo'shish",
       "resultTitle": "Tayyor",
-      "resultCreated": "{n} ta ulanish yaratildi",
+      "resultCreated": "{n} ta ulanish qo'shildi",
       "resultParents": "{n} ta yangi ota-ona hisobi",
       "resultSkipped": "{n} ta o'tkazib yuborildi",
       "changed": "Ma'lumot o'zgargan. Tekshiruvni qayta bajaring.",
@@ -2065,8 +2065,8 @@
         "hint": "Yoqilmaguncha menyuda \"Imtihonlar\" ko'rinmaydi va barcha imtihon so'rovlari rad etiladi. Faqat superadmin o'zgartiradi."
       },
       "teachersCanCreateQuizzes": {
-        "label": "O'qituvchilar nazorat ishi yarata oladi",
-        "hint": "Yoqilsa, o'qituvchi faqat o'z sinfi va fani uchun nazorat ishi yaratadi. O'chirilsa, barcha imtihonlarni faqat ma'muriyat yaratadi. Modul yoqilgan bo'lsagina ishlaydi."
+        "label": "O'qituvchilar nazorat ishi tuza oladi",
+        "hint": "Yoqilsa, o'qituvchi faqat o'z sinfi va fani uchun nazorat ishi tuzadi. O'chirilsa, barcha imtihonlarni faqat ma'muriyat tuzadi. Modul yoqilgan bo'lsagina ishlaydi."
       },
       "candidateRetentionDays": {
         "label": "Nomzod ma'lumotlarini saqlash muddati (kun)",
@@ -2074,7 +2074,7 @@
       },
       "teacherQuizNeedsApproval": {
         "label": "O'qituvchi nazorat ishi tasdiq talab qiladi",
-        "hint": "Yoqilsa, o'qituvchi yaratgan nazorat ishi ma'muriyat tasdiqlamaguncha ochilmaydi. O'chiq bo'lsa to'g'ridan-to'g'ri rejalashtiriladi."
+        "hint": "Yoqilsa, o'qituvchi tuzgan nazorat ishi ma'muriyat tasdiqlamaguncha ochilmaydi. O'chiq bo'lsa to'g'ridan-to'g'ri rejalashtiriladi."
       }
     },
     "retentionRange": "{min} dan {max} gacha butun son kiriting",
@@ -2109,12 +2109,12 @@
       "deleteTitle": "Mavzuni o'chirish",
       "deleteText": "\"{name}\" mavzusi o'chiriladi. Mavzu bo'sh bo'lgani uchun savollar yo'qolmaydi.",
       "notEmpty": "Mavzuda savollar bor: avval savollarni o'chiring yoki boshqa mavzuga ko'chiring",
-      "cantEdit": "Mavzuni faqat yaratuvchisi yoki ma'muriyat o'zgartira oladi",
+      "cantEdit": "Mavzuni faqat muallifi yoki ma'muriyat o'zgartira oladi",
       "forbiddenTitle": "Bu fan sizga biriktirilmagan",
       "forbiddenText": "Faqat o‘zingiz o‘qitadigan fanlar bilan ishlay olasiz.",
       "topicForbiddenText": "Mavzu topilmadi yoki bu fan sizga biriktirilmagan.",
       "quickPlaceholder": "Yangi mavzu nomi",
-      "quickAdd": "Mavzu yaratish",
+      "quickAdd": "Mavzu qo'shish",
       "errors": {
         "nameRequired": "Mavzu nomini kiriting",
         "nameLong": "Mavzu nomi 150 belgidan oshmasligi kerak",
@@ -2326,7 +2326,7 @@
     "toast": {
       "created": "Savol saqlandi",
       "updated": "Savol yangilandi",
-      "duplicated": "Nusxa qoralama sifatida yaratildi",
+      "duplicated": "Nusxa qoralama sifatida qo'shildi",
       "archived": "Savol arxivlandi",
       "restored": "Savol qoralama sifatida tiklandi",
       "deleted": "Savol o'chirildi"
@@ -2339,7 +2339,7 @@
       "versionInfo": "Versiya {n}",
       "tabEdit": "Tahrirlash",
       "tabPreview": "Ko'rinish",
-      "readOnly": "Bu savolni {name} yaratgan. Siz uni faqat ko'ra olasiz (javob kaliti ko'rsatilmaydi).",
+      "readOnly": "Bu savolni {name} qo'shgan. Siz uni faqat ko'ra olasiz (javob kaliti ko'rsatilmaydi).",
       "archivedNote": "Savol arxivda. Tahrirlash uchun avval ro'yxatdan arxivdan tiklang.",
       "noSubjects": "Sizga biriktirilgan fan yo'q. Savol qo'shish uchun avval sinfga fan va o'qituvchi biriktirilishi kerak.",
       "contentTitle": "Savol matni",
@@ -2420,7 +2420,7 @@
     },
     "errors": {
       "subject": "Fanni tanlang",
-      "topic": "Mavzuni tanlang yoki yarating",
+      "topic": "Mavzuni tanlang yoki qo'shing",
       "topicLong": "Mavzu {n} belgidan oshmasligi kerak",
       "contentEmpty": "Savol matnini kiriting",
       "blockEmpty": "Bo'sh bloklarni to'ldiring yoki o'chiring",
@@ -2471,12 +2471,12 @@
   },
   "backupBot": {
     "keyLabel": "Ochiq kalit (age)",
-    "keyHint": "Eng oson yo'l: \"Kalit yaratish\" tugmasi. Kalit brauzeringizda yaratiladi, yopiq qismi kalit fayliga yoziladi va serverga yuborilmaydi. Ilg'or foydalanuvchi `age-keygen` bilan yaratib, age1... (yoki post-kvant age1pq1...) qiymatini bu yerga qo'lda qo'yishi ham mumkin.",
+    "keyHint": "Eng oson yo'l: \"Kalit hosil qilish\" tugmasi. Kalit brauzeringizda hosil qilinadi, yopiq qismi kalit fayliga yoziladi va serverga yuborilmaydi. Ilg'or foydalanuvchi `age-keygen` bilan hosil qilib, age1... (yoki post-kvant age1pq1...) qiymatini bu yerga qo'lda qo'yishi ham mumkin.",
     "keygen": {
-      "button": "Kalit yaratish",
-      "title": "Zaxira kaliti yaratish",
-      "generating": "Kalit yaratilmoqda...",
-      "failed": "Kalit yaratib bo'lmadi",
+      "button": "Kalit hosil qilish",
+      "title": "Zaxira kaliti hosil qilish",
+      "generating": "Kalit hosil qilinmoqda...",
+      "failed": "Kalit hosil qilib bo'lmadi",
       "replaceWarning": "Yangi kalit faqat bundan keyingi nusxalarga ishlaydi. Eski nusxalarni ochish uchun eski kalit faylini o'chirmang.",
       "bigWarning": "Kalit faylini kamida 2 joyda saqlang (fleshka, bulut). Yo'qolsa, birorta zaxira nusxasini ochib bo'lmaydi. Faylni hech kimga yubormang. Umumiy kompyuterda: ko'chirib olgach, Yuklanmalar (Downloads) papkasidan o'chiring.",
       "discardTitle": "Kalit o'rnatilmadi",
@@ -2530,7 +2530,7 @@
     "latestTitle": "Oxirgi nusxa",
     "latestNone": "Serverda zaxira fayli topilmadi",
     "latestMeta": "{size} MB, {age} soat oldin",
-    "stale": "Nusxa eskirgan: oxirgi fayl {age} soat oldin yaratilgan. Zaxira jarayonini tekshiring.",
+    "stale": "Nusxa eskirgan: oxirgi fayl {age} soat oldin tayyorlangan. Zaxira jarayonini tekshiring.",
     "sendNow": "Hozir yuborish",
     "sendStarted": "Yuborish boshlandi",
     "historyTitle": "Yuborish tarixi",
@@ -2570,8 +2570,8 @@
     "staffTitle": "Xodimlar boti",
     "parentsTitle": "Ota-onalar boti",
     "backupTitle": "Zaxira boti",
-    "backupHint": "Ma'lumotlar bazasi nusxasi shifrlangan holda faqat ulangan superadminlarga Telegram orqali yuboriladi. Xodimlar va ota-onalar botlaridan alohida bot yarating.",
-    "parentsHint": "Ota-onalar Telegramda raqamini tasdiqlaydi va ilovaga kirish havolasini oladi. Xodimlar botidan alohida bot yarating: bir xil token ikkala joyga kiritilmaydi.",
+    "backupHint": "Ma'lumotlar bazasi nusxasi shifrlangan holda faqat ulangan superadminlarga Telegram orqali yuboriladi. Xodimlar va ota-onalar botlaridan alohida bot oching.",
+    "parentsHint": "Ota-onalar Telegramda raqamini tasdiqlaydi va ilovaga kirish havolasini oladi. Xodimlar botidan alohida bot oching: bir xil token ikkala joyga kiritilmaydi.",
     "botConnected": "Bot ulangan",
     "messagesTitle": "Xabarlar sozlamalari",
     "messagesText": "Bot qaysi kunlari va soatlarda, kimga qanday xabar yuborishini belgilang. Vaqt Toshkent vaqti bilan.",
@@ -2845,7 +2845,7 @@
     "unlockCategory": "Kategoriyani o'zgartirish (yozuvlari bor holatda mumkin emas)",
     "categoryInUse": "Bu holatda yozuvlar bor, kategoriyani o'zgartirib bo'lmaydi",
     "nameTaken": "Bunday nomli holat mavjud",
-    "created": "Holat yaratildi",
+    "created": "Holat qo'shildi",
     "updated": "Holat saqlandi",
     "emptyTitle": "Holatlar yo'q",
     "emptyText": "Birinchi davomat holatini qo'shing.",
@@ -3111,7 +3111,7 @@
         "telegram_unlink": "Ota-onaning Telegram ulanishi uzildi",
         "invite": {
           "use": "Ota-ona taklif kodini ishlatdi",
-          "create": "Taklif kodi yaratdi"
+          "create": "Taklif kodi hosil qildi"
         },
         "link": {
           "create": "Ota-onani o'quvchiga bog'ladi",
@@ -3142,17 +3142,17 @@
           "upload": "Savol rasmini yukladi"
         },
         "template": {
-          "create": "Imtihon shablonini yaratdi",
+          "create": "Imtihon shablonini tuzdi",
           "update": "Imtihon shablonini o'zgartirdi",
           "delete": "Imtihon shablonini o'chirdi"
         },
         "session": {
-          "create": "Imtihon yaratdi",
+          "create": "Imtihon tuzdi",
           "update": "Imtihonni o'zgartirdi",
           "delete": "Imtihonni o'chirdi",
           "participants_add": "Imtihonga ishtirokchi qo'shdi",
           "participant_remove": "Imtihondan ishtirokchini olib tashladi",
-          "pin_regenerate": "Ishtirokchi PIN kodini qayta yaratdi",
+          "pin_regenerate": "Ishtirokchi PIN kodini qayta hosil qildi",
           "pin_sheet": "PIN kartochkalarini chop etdi",
           "grant": "Ishtirokchiga individual vaqt berdi",
           "submit": "Imtihonni yubordi",
@@ -3321,7 +3321,7 @@
         "bulk": "Fan baholarini ommaviy qo'ydi"
       },
       "timetable": {
-        "version_create": "Dars jadvali versiyasini yaratdi",
+        "version_create": "Dars jadvali versiyasini tuzdi",
         "version_update": "Dars jadvali qoralamasini saqladi",
         "version_activate": "Dars jadvali versiyasini faollashtirdi",
         "version_delete": "Dars jadvali versiyasini o'chirdi",
@@ -3359,7 +3359,7 @@
       "photo_delete": "rasmni o'chirdi",
       "login": "tizimga kirdi",
       "recalculate": "qayta hisobladi",
-      "version_create": "versiya yaratdi",
+      "version_create": "versiya tuzdi",
       "version_update": "qoralamani saqladi",
       "version_activate": "versiyani faollashtirdi",
       "version_delete": "versiyani o'chirdi",
@@ -3505,7 +3505,7 @@
     "teacherWeek": "O'qituvchi haftalik jadvali",
     "none": "Jadval yo'q",
     "noClasses": "Sinflar yo'q",
-    "noClassesText": "Faol o'quv yilida sinflar yaratilmagan.",
+    "noClassesText": "Faol o'quv yilida sinflar qo'shilmagan.",
     "loadFailed": "Dars jadvalini yuklab bo'lmadi",
     "phase": {
       "draft": "Qoralama",
@@ -3542,8 +3542,8 @@
     "exportTeachersPdf": "O'qituvchilar jadvali (PDF)",
     "create": "Jadval tuzish",
     "noTimetable": "Jadval hali tuzilmagan",
-    "noTimetableText": "Sinf uchun birinchi jadval qoralamasini yarating yoki boshqa sinfdan nusxa oling.",
-    "draftCreated": "Qoralama yaratildi",
+    "noTimetableText": "Sinf uchun birinchi jadval qoralamasini tuzing yoki boshqa sinfdan nusxa oling.",
+    "draftCreated": "Qoralama tuzildi",
     "saved": "Qoralama saqlandi",
     "corrected": "Faol jadval tuzatildi",
     "activated": "Jadval faollashtirildi",
@@ -3939,7 +3939,7 @@
     "title": "Imtihonlar",
     "description": "Nazorat ishi, chorak, yillik, sinov va kirish imtihonlarini rejalashtiring.",
     "create": "Yangi imtihon",
-    "pinSecretMissing": "EXAM_PIN_SECRET serverda sozlanmagan: ishtirokchilarga PIN yaratib bo'lmaydi. Administrator server sozlamasini to'ldirishi kerak.",
+    "pinSecretMissing": "EXAM_PIN_SECRET serverda sozlanmagan: ishtirokchilarga PIN hosil qilib bo'lmaydi. Administrator server sozlamasini to'ldirishi kerak.",
     "filters": {
       "allStatuses": "Barcha holatlar",
       "allTypes": "Barcha turlar",
@@ -3977,7 +3977,7 @@
     "minutes": "{n} daqiqa",
     "participantsN": "{n} ishtirokchi",
     "emptyTitle": "Imtihonlar yo'q",
-    "emptyText": "Yangi imtihon yaratish uchun yuqoridagi tugmani bosing.",
+    "emptyText": "Yangi imtihon tuzish uchun yuqoridagi tugmani bosing.",
     "rule": {
       "anyDifficulty": "Istalgan qiyinlik",
       "anyType": "Istalgan tur",
@@ -4022,7 +4022,7 @@
       "editTitle": "Imtihonni tahrirlash",
       "description": "Besh qadamda imtihon tuzing: umumiy ma'lumot, savollar, vaqt, ishtirokchilar va yuborish.",
       "descriptionBlocks": "Uch qadamda imtihon oching: umumiy ma'lumot, fanlar va o'qituvchilar, vaqt. Savollarni o'qituvchilar yig'adi, ishtirokchilar imtihon sahifasida qo'shiladi.",
-      "forbidden": "Sizga imtihon yaratish ruxsat etilmagan. Ma'muriyatga murojaat qiling.",
+      "forbidden": "Sizga imtihon tuzish ruxsat etilmagan. Ma'muriyatga murojaat qiling.",
       "steps": {
         "basic": "Umumiy",
         "questions": "Savollar",
@@ -4125,7 +4125,7 @@
       "regen": "Kodni yangilash",
       "remove": "Olib tashlash",
       "regenTitle": "Kod va PIN ni yangilash",
-      "regenText": "{name} uchun yangi shaxsiy kod va PIN yaratiladi. Eski kartochka yaroqsiz bo'ladi. Davom etasizmi?",
+      "regenText": "{name} uchun yangi shaxsiy kod va PIN hosil qilinadi. Eski kartochka yaroqsiz bo'ladi. Davom etasizmi?",
       "removeTitle": "Ishtirokchini olib tashlash",
       "removeText": "{name} imtihondan olib tashlansinmi?",
       "grantTitle": "Individual vaqt: {name}",
@@ -4136,10 +4136,10 @@
       "codeShow": "Ko'rsatish",
       "codeHide": "Yashirish",
       "codeMissing": "Shaxsiy kod yo'q",
-      "codeMissingHint": "Bu ishtirokchida shaxsiy kod yo'q: «PIN ni yangilash» orqali yarating",
+      "codeMissingHint": "Bu ishtirokchida shaxsiy kod yo'q: «PIN ni yangilash» orqali hosil qiling",
       "newCandidateName": "Yangi nomzod ismi",
       "newCandidateNote": "Qayerdan / izoh (ixtiyoriy)",
-      "addNewCandidate": "Yaratish va qo'shish",
+      "addNewCandidate": "Yangi nomzodni qo'shish",
       "manageCandidates": "Nomzodlar ro'yxatini boshqarish"
     },
     "toast": {
@@ -4151,12 +4151,12 @@
       "rejected": "Imtihon rad etildi",
       "opened": "Imtihon ochildi",
       "closed": "Imtihon yopildi",
-      "pinRegenerated": "PIN qayta yaratildi",
+      "pinRegenerated": "PIN qayta hosil qilindi",
       "granted": "Vaqt saqlandi",
       "reentry": "Qayta kirishga ruxsat berildi",
       "reopened": "Imtihon qayta ochildi",
       "extended": "Vaqt qo'shildi",
-      "copied": "Nusxa qoralama sifatida yaratildi",
+      "copied": "Nusxa qoralama sifatida tuzildi",
       "returned": "Imtihon qoralamaga qaytarildi",
       "draftCollecting": "Imtihon saqlandi: savollar yig'ilmoqda. Ishtirokchilarni imtihon sahifasida qo'shasiz."
     },
@@ -4201,7 +4201,7 @@
       "copy": "Nusxa olib yangi imtihon",
       "returnToDraft": "Tahrirlash uchun qaytarish",
       "returnTitle": "Qoralamaga qaytarish",
-      "returnText": "Imtihon qoralamaga qaytadi: muzlatilgan savollar ro'yxati bekor qilinadi, kod olib tashlanadi va barcha PIN kodlar qayta yaratiladi (eski PIN varaqalari yaroqsiz). Ishtirokchilar saqlanadi. Tahrirdan keyin qayta rejalashtirasiz.",
+      "returnText": "Imtihon qoralamaga qaytadi: muzlatilgan savollar ro'yxati bekor qilinadi, kod olib tashlanadi va barcha PIN kodlar qayta hosil qilinadi (eski PIN varaqalari yaroqsiz). Ishtirokchilar saqlanadi. Tahrirdan keyin qayta rejalashtirasiz.",
       "returnConfirm": "Qaytarish",
       "deleteChoice": "Imtihonda topshirilgan ishlar bor. O'chirish usulini tanlang:",
       "deleteExamOnly": "Faqat imtihonni o'chirish",

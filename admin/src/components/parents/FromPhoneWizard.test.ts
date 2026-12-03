@@ -91,7 +91,7 @@ describe('FromPhoneWizard', () => {
     settle(true)
     await flushPromises()
     expect(parentsApi.fromPhoneConfirm).toHaveBeenCalledWith(14, undefined)
-    expect(q('wizard-created')?.textContent).toContain('14 ta ulanish yaratildi')
+    expect(q('wizard-created')?.textContent).toContain("14 ta ulanish qo'shildi")
     expect(w.emitted('done')).toHaveLength(1)
   })
 
