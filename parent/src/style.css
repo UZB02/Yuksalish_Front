@@ -12,9 +12,9 @@
   --brand: 20 89 57;
   --brand-soft: 217 242 138;
   --brand-fg: 255 255 255;
-  --ok: 75 135 93;
-  --warn: 183 121 31;
-  --bad: 180 68 58;
+  --ok: 56 112 74;
+  --warn: 128 80 14;
+  --bad: 160 52 44;
 }
 :root.dark {
   --page: 14 22 18;
@@ -80,6 +80,15 @@ body {
   }
   .step-ic {
     @apply flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand;
+  }
+  .seg {
+    @apply flex gap-1 rounded-xl bg-muted p-1;
+  }
+  .seg-btn {
+    @apply flex min-h-10 flex-1 items-center justify-center rounded-lg px-2 text-sm font-semibold text-fg-soft;
+  }
+  .seg-on {
+    @apply bg-brand text-brand-fg;
   }
   .hero {
     @apply rounded-[24px] bg-brand p-4 text-brand-fg;

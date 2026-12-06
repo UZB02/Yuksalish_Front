@@ -19,6 +19,7 @@ const errors = ref<Record<string, string>>({})
 const serverError = ref('')
 const busy = ref(false)
 const forgot = ref(false)
+const showPw = ref(false)
 const tokenBusy = ref(false)
 // Bot buyrug'i har doim lotinda (kirillga o'girilmaydi)
 const BOT_CMD = '/kirish'
@@ -59,62 +60,77 @@ async function submit() {
 </script>
 
 <template>
-  <div class="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-6 px-5 py-8">
+  <div class="mx-auto flex min-h-dvh max-w-md flex-col gap-6 px-4 py-6">
     <InstallBanner />
 
-    <div class="text-center">
-      <img :src="logo" alt="" class="mx-auto mb-3 h-16 w-16 rounded-2xl" />
-      <h1 class="text-2xl font-bold">{{ t('app.name') }}</h1>
+    <div class="mt-auto text-center">
+      <img :src="logo" alt="" class="mx-auto mb-3 h-[72px] w-[72px] rounded-[20px]" />
+      <h1 class="text-3xl font-bold">{{ t('app.name') }}</h1>
       <p class="text-fg-soft">{{ t('login.subtitle') }}</p>
     </div>
 
-    <form class="space-y-4" novalidate @submit.prevent="submit">
-      <div>
-        <label class="label" for="phone">{{ t('login.phone') }}</label>
-        <PhoneInput id="phone" v-model="form.phone" :invalid="!!errors.phone" />
-        <p v-if="errors.phone" class="mt-1 text-sm text-bad" role="alert">{{ t(errors.phone) }}</p>
-      </div>
-      <div>
-        <label class="label" for="password">{{ t('login.password') }}</label>
-        <input
-          id="password"
-          v-model="form.password"
-          type="password"
-          autocomplete="current-password"
-          class="input"
-          :class="{ 'border-bad': errors.password }"
-          :aria-invalid="!!errors.password"
-        />
-        <p v-if="errors.password" class="mt-1 text-sm text-bad" role="alert">
-          {{ t(errors.password) }}
+    <section class="card space-y-4">
+      <form class="space-y-4" novalidate @submit.prevent="submit">
+        <div>
+          <label class="label" for="phone">{{ t('login.phone') }}</label>
+          <PhoneInput id="phone" v-model="form.phone" :invalid="!!errors.phone" />
+          <p v-if="errors.phone" class="mt-1 text-sm text-bad" role="alert">
+            {{ t(errors.phone) }}
+          </p>
+        </div>
+        <div>
+          <label class="label" for="password">{{ t('login.password') }}</label>
+          <div
+            class="flex min-h-12 items-center rounded-xl border bg-surface focus-within:ring-2 focus-within:ring-brand"
+            :class="errors.password ? 'border-bad' : 'border-line'"
+          >
+            <input
+              id="password"
+              v-model="form.password"
+              :type="showPw ? 'text' : 'password'"
+              autocomplete="current-password"
+              class="min-h-11 min-w-0 flex-1 bg-transparent px-4 text-base text-fg outline-none"
+              :aria-invalid="!!errors.password"
+            />
+            <button
+              type="button"
+              class="min-h-11 shrink-0 px-3 text-sm font-semibold text-brand"
+              @click="showPw = !showPw"
+            >
+              {{ showPw ? t('common.hide') : t('common.show') }}
+            </button>
+          </div>
+          <p v-if="errors.password" class="mt-1 text-sm text-bad" role="alert">
+            {{ t(errors.password) }}
+          </p>
+        </div>
+        <p v-if="tokenBusy" class="text-center text-fg-soft" role="status" data-testid="token-busy">
+          {{ t('common.loading') }}
         </p>
-      </div>
-      <p v-if="tokenBusy" class="text-center text-fg-soft" role="status" data-testid="token-busy">
-        {{ t('common.loading') }}
-      </p>
-      <p v-if="serverError" class="err" role="alert">{{ t(serverError, { cmd: BOT_CMD }) }}</p>
-      <button type="submit" class="btn-primary w-full" :disabled="busy || tokenBusy">
-        {{ busy ? t('common.loading') : t('login.submit') }}
-      </button>
-    </form>
+        <p v-if="serverError" class="err" role="alert">{{ t(serverError, { cmd: BOT_CMD }) }}</p>
+        <button type="submit" class="btn-primary w-full" :disabled="busy || tokenBusy">
+          {{ busy ? t('common.loading') : t('login.submit') }}
+        </button>
+      </form>
 
-    <div class="space-y-3 text-center">
-      <RouterLink to="/activate" class="block min-h-11 py-2 font-semibold text-brand">{{
-        t('login.withCode')
-      }}</RouterLink>
-      <button
-        type="button"
-        class="min-h-11 text-sm text-fg-soft underline"
-        :aria-expanded="forgot"
-        @click="forgot = !forgot"
-      >
-        {{ t('login.forgot') }}
-      </button>
-      <p v-if="forgot" class="card text-sm text-fg-soft" role="status">
+      <div class="flex flex-wrap items-center justify-between gap-x-3 text-sm">
+        <RouterLink to="/activate" class="min-h-11 py-3 font-semibold text-brand">{{
+          t('login.withCode')
+        }}</RouterLink>
+        <button
+          type="button"
+          class="min-h-11 text-fg-soft"
+          :aria-expanded="forgot"
+          @click="forgot = !forgot"
+        >
+          {{ t('login.forgot') }}
+        </button>
+      </div>
+      <p v-if="forgot" class="rounded-xl bg-muted px-3 py-2 text-sm text-fg-soft" role="status">
         {{ t('login.forgotHelp', { cmd: BOT_CMD }) }}
       </p>
-    </div>
+    </section>
 
-    <LangSwitch />
+    <div class="mt-auto"><LangSwitch /></div>
   </div>
 </template>

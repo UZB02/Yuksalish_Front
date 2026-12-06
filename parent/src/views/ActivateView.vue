@@ -2,6 +2,7 @@
 import { reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink, useRouter } from 'vue-router'
+import Icon from '@/components/Icon.vue'
 import LangSwitch from '@/components/LangSwitch.vue'
 import PhoneInput from '@/components/PhoneInput.vue'
 import { errKey } from '@/lib/errors'
@@ -59,13 +60,22 @@ async function submit() {
 </script>
 
 <template>
-  <div class="mx-auto flex min-h-dvh max-w-md flex-col gap-5 px-5 py-8">
-    <div>
-      <h1 class="text-2xl font-bold">{{ t('activate.title') }}</h1>
-      <p class="text-fg-soft">{{ t('activate.subtitle') }}</p>
+  <div class="mx-auto flex min-h-dvh max-w-md flex-col gap-5 px-4 py-6">
+    <div class="flex items-center gap-3">
+      <RouterLink
+        to="/login"
+        class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-line bg-surface"
+        :aria-label="t('common.back')"
+        ><Icon name="back" class="!h-5 !w-5"
+      /></RouterLink>
+      <div class="min-w-0">
+        <p class="text-sm text-fg-soft">{{ t('app.name') }}</p>
+        <h1 class="text-2xl font-bold leading-tight">{{ t('activate.title') }}</h1>
+      </div>
     </div>
+    <p class="text-fg-soft">{{ t('activate.subtitle') }}</p>
 
-    <form class="space-y-4" novalidate @submit.prevent="submit">
+    <form class="card space-y-4" novalidate @submit.prevent="submit">
       <div>
         <label class="label" for="code">{{ t('activate.code') }}</label>
         <input

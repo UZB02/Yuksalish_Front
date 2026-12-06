@@ -177,7 +177,11 @@
     "truncated": "Faqat so'nggi baholar ko'rsatilgan.",
     "vsPrevQuarter": "o'tgan chorakka",
     "vsPrevMonth": "o'tgan oyga",
-    "recent": "So'nggi baholar: {list}"
+    "recent": "So'nggi baholar: {list}",
+    "subjectAvg": "Fan o'rtachasi",
+    "countShort": "{n} ta baho",
+    "gradeN": "{n} baho",
+    "history": "Baholar tarixi"
   },
   "period": {
     "year": "Yil",
@@ -197,7 +201,9 @@
       "replace": "Almashtirildi",
       "extra": "Qo'shimcha dars",
       "other": "O'zgardi"
-    }
+    },
+    "thisWeek": "Bu hafta",
+    "changeTag": "O'zgarish"
   },
   "menu": {
     "timetable": "Dars jadvali",
@@ -206,7 +212,13 @@
     "conduct": "Xulq",
     "homeroom": "Sinf rahbari",
     "addChild": "Farzand qo'shish",
-    "profile": "Profil va sozlamalar"
+    "profile": "Profil va sozlamalar",
+    "kidsCount": "{n} ta farzand",
+    "addChildSub": "Taklif kodi bilan",
+    "telegram": "Telegram bildirishnomalar",
+    "tgLinked": "Ulangan",
+    "tgUnlinked": "Ulanmagan",
+    "installSub": "Bosh ekranga qo'shish"
   },
   "exams": {
     "empty": "Imtihon natijalari yo'q.",
@@ -226,7 +238,17 @@
     "essayPending": "Yozma javoblar hali tekshirilmoqda, ball o'zgarishi mumkin.",
     "correct": "To'g'ri",
     "wrong": "Xato",
-    "time": "Vaqt"
+    "time": "Vaqt",
+    "last": "Oxirgi imtihon",
+    "filter": "Saralash",
+    "f": {
+      "all": "Hammasi",
+      "passed": "O'tdi",
+      "failed": "O'tmadi"
+    },
+    "emptyFilter": "Bu turdagi imtihon yo'q.",
+    "ball": "ball",
+    "correctShort": "to'g'ri"
   },
   "rating": {
     "inClass": "Sinfdagi o'rni",
@@ -235,17 +257,29 @@
     "notRated": "Farzandingiz hozircha reytingga kirmagan.",
     "history": "Oldingi davrlar",
     "up": "{n} o'rin yuqoriladi",
-    "down": "{n} o'rin tushdi"
+    "down": "{n} o'rin tushdi",
+    "ofClass": "{total} o'quvchidan {n}-o'rin",
+    "inSchoolShort": "Maktabda",
+    "place": "{n}-o'rin"
   },
   "conduct": {
     "monthScore": "Oy bali",
-    "empty": "Bu oyda yozuv yo'q."
+    "empty": "Bu oyda yozuv yo'q.",
+    "plus": "Rag'bat",
+    "minus": "Ogohlantirish",
+    "count": "{n} ta",
+    "records": "Yozuvlar",
+    "note": "Xulq bahosini faqat sinf rahbari qo'yadi"
   },
   "homeroom": {
     "none": "Sinf rahbari ko'rsatilmagan.",
     "role": "Sinf rahbari",
     "call": "Qo'ng'iroq",
-    "sms": "SMS"
+    "sms": "SMS",
+    "phone": "Telefon",
+    "class": "Sinf",
+    "subjects": "Fan",
+    "callNote": "Dars vaqtida qo'ng'iroq qilmaslikni so'raymiz"
   },
   "addChild": {
     "hint": "Maktab bergan yangi taklif kodini kiriting. Farzand ro'yxatga qo'shiladi.",
@@ -267,7 +301,9 @@
     "attendanceShort": "Davomat",
     "gradesShort": "Baholar",
     "digestShort": "Kunlik yakun",
-    "examsShort": "Imtihon natijalari"
+    "examsShort": "Imtihon natijalari",
+    "botLinked": "Bot ulangan",
+    "active": "Faol"
   },
   "profile": {
     "language": "Til",
@@ -281,7 +317,8 @@
     "passwordChanged": "Parol o'zgartirildi.",
     "logout": "Chiqish",
     "telegram": "Telegram",
-    "telegramHelp": "Telegram botni ulang: botda raqamingizni ulashing"
+    "telegramHelp": "Telegram botni ulang: botda raqamingizni ulashing",
+    "title": "Profil"
   },
   "install": {
     "title": "Ilovani o'rnatish",

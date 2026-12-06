@@ -1,20 +1,43 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRouter } from 'vue-router'
 import { currentChild } from '@/stores/children'
 import ChildSheet from './ChildSheet.vue'
+import Icon from './Icon.vue'
 
-defineProps<{ title: string }>()
+/**
+ * Sahifa sarlavhasi (C dizayn): [orqaga] · farzand qatori · katta sarlavha · o'ng slot.
+ * `sub` berilsa farzand qatori o'rniga oddiy matn chiqadi (masalan, Profil).
+ */
+const props = defineProps<{ title: string; back?: boolean; sub?: string }>()
 const { t } = useI18n()
+const router = useRouter()
 const sheet = ref(false)
 const child = computed(() => currentChild())
+const showChild = computed(() => !props.sub && !!child.value)
+
+function goBack() {
+  if (window.history.state?.back) router.back()
+  else void router.replace('/')
+}
 </script>
 
 <template>
-  <header class="flex items-start justify-between gap-3">
-    <div class="min-w-0">
+  <header class="flex items-center justify-between gap-3">
+    <button
+      v-if="back"
+      type="button"
+      class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-line bg-surface"
+      :aria-label="t('common.back')"
+      @click="goBack"
+    >
+      <Icon name="back" class="!h-5 !w-5" />
+    </button>
+    <div class="min-w-0 flex-1">
+      <p v-if="sub" class="truncate text-sm text-fg-soft">{{ sub }}</p>
       <button
-        v-if="child"
+        v-else-if="showChild && child"
         type="button"
         class="block max-w-full truncate rounded-lg text-left text-sm text-fg-soft"
         :aria-label="t('child.choose')"

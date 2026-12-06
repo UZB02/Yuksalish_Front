@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import Icon from '@/components/Icon.vue'
+import PageHead from '@/components/PageHead.vue'
 import StateBox from '@/components/StateBox.vue'
-import { addDays, dayMonth, mondayOf, todayTashkent, weekdayDayMonth } from '@/lib/dates'
+import { addDays, dayMonth, mondayOf, todayTashkent, weekdayIndex } from '@/lib/dates'
 import { useChildLoad } from '@/lib/load'
 import type { Lesson } from '@/lib/types'
 
@@ -15,150 +16,132 @@ interface Day {
 
 const { t } = useI18n()
 const today = todayTashkent()
-type Tab = 'yesterday' | 'today' | 'tomorrow' | 'week'
-const tab = ref<Tab>('today')
-const weekStart = ref(mondayOf(today))
-const tabs: Tab[] = ['yesterday', 'today', 'tomorrow', 'week']
+// Yakshanba kuni keyingi hafta ochiladi (ertangi darslar)
+const thisWeek = weekdayIndex(today) === 6 ? mondayOf(addDays(today, 1)) : mondayOf(today)
+const weekStart = ref(thisWeek)
+const selected = ref(weekdayIndex(today) === 6 ? thisWeek : today)
 
-const date = computed(() =>
-  tab.value === 'yesterday'
-    ? addDays(today, -1)
-    : tab.value === 'tomorrow'
-      ? addDays(today, 1)
-      : today,
+const { data, loading, error, hidden, reload } = useChildLoad<{
+  from: string
+  to: string
+  days: Day[]
+}>((id) => `/parent/children/${id}/timetable?week=${weekStart.value}`, {
+  section: 'timetable',
+  deps: () => weekStart.value,
+})
+
+// Du–Sh tasmasi (6 kun)
+const strip = computed(() => Array.from({ length: 6 }, (_, i) => addDays(weekStart.value, i)))
+watch(weekStart, (w) => {
+  selected.value = w === mondayOf(today) && weekdayIndex(today) < 6 ? today : w
+})
+const day = computed(() => data.value?.days.find((d) => d.date === selected.value) ?? null)
+const lessons = computed(() => day.value?.lessons ?? [])
+const changes = computed(() => lessons.value.filter((l) => l.change || l.cancelled))
+const weekLabel = computed(() =>
+  weekStart.value === thisWeek ? t('tt.thisWeek') : dayMonth(weekStart.value, t),
 )
-const dayQ = useChildLoad<Day>(
-  (id) => (tab.value === 'week' ? null : `/parent/children/${id}/timetable?date=${date.value}`),
-  { section: 'timetable', deps: () => `${tab.value}` },
-)
-const weekQ = useChildLoad<{ from: string; to: string; days: Day[] }>(
-  (id) =>
-    tab.value === 'week' ? `/parent/children/${id}/timetable?week=${weekStart.value}` : null,
-  { section: 'timetable', deps: () => `${tab.value}${weekStart.value}` },
-)
-const q = computed(() => (tab.value === 'week' ? weekQ : dayQ))
-const isHidden = computed(() => dayQ.hidden.value || weekQ.hidden.value)
+const changeText = (l: Lesson) => (l.cancelled ? t('tt.cancelled') : t(`tt.change.${l.change}`))
 </script>
 
 <template>
   <div class="space-y-4">
-    <div class="flex gap-2" role="tablist" :aria-label="t('menu.timetable')">
+    <PageHead :title="t('menu.timetable')" back>
+      <div class="flex items-center rounded-full border border-line bg-surface">
+        <button
+          type="button"
+          class="flex h-10 w-9 items-center justify-center rounded-full"
+          :aria-label="t('common.prevWeek')"
+          @click="weekStart = addDays(weekStart, -7)"
+        >
+          <Icon name="back" class="!h-4 !w-4" />
+        </button>
+        <span class="whitespace-nowrap text-sm font-semibold" aria-live="polite">{{
+          weekLabel
+        }}</span>
+        <button
+          type="button"
+          class="flex h-10 w-9 items-center justify-center rounded-full"
+          :aria-label="t('common.nextWeek')"
+          @click="weekStart = addDays(weekStart, 7)"
+        >
+          <Icon name="chevron" class="!h-4 !w-4" />
+        </button>
+      </div>
+    </PageHead>
+
+    <div class="grid grid-cols-6 gap-1.5" role="tablist" :aria-label="t('menu.timetable')">
       <button
-        v-for="k in tabs"
-        :key="k"
+        v-for="d in strip"
+        :key="d"
         type="button"
         role="tab"
-        class="chip flex-1 justify-center"
-        :class="{ 'chip-on': tab === k }"
-        :aria-selected="tab === k"
-        @click="tab = k"
+        class="flex min-h-14 flex-col items-center justify-center rounded-2xl border leading-tight"
+        :class="
+          selected === d ? 'border-brand bg-brand text-brand-fg' : 'border-line bg-surface text-fg'
+        "
+        :aria-selected="selected === d"
+        :aria-label="dayMonth(d, t)"
+        @click="selected = d"
       >
-        {{ t(`tt.${k}`) }}
+        <span class="text-sm font-bold">{{ t(`weekdaysShort.${weekdayIndex(d)}`) }}</span>
+        <span
+          class="text-xs"
+          :class="selected === d ? 'text-brand-fg/80' : d === today ? 'text-brand' : 'text-fg-soft'"
+          >{{ Number(d.slice(8)) }}</span
+        >
       </button>
     </div>
 
-    <StateBox
-      :loading="q.loading.value && !q.data.value"
-      :error="q.error.value"
-      :hidden="isHidden"
-      @retry="q.reload()"
-    >
-      <template v-if="tab !== 'week' && dayQ.data.value">
-        <h2 class="font-bold">{{ weekdayDayMonth(dayQ.data.value.date, t) }}</h2>
-        <p v-if="!dayQ.data.value.lessons.length" class="card py-8 text-center text-fg-soft">
-          {{ t('tt.empty') }}
-        </p>
-        <ul v-else class="card divide-y divide-line p-0">
+    <StateBox :loading="loading && !data" :error="error" :hidden="hidden" @retry="reload">
+      <div v-if="data" class="space-y-4">
+        <ul v-if="changes.length" class="space-y-2">
           <li
-            v-for="l in dayQ.data.value.lessons"
+            v-for="l in changes"
             :key="l.lessonNo"
-            class="row"
-            :class="{ 'bg-warn/10': l.change && !l.cancelled }"
+            class="flex items-center gap-3 rounded-2xl bg-warn/15 px-3 py-2 text-sm"
           >
             <span
-              class="flex h-10 w-10 items-center justify-center rounded-xl font-bold"
-              :class="l.change || l.cancelled ? 'bg-warn/20 text-warn' : 'bg-muted'"
+              class="shrink-0 rounded-full bg-surface px-2 py-0.5 text-xs font-semibold text-warn"
+              >{{ t('tt.changeTag') }}</span
+            >
+            <span class="min-w-0 font-medium text-fg">
+              {{ t('common.lessonNo', { n: l.lessonNo }) }}: {{ changeText(l)
+              }}<template v-if="l.originalSubject && !l.cancelled">
+                · {{ t('tt.was', { s: l.originalSubject }) }}</template
+              >
+            </span>
+          </li>
+        </ul>
+
+        <p v-if="!lessons.length" class="card py-8 text-center text-fg-soft">
+          {{ t('tt.empty') }}
+        </p>
+        <ul v-else class="card divide-y divide-line px-1 py-1">
+          <li v-for="l in lessons" :key="l.lessonNo" class="row">
+            <span
+              class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl font-bold"
+              :class="l.change || l.cancelled ? 'bg-warn/15 text-warn' : 'bg-muted text-brand'"
               >{{ l.lessonNo }}</span
             >
             <span class="min-w-0 flex-1">
               <span
                 class="block truncate font-semibold"
-                :class="{ 'line-through text-fg-soft': l.cancelled }"
+                :class="{ 'text-fg-soft line-through': l.cancelled }"
                 >{{ l.subject }}</span
               >
               <span v-if="l.teacherName" class="block truncate text-sm text-fg-soft">{{
                 l.teacherName
               }}</span>
-              <span v-if="l.change || l.cancelled" class="block text-sm font-medium text-warn">
-                {{ l.cancelled ? t('tt.cancelled') : t(`tt.change.${l.change}`)
-                }}<template v-if="l.originalSubject && !l.cancelled">
-                  · {{ t('tt.was', { s: l.originalSubject }) }}</template
-                >
-              </span>
             </span>
+            <span
+              v-if="l.change || l.cancelled"
+              class="shrink-0 rounded-full bg-warn/15 px-2 py-0.5 text-xs font-semibold text-warn"
+              >{{ changeText(l) }}</span
+            >
           </li>
         </ul>
-      </template>
-
-      <template v-else-if="tab === 'week' && weekQ.data.value">
-        <div class="flex items-center justify-between">
-          <button
-            type="button"
-            class="flex h-12 w-12 items-center justify-center rounded-full"
-            :aria-label="t('common.prevWeek')"
-            @click="weekStart = addDays(weekStart, -7)"
-          >
-            <Icon name="back" />
-          </button>
-          <h2 class="font-bold">
-            {{ dayMonth(weekQ.data.value.from, t) }} – {{ dayMonth(weekQ.data.value.to, t) }}
-          </h2>
-          <button
-            type="button"
-            class="flex h-12 w-12 items-center justify-center rounded-full"
-            :aria-label="t('common.nextWeek')"
-            @click="weekStart = addDays(weekStart, 7)"
-          >
-            <Icon name="chevron" />
-          </button>
-        </div>
-        <section
-          v-for="d in weekQ.data.value.days.filter((x) => x.lessons.length)"
-          :key="d.date"
-          class="card p-0"
-        >
-          <h3
-            class="px-4 pt-3 text-sm font-bold"
-            :class="d.date === today ? 'text-brand' : 'text-fg-soft'"
-          >
-            {{ weekdayDayMonth(d.date, t) }}
-          </h3>
-          <ul class="divide-y divide-line">
-            <li
-              v-for="l in d.lessons"
-              :key="l.lessonNo"
-              class="row min-h-12"
-              :class="{ 'bg-warn/10': l.change && !l.cancelled }"
-            >
-              <span class="w-6 text-center font-bold text-fg-soft">{{ l.lessonNo }}</span>
-              <span
-                class="min-w-0 flex-1 truncate font-medium"
-                :class="{ 'line-through text-fg-soft': l.cancelled }"
-                >{{ l.subject }}</span
-              >
-              <span v-if="l.cancelled || l.change" class="text-xs font-semibold text-warn">{{
-                l.cancelled ? t('tt.cancelled') : t(`tt.change.${l.change}`)
-              }}</span>
-            </li>
-          </ul>
-        </section>
-        <p
-          v-if="!weekQ.data.value.days.some((x) => x.lessons.length)"
-          class="card py-8 text-center text-fg-soft"
-        >
-          {{ t('tt.empty') }}
-        </p>
-      </template>
+      </div>
     </StateBox>
   </div>
 </template>

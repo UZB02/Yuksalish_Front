@@ -8,13 +8,13 @@ const LABELS: Record<Locale, string> = { 'uz-Latn': 'Lotin', 'uz-Cyrl': 'Кир�
 </script>
 
 <template>
-  <div role="group" :aria-label="t('profile.language')" class="flex gap-2">
+  <div role="group" :aria-label="t('profile.language')" class="seg">
     <button
       v-for="l in LOCALES"
       :key="l"
       type="button"
-      class="chip flex-1 justify-center"
-      :class="{ 'chip-on': locale === l }"
+      class="seg-btn"
+      :class="{ 'seg-on': locale === l }"
       :aria-pressed="locale === l"
       @click="setLocale(l)"
     >

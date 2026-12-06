@@ -139,7 +139,7 @@ describe("bo'lim 404 -> yashirish", () => {
     expect(text).not.toContain(uzLatn.menu.exams)
     expect(text).toContain(uzLatn.menu.timetable)
     expect(text).toContain(uzLatn.menu.homeroom)
-    expect(text).toContain(uzLatn.menu.profile)
+    expect(w.get('[data-testid="menu-profile"]').attributes('aria-label')).toBe(uzLatn.menu.profile)
   })
 })
 

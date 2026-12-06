@@ -61,3 +61,17 @@ export function gradeBar(v: number): string {
   if (v === 3) return 'bg-warn'
   return 'bg-bad'
 }
+
+/** Imtihon holati yorlig'i (O'tdi / O'tmadi / Tekshirilmoqda / E'lon qilinmagan) */
+export function examPill(e: {
+  resultStatus: 'available' | 'unpublished' | 'pending'
+  passed?: boolean | null
+}): { key: string; cls: string } | null {
+  if (e.resultStatus === 'pending')
+    return { key: 'exams.status.pending', cls: 'bg-warn/15 text-warn' }
+  if (e.resultStatus === 'unpublished')
+    return { key: 'exams.status.unpublished', cls: 'bg-muted text-fg-soft' }
+  if (e.passed === true) return { key: 'exams.passed', cls: 'bg-brand-soft text-brand' }
+  if (e.passed === false) return { key: 'exams.failed', cls: 'bg-bad/15 text-bad' }
+  return null
+}

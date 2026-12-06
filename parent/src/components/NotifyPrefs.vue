@@ -71,7 +71,19 @@ function toggleChild(linkId: string, kind: NotifyKind) {
 
 <template>
   <section class="card space-y-3" data-testid="notify-prefs">
-    <h2 class="font-bold">{{ t('notify.title') }}</h2>
+    <div>
+      <p class="text-sm text-fg-soft">{{ t('profile.telegram') }}</p>
+      <div class="flex items-center justify-between gap-2">
+        <h2 class="font-bold">
+          {{ prefs && linked ? t('notify.botLinked') : t('notify.title') }}
+        </h2>
+        <span
+          v-if="prefs && linked"
+          class="rounded-full bg-brand-soft px-2 py-0.5 text-xs font-semibold text-brand"
+          >{{ t('notify.active') }}</span
+        >
+      </div>
+    </div>
 
     <div v-if="loading" class="h-14 animate-pulse rounded-xl bg-muted" role="status" />
     <div v-else-if="loadError" class="space-y-2" role="alert">
