@@ -60,6 +60,8 @@ export interface Summary {
       absent: number
     } | null
     month: { month: string; rate: number | null; counts: AttCounts } | null
+    /** Joriy hafta Du–Sh (eski serverda yo'q bo'lishi mumkin) */
+    week?: { from: string; to: string; days: { date: string; status: DayStatus }[] } | null
   }
   conduct?: { today: ConductRecord[] }
   rating?: {
@@ -82,7 +84,11 @@ export interface GradesOverview {
     average: number | null
     count: number
     lastDate: string | null
+    /** So'nggi baholar (eskidan yangiga), ko'pi bilan 4 ta */
+    recent?: number[]
   }[]
+  distribution?: Record<'2' | '3' | '4' | '5', number>
+  previous?: { type: string; key: string; label: string; average: number | null } | null
 }
 export interface GradeDetail {
   subject: { id: string; name: string }

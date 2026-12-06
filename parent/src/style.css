@@ -3,32 +3,32 @@
 @tailwind utilities;
 
 :root {
-  --page: 243 244 250;
+  --page: 244 248 235;
   --surface: 255 255 255;
-  --muted: 233 235 246;
-  --line: 218 221 238;
-  --fg: 22 24 44;
-  --fg-soft: 98 102 130;
-  --brand: 79 70 229;
-  --brand-soft: 224 231 255;
+  --muted: 229 241 232;
+  --line: 196 216 201;
+  --fg: 23 43 35;
+  --fg-soft: 83 104 93;
+  --brand: 20 89 57;
+  --brand-soft: 217 242 138;
   --brand-fg: 255 255 255;
-  --ok: 22 163 74;
-  --warn: 217 119 6;
-  --bad: 220 38 38;
+  --ok: 75 135 93;
+  --warn: 183 121 31;
+  --bad: 180 68 58;
 }
 :root.dark {
-  --page: 12 13 28;
-  --surface: 24 25 46;
-  --muted: 36 38 66;
-  --line: 54 57 90;
-  --fg: 236 238 250;
-  --fg-soft: 164 168 196;
-  --brand: 129 140 248;
-  --brand-soft: 49 46 129;
-  --brand-fg: 12 13 30;
-  --ok: 74 222 128;
-  --warn: 251 191 36;
-  --bad: 248 113 113;
+  --page: 14 22 18;
+  --surface: 23 36 30;
+  --muted: 32 50 41;
+  --line: 52 74 62;
+  --fg: 232 242 235;
+  --fg-soft: 160 182 168;
+  --brand: 217 242 138;
+  --brand-soft: 43 101 77;
+  --brand-fg: 20 45 32;
+  --ok: 120 190 140;
+  --warn: 232 197 106;
+  --bad: 229 154 144;
 }
 
 html,
@@ -58,7 +58,7 @@ body {
     @apply btn border border-line bg-surface text-fg;
   }
   .card {
-    @apply rounded-2xl border border-line bg-surface p-4;
+    @apply rounded-[20px] border border-line bg-surface p-4;
   }
   .input {
     @apply min-h-12 w-full rounded-xl border border-line bg-surface px-4 text-base text-fg placeholder:text-fg-soft;
@@ -80,6 +80,15 @@ body {
   }
   .step-ic {
     @apply flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand;
+  }
+  .hero {
+    @apply rounded-[24px] bg-brand p-4 text-brand-fg;
+  }
+  .hero-sub {
+    @apply text-brand-fg/70;
+  }
+  .hero-in {
+    @apply rounded-2xl bg-brand-fg/10;
   }
   .err {
     @apply rounded-xl bg-bad/10 px-3 py-2 text-sm text-bad;

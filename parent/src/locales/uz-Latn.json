@@ -1,6 +1,14 @@
 {
-  "app": { "name": "Yuksalish EDU" },
-  "nav": { "label": "Asosiy bo'limlar", "home": "Bosh", "grades": "Baholar", "attendance": "Davomat", "menu": "Menyu" },
+  "app": {
+    "name": "Yuksalish EDU"
+  },
+  "nav": {
+    "label": "Asosiy bo'limlar",
+    "home": "Bosh",
+    "grades": "Baholar",
+    "attendance": "Davomat",
+    "menu": "Menyu"
+  },
   "common": {
     "close": "Yopish",
     "loading": "Yuklanmoqda...",
@@ -38,11 +46,41 @@
     "terms": "Davom etish uchun shartlarga rozilik bering.",
     "relation": "Farzandingizga kimligingizni tanlang."
   },
-  "months": ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentabr", "oktabr", "noyabr", "dekabr"],
-  "monthsNom": ["Yanvar", "Fevral", "Mart", "Aprel", "May", "Iyun", "Iyul", "Avgust", "Sentabr", "Oktabr", "Noyabr", "Dekabr"],
+  "months": [
+    "yanvar",
+    "fevral",
+    "mart",
+    "aprel",
+    "may",
+    "iyun",
+    "iyul",
+    "avgust",
+    "sentabr",
+    "oktabr",
+    "noyabr",
+    "dekabr"
+  ],
+  "monthsNom": [
+    "Yanvar",
+    "Fevral",
+    "Mart",
+    "Aprel",
+    "May",
+    "Iyun",
+    "Iyul",
+    "Avgust",
+    "Sentabr",
+    "Oktabr",
+    "Noyabr",
+    "Dekabr"
+  ],
   "weekdays": ["Dushanba", "Seshanba", "Chorshanba", "Payshanba", "Juma", "Shanba", "Yakshanba"],
   "weekdaysShort": ["Du", "Se", "Ch", "Pa", "Ju", "Sh", "Ya"],
-  "rel": { "father": "Ota", "mother": "Ona", "guardian": "Vasiy" },
+  "rel": {
+    "father": "Ota",
+    "mother": "Ona",
+    "guardian": "Vasiy"
+  },
   "login": {
     "subtitle": "Ota-ona kabineti",
     "phone": "Telefon raqami",
@@ -84,8 +122,21 @@
     "s8h": "O'zgarishlar",
     "s8p": "Shartlar o'zgarganda ilovada yangi matn e'lon qilinadi. Ilovadan foydalanishni davom ettirish o'zgarishlarga rozilik hisoblanadi."
   },
-  "child": { "choose": "Farzandni tanlang", "none": "Hali farzand biriktirilmagan. Maktab bergan taklif kodini kiriting." },
+  "child": {
+    "choose": "Farzandni tanlang",
+    "none": "Hali farzand biriktirilmagan. Maktab bergan taklif kodini kiriting."
+  },
   "home": {
+    "greeting": "Assalomu alaykum",
+    "dayTitle": "Bugungi kun",
+    "allGood": "Hammasi joyida",
+    "attention": "E'tibor kerak",
+    "inLessons": "darsda",
+    "newGrades": "yangi baho",
+    "dayAvg": "kun o'rtachasi",
+    "lessonFeed": "Dars lentasi",
+    "tomorrowBadge": "Ertaga",
+    "more": "Boshqa ko'rsatkichlar",
     "today": "Bugun",
     "stats": "Asosiy ko'rsatkichlar",
     "average": "O'rtacha",
@@ -95,9 +146,12 @@
     "todayConduct": "Bugungi xulq",
     "tomorrowChanges": "Ertangi o'zgarishlar",
     "fullTimetable": "To'liq jadval",
-    "lessonsCame": "{a} / {n} darsda qatnashdi"
+    "lessonsCame": "{a} / {n} darsda qatnashdi",
+    "week": "Bu hafta"
   },
   "att": {
+    "problemDays": "Diqqat talab kunlar",
+    "legend": "Belgilar",
     "status": {
       "present": "Maktabda",
       "late": "Kechikdi",
@@ -112,15 +166,23 @@
     "minutesLate": "{n} daqiqa kechikdi"
   },
   "grades": {
+    "quarterAvg": "Davr o'rtachasi",
+    "subjects": "Fanlar",
     "period": "Davr",
     "average": "O'rtacha baho",
     "count": "Baholar: {n}",
     "empty": "Bu davrda baho yo'q.",
     "subject": "Fan",
     "distribution": "Baholar taqsimoti",
-    "truncated": "Faqat so'nggi baholar ko'rsatilgan."
+    "truncated": "Faqat so'nggi baholar ko'rsatilgan.",
+    "vsPrevQuarter": "o'tgan chorakka",
+    "vsPrevMonth": "o'tgan oyga",
+    "recent": "So'nggi baholar: {list}"
   },
-  "period": { "year": "Yil", "quarter": "{n}-chorak" },
+  "period": {
+    "year": "Yil",
+    "quarter": "{n}-chorak"
+  },
   "tt": {
     "yesterday": "Kecha",
     "today": "Bugun",
@@ -129,7 +191,13 @@
     "empty": "Bu kun dars yo'q.",
     "cancelled": "Bekor qilindi",
     "was": "avval: {s}",
-    "change": { "substitute": "Almashtirildi", "cancel": "Bekor qilindi", "replace": "Almashtirildi", "extra": "Qo'shimcha dars", "other": "O'zgardi" }
+    "change": {
+      "substitute": "Almashtirildi",
+      "cancel": "Bekor qilindi",
+      "replace": "Almashtirildi",
+      "extra": "Qo'shimcha dars",
+      "other": "O'zgardi"
+    }
   },
   "menu": {
     "timetable": "Dars jadvali",
@@ -143,7 +211,10 @@
   "exams": {
     "empty": "Imtihon natijalari yo'q.",
     "result": "Imtihon natijasi",
-    "status": { "unpublished": "E'lon qilinmagan", "pending": "Tekshirilmoqda" },
+    "status": {
+      "unpublished": "E'lon qilinmagan",
+      "pending": "Tekshirilmoqda"
+    },
     "hint": {
       "unpublished": "Natija hali e'lon qilinmagan. E'lon qilingach shu yerda ko'rinadi.",
       "pending": "Ish tekshirilmoqda. Natija tez orada chiqadi.",
@@ -166,8 +237,16 @@
     "up": "{n} o'rin yuqoriladi",
     "down": "{n} o'rin tushdi"
   },
-  "conduct": { "monthScore": "Oy bali", "empty": "Bu oyda yozuv yo'q." },
-  "homeroom": { "none": "Sinf rahbari ko'rsatilmagan.", "role": "Sinf rahbari", "call": "Qo'ng'iroq", "sms": "SMS" },
+  "conduct": {
+    "monthScore": "Oy bali",
+    "empty": "Bu oyda yozuv yo'q."
+  },
+  "homeroom": {
+    "none": "Sinf rahbari ko'rsatilmagan.",
+    "role": "Sinf rahbari",
+    "call": "Qo'ng'iroq",
+    "sms": "SMS"
+  },
   "addChild": {
     "hint": "Maktab bergan yangi taklif kodini kiriting. Farzand ro'yxatga qo'shiladi.",
     "who": "Bu farzandga kim bo'lasiz?",

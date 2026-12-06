@@ -1,11 +1,10 @@
 import type { DayStatus } from './types'
 
-/** Baho rangi (Tailwind sinf nomlari): 5 yashil, 4 indigo, 3 sariq, 2 qizil */
+/** Baho rangi (Tailwind sinf nomlari): 5 va 4 och-yashil (brand-soft), 3 sariq, 2 qizil */
 export function gradeClass(v: number | null | undefined): string {
   if (v == null) return 'bg-muted text-fg-soft'
   const r = Math.round(v)
-  if (r >= 5) return 'bg-ok/15 text-ok'
-  if (r === 4) return 'bg-brand-soft text-brand'
+  if (r >= 4) return 'bg-brand-soft text-brand'
   if (r === 3) return 'bg-warn/15 text-warn'
   return 'bg-bad/15 text-bad'
 }

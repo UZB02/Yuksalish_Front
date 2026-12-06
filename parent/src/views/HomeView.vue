@@ -2,11 +2,14 @@
 import { computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
+import Avatar from '@/components/Avatar.vue'
 import Icon from '@/components/Icon.vue'
+import PageHead from '@/components/PageHead.vue'
 import StateBox from '@/components/StateBox.vue'
-import { dayMonth, weekdayDayMonth } from '@/lib/dates'
-import { fmtAvg, fmtPercent, gradeClass, statusClass, statusKey } from '@/lib/ui'
-import { kids, loadSummary } from '@/stores/children'
+import { addDays, dayMonth, mondayOf, weekdayDayMonth } from '@/lib/dates'
+import { fmtAvg, fmtPercent, gradeClass, statusKey } from '@/lib/ui'
+import type { DayStatus } from '@/lib/types'
+import { currentChild, kids, loadSummary } from '@/stores/children'
 
 const { t } = useI18n()
 const s = computed(() => kids.summary)
@@ -21,119 +24,229 @@ const todayStatus = computed(() =>
   today.value?.recorded === false ? null : (today.value?.status ?? null),
 )
 const rating = computed(() => s.value?.rating ?? null)
+
+const child = computed(() => currentChild())
+const photoPath = computed(() =>
+  child.value?.hasPhoto ? `/parent/children/${child.value.linkId}/photo` : null,
+)
+// Holat: faqat yozilgan davomat bo'yicha; yozilmagan bo'lsa pill chiqmaydi
+const problem = computed(() => !!todayStatus.value && todayStatus.value !== 'present')
+const feed = computed(() =>
+  [...(s.value?.grades?.today ?? [])].sort((a, b) => (a.lessonNo ?? 99) - (b.lessonNo ?? 99)),
+)
+const dayAvg = computed(() => {
+  const g = s.value?.grades?.today ?? []
+  return g.length ? g.reduce((a, x) => a + x.value, 0) / g.length : null
+})
+// Hafta tasmasi Du–Sh: kun holati nuqtasi (ok/warn/bad), bugun tanlangan
+const week = computed(() => {
+  const w = s.value?.attendance?.week
+  if (!w || !s.value) return null
+  const by = new Map(w.days.map((d) => [d.date, d.status]))
+  const mon = mondayOf(s.value.date)
+  return Array.from({ length: 6 }, (_, i) => {
+    const date = addDays(mon, i)
+    return { i, date, status: by.get(date) ?? null, today: date === s.value?.date }
+  })
+})
+const dotClass = (st: DayStatus | null) =>
+  st === 'present'
+    ? 'bg-ok'
+    : st === 'late' || st === 'partial' || st === 'absent_excused'
+      ? 'bg-warn'
+      : st === 'absent_unexcused'
+        ? 'bg-bad'
+        : 'bg-transparent'
+const barClass = (v: number) => (v >= 4 ? 'bg-brand' : v === 3 ? 'bg-warn' : 'bg-bad')
 </script>
 
 <template>
-  <StateBox
-    :loading="!s && kids.summaryLoading"
-    :error="!s && kids.summaryError"
-    @retry="loadSummary()"
-  >
-    <div v-if="s" class="space-y-4">
-      <p class="text-sm text-fg-soft">{{ weekdayDayMonth(s.date, t) }}</p>
-
-      <section v-if="s.attendance" class="card" :aria-label="t('home.today')">
-        <h2 class="text-sm font-medium text-fg-soft">{{ t('home.today') }}</h2>
-        <div class="mt-2 flex items-center gap-3">
-          <span class="rounded-xl px-4 py-2 text-xl font-bold" :class="statusClass(todayStatus)">{{
-            t(statusKey(todayStatus))
-          }}</span>
-          <span v-if="today && today.lessons" class="text-sm text-fg-soft">{{
-            t('home.lessonsCame', { a: today.attended, n: today.lessons })
-          }}</span>
-        </div>
-      </section>
-
-      <section class="grid grid-cols-3 gap-2" :aria-label="t('home.stats')">
-        <RouterLink
-          v-if="s.grades"
-          to="/grades"
-          class="card flex min-h-24 flex-col justify-between p-3"
+  <div class="space-y-4">
+    <PageHead :title="t('home.greeting')">
+      <template #default="{ openSheet }">
+        <button
+          v-if="child"
+          type="button"
+          class="flex min-h-11 max-w-[11rem] items-center gap-2 rounded-full bg-surface py-1 pl-1 pr-3 shadow-sm"
+          :aria-label="t('child.choose')"
+          aria-haspopup="dialog"
+          @click="openSheet()"
         >
-          <span class="text-xs text-fg-soft">{{ t('home.average') }}</span>
-          <span class="text-3xl font-extrabold">{{ fmtAvg(s.grades.current?.average) }}</span>
-        </RouterLink>
+          <Avatar :name="child.fullName" :photo-path="photoPath" :size="32" />
+          <span class="min-w-0 truncate text-sm font-semibold">{{
+            child.fullName.split(' ')[0]
+          }}</span>
+          <Icon name="down" class="!h-4 !w-4 text-fg-soft" />
+        </button>
+      </template>
+    </PageHead>
+
+    <StateBox
+      :loading="!s && kids.summaryLoading"
+      :error="!s && kids.summaryError"
+      @retry="loadSummary()"
+    >
+      <div v-if="s" class="space-y-4">
+        <p class="-mt-3 text-sm text-fg-soft">{{ weekdayDayMonth(s.date, t) }}</p>
+
         <RouterLink
-          v-if="s.attendance"
+          v-if="week"
           to="/attendance"
-          class="card flex min-h-24 flex-col justify-between p-3"
+          class="grid grid-cols-6 gap-1.5"
+          :aria-label="t('home.week')"
         >
-          <span class="text-xs text-fg-soft">{{ t('home.attRate') }}</span>
-          <span class="text-3xl font-extrabold">{{ fmtPercent(s.attendance.month?.rate) }}</span>
-        </RouterLink>
-        <RouterLink
-          v-if="s.rating"
-          to="/rating"
-          class="card flex min-h-24 flex-col justify-between p-3"
-        >
-          <span class="text-xs text-fg-soft">{{ t('home.rating') }}</span>
-          <span class="flex items-baseline gap-1 text-3xl font-extrabold">
-            <template v-if="rating?.rated && rating.classRank"
-              >{{ rating.classRank
-              }}<span class="text-sm font-medium text-fg-soft"
-                >/{{ rating.classTotal }}</span
-              ></template
-            >
-            <template v-else>—</template>
+          <span
+            v-for="d in week"
+            :key="d.date"
+            class="flex flex-col items-center gap-1 rounded-2xl py-2"
+            :class="d.today ? 'bg-brand text-brand-fg' : 'bg-surface'"
+            :aria-label="`${weekdayDayMonth(d.date, t)}: ${t(statusKey(d.status))}`"
+          >
+            <span class="text-xs" :class="d.today ? '' : 'text-fg-soft'">{{
+              t(`weekdaysShort.${d.i}`)
+            }}</span>
+            <span class="text-base font-bold">{{ Number(d.date.slice(8)) }}</span>
+            <span
+              class="h-1.5 w-1.5 rounded-full"
+              :class="[dotClass(d.status), d.today && d.status ? 'ring-2 ring-brand-fg' : '']"
+              aria-hidden="true"
+            />
           </span>
         </RouterLink>
-      </section>
 
-      <section v-if="s.grades && s.grades.today.length" class="card p-0">
-        <h2 class="px-4 pt-3 text-sm font-medium text-fg-soft">{{ t('home.todayGrades') }}</h2>
-        <ul class="divide-y divide-line">
-          <li v-for="(g, i) in s.grades.today" :key="i" class="row">
+        <section class="hero" :aria-label="t('home.dayTitle')">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-lg font-bold">{{ t('home.dayTitle') }}</h2>
             <span
-              class="flex h-10 w-10 items-center justify-center rounded-xl text-xl font-bold"
-              :class="gradeClass(g.value)"
-              >{{ g.value }}</span
+              v-if="todayStatus"
+              class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold"
+              :class="problem ? 'bg-surface text-fg' : 'bg-brand-soft text-brand'"
+              ><span v-if="problem" class="h-2 w-2 rounded-full bg-warn" aria-hidden="true" />{{
+                problem ? t('home.attention') : t('home.allGood')
+              }}</span
             >
-            <span class="min-w-0 flex-1 truncate font-medium">{{ g.subject }}</span>
-          </li>
-        </ul>
-      </section>
+          </div>
+          <div class="mt-3 grid grid-cols-3 gap-2">
+            <div v-if="today && today.lessons" class="hero-in p-3">
+              <p class="text-2xl font-extrabold">{{ today.attended }}/{{ today.lessons }}</p>
+              <p class="hero-sub text-xs">{{ t('home.inLessons') }}</p>
+            </div>
+            <div v-if="s.grades" class="hero-in p-3">
+              <p class="text-2xl font-extrabold">{{ s.grades.today.length }}</p>
+              <p class="hero-sub text-xs">{{ t('home.newGrades') }}</p>
+            </div>
+            <div v-if="s.grades" class="hero-in p-3">
+              <p class="text-2xl font-extrabold">{{ fmtAvg(dayAvg) }}</p>
+              <p class="hero-sub text-xs">{{ t('home.dayAvg') }}</p>
+            </div>
+          </div>
+        </section>
 
-      <section v-if="s.conduct && s.conduct.today.length" class="card p-0">
-        <h2 class="px-4 pt-3 text-sm font-medium text-fg-soft">{{ t('home.todayConduct') }}</h2>
-        <ul class="divide-y divide-line">
-          <li v-for="(c, i) in s.conduct.today" :key="i" class="row">
-            <span
-              class="flex h-10 min-w-10 items-center justify-center rounded-xl px-2 text-lg font-bold"
-              :class="c.value >= 0 ? 'bg-ok/15 text-ok' : 'bg-bad/15 text-bad'"
-              >{{ c.value > 0 ? '+' : '' }}{{ c.value }}</span
-            >
-            <span class="min-w-0 flex-1 truncate font-medium">{{ c.typeName }}</span>
-          </li>
-        </ul>
-      </section>
-
-      <section v-if="s.tomorrow && s.tomorrow.changes.length" class="card p-0">
-        <h2 class="px-4 pt-3 text-sm font-medium text-fg-soft">
-          {{ t('home.tomorrowChanges') }} · {{ dayMonth(s.tomorrow.date, t) }}
-        </h2>
-        <ul class="divide-y divide-line">
-          <li v-for="(l, i) in s.tomorrow.changes" :key="i" class="row">
-            <span
-              class="flex h-10 w-10 items-center justify-center rounded-xl bg-warn/15 font-bold text-warn"
-              >{{ l.lessonNo }}</span
-            >
-            <span class="min-w-0 flex-1">
-              <span
-                class="block truncate font-medium"
-                :class="{ 'line-through text-fg-soft': l.cancelled }"
-                >{{ l.subject }}</span
-              >
-              <span class="block text-sm text-warn">{{
-                l.cancelled ? t('tt.cancelled') : t(`tt.change.${l.change ?? 'other'}`)
+        <section v-if="feed.length" class="card p-0" :aria-label="t('home.lessonFeed')">
+          <h2 class="px-4 pt-3 text-sm font-semibold text-fg-soft">{{ t('home.lessonFeed') }}</h2>
+          <ul>
+            <li v-for="(g, i) in feed" :key="i" class="row">
+              <span class="w-12 shrink-0 text-xs font-medium text-fg-soft">{{
+                g.lessonNo ? t('common.lessonNo', { n: g.lessonNo }) : ''
               }}</span>
+              <span class="h-9 w-[3px] shrink-0 rounded-full" :class="barClass(g.value)" />
+              <span class="min-w-0 flex-1">
+                <span class="block truncate font-semibold">{{ g.subject }}</span>
+                <span v-if="g.comment" class="block truncate text-sm text-fg-soft">{{
+                  g.comment
+                }}</span>
+              </span>
+              <span
+                class="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-lg text-base font-bold"
+                :class="gradeClass(g.value)"
+                >{{ g.value }}</span
+              >
+            </li>
+          </ul>
+        </section>
+
+        <section v-if="s.conduct && s.conduct.today.length" class="card p-0">
+          <h2 class="px-4 pt-3 text-sm font-semibold text-fg-soft">{{ t('home.todayConduct') }}</h2>
+          <ul>
+            <li v-for="(c, i) in s.conduct.today" :key="i" class="row">
+              <span
+                class="flex h-[34px] min-w-[34px] items-center justify-center rounded-lg px-2 text-base font-bold"
+                :class="c.value >= 0 ? 'bg-brand-soft text-brand' : 'bg-bad/15 text-bad'"
+                >{{ c.value > 0 ? '+' : '' }}{{ c.value }}</span
+              >
+              <span class="min-w-0 flex-1 truncate font-medium">{{ c.typeName }}</span>
+            </li>
+          </ul>
+        </section>
+
+        <section v-if="s.tomorrow && s.tomorrow.changes.length" class="rounded-[20px] bg-muted p-0">
+          <div class="flex items-center justify-between gap-2 px-4 pt-3">
+            <h2 class="text-sm font-semibold text-fg-soft">
+              {{ t('home.tomorrowChanges') }} · {{ dayMonth(s.tomorrow.date, t) }}
+            </h2>
+            <span class="rounded-full bg-brand px-2.5 py-0.5 text-xs font-bold text-brand-fg">{{
+              t('home.tomorrowBadge')
+            }}</span>
+          </div>
+          <ul>
+            <li v-for="(l, i) in s.tomorrow.changes" :key="i" class="row">
+              <span
+                class="flex h-10 w-10 items-center justify-center rounded-xl bg-warn/25 font-bold text-fg"
+                >{{ l.lessonNo }}</span
+              >
+              <span class="min-w-0 flex-1">
+                <span
+                  class="block truncate font-medium"
+                  :class="{ 'line-through text-fg-soft': l.cancelled }"
+                  >{{ l.subject }}</span
+                >
+                <span class="block text-sm text-fg-soft">{{
+                  l.cancelled ? t('tt.cancelled') : t(`tt.change.${l.change ?? 'other'}`)
+                }}</span>
+              </span>
+            </li>
+          </ul>
+          <RouterLink to="/timetable" class="row text-brand"
+            ><span class="flex-1 font-semibold">{{ t('home.fullTimetable') }}</span
+            ><Icon name="chevron"
+          /></RouterLink>
+        </section>
+
+        <section class="grid grid-cols-3 gap-2" :aria-label="t('home.stats')">
+          <RouterLink
+            v-if="s.grades"
+            to="/grades"
+            class="card flex min-h-20 flex-col justify-between p-3"
+          >
+            <span class="text-xs text-fg-soft">{{ t('home.average') }}</span>
+            <span class="text-2xl font-extrabold">{{ fmtAvg(s.grades.current?.average) }}</span>
+          </RouterLink>
+          <RouterLink
+            v-if="s.attendance"
+            to="/attendance"
+            class="card flex min-h-20 flex-col justify-between p-3"
+          >
+            <span class="text-xs text-fg-soft">{{ t('home.attRate') }}</span>
+            <span class="text-2xl font-extrabold">{{ fmtPercent(s.attendance.month?.rate) }}</span>
+          </RouterLink>
+          <RouterLink
+            v-if="s.rating"
+            to="/rating"
+            class="card flex min-h-20 flex-col justify-between p-3"
+          >
+            <span class="text-xs text-fg-soft">{{ t('home.rating') }}</span>
+            <span class="flex items-baseline gap-1 text-2xl font-extrabold">
+              <template v-if="rating?.rated && rating.classRank"
+                >{{ rating.classRank
+                }}<span class="text-sm font-medium text-fg-soft"
+                  >/{{ rating.classTotal }}</span
+                ></template
+              >
+              <template v-else>—</template>
             </span>
-          </li>
-        </ul>
-        <RouterLink to="/timetable" class="row text-brand"
-          ><span class="flex-1 font-semibold">{{ t('home.fullTimetable') }}</span
-          ><Icon name="chevron"
-        /></RouterLink>
-      </section>
-    </div>
-  </StateBox>
+          </RouterLink>
+        </section>
+      </div>
+    </StateBox>
+  </div>
 </template>
