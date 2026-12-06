@@ -10,8 +10,15 @@ export function todayTashkent(now = new Date()): string {
   }).format(now)
 }
 
+/** ISO vaqt ("2026-12-05T20:00:00Z") kelsa — Toshkent bo'yicha kunga aylantiradi. */
+export const toYmd = (s: string): string => {
+  if (s.length <= 10) return s
+  const dt = new Date(s)
+  return Number.isNaN(+dt) ? s.slice(0, 10) : todayTashkent(dt)
+}
+
 export const parseYmd = (s: string) => {
-  const [y, m, d] = s.split('-').map(Number)
+  const [y, m, d] = toYmd(s).split('-').map(Number)
   return { y, m, d }
 }
 const toUtc = (s: string) => {
