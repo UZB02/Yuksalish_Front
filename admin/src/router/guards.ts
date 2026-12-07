@@ -76,6 +76,13 @@ export function firstAllowedRouteName(ctx: AccessContext): string | null {
   return item?.name ?? null
 }
 
+/** `/finance` kirish sahifasi: finance.view bo'lsa Umumiy, aks holda Kassa */
+export function financeLanding(
+  hasPermission: (p?: string) => boolean,
+): 'finance-overview' | 'finance-cash' {
+  return hasPermission('finance.view') ? 'finance-overview' : 'finance-cash'
+}
+
 /** PWA shortcut (`/?go=...`) uchun nomzod marshrutlar: birinchi ruxsat etilgani tanlanadi. */
 export const SHORTCUT_TARGETS: Record<string, string[]> = {
   scoring: ['scoring', 'my-classes'],
@@ -153,7 +160,11 @@ export function installGuards(router: Router) {
     if (!auth.initialized) await auth.init()
     // Modul darvozasi: sahifa feature talab qilsa, joriy maktab sozlamasi avval yuklanadi
     if (auth.isAuthenticated && to.meta.feature) await useFeaturesStore().load()
-    if (auth.isAuthenticated && to.meta.financeModule) await useFinanceSettingsStore().load()
+    // Bosh sahifa yo'naltirishi moliya bandlarini ham ko'radi: sozlama yuklanmasa faqat-moliya admini
+    // "forbidden" ga tushardi. Moliya ruxsati yo'q foydalanuvchi uchun load() so'rovsiz qaytadi.
+    if (auth.isAuthenticated && (to.meta.financeModule || to.name === 'home')) {
+      await useFinanceSettingsStore().load()
+    }
     return resolveAccess(to, accessContext())
   })
 

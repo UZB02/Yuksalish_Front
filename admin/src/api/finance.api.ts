@@ -317,6 +317,83 @@ export interface CashDayCloseBody {
   note?: string
 }
 
+export type DebtorStudentStatus = 'active' | 'transferred' | 'graduated'
+export interface DebtorItem {
+  studentId: string
+  fullName: string
+  className: string
+  classId: string
+  studentStatus: DebtorStudentStatus
+  payerName: string | null
+  /** Jami qarz (butun so'm) */
+  balance: number
+  /** Muddati o'tgan qismi */
+  overdue: number
+  /** Eng eski kechikkan oy YYYY-MM */
+  oldestOverduePeriod: string | null
+  /** Joriy oy to'lov muddati kuni (backend bermasa — noma'lum) */
+  dueDay?: number | null
+}
+export interface DebtorsTotals {
+  count: number
+  sum: number
+  overdueSum: number
+}
+export interface DebtorsParams {
+  classId?: string
+  status?: 'all' | 'overdue'
+  q?: string
+  includeInactive?: boolean
+  page?: number
+  limit?: number
+}
+export interface DebtorsResult {
+  items: DebtorItem[]
+  meta: { page: number; limit: number; total: number; totalPages: number }
+  totals: DebtorsTotals
+  /** Sinf filtri uchun joriy o'quv yili sinflari */
+  classes?: { id: string; name: string }[]
+}
+
+export interface OverviewMonth {
+  period: string
+  charged: number
+  collected: number
+}
+export interface OverviewRecent {
+  id: string
+  createdAt: string
+  type: LedgerType
+  method: LedgerMethod | null
+  receiptNo: string | null
+  /** Jurnal belgisi: payment manfiy, storno/qaytarish musbat */
+  amount: number
+  studentId: string
+  studentName: string
+  className: string | null
+  createdByName: string | null
+  reversed: boolean
+  note: string | null
+}
+export interface FinanceOverview {
+  academicYearId: string
+  months: OverviewMonth[]
+  current: OverviewMonth
+  totals: {
+    debt: number
+    debtorsCount: number
+    overdue: number
+    advance: number
+    advanceCount: number
+    activeContracts: number
+    yearCharged: number
+    yearCollected: number
+    collectionRate: number | null
+  }
+  methods: { method: LedgerMethod; amount: number }[]
+  recent: OverviewRecent[]
+}
+
 export const financeApi = {
   /** Kassa qidiruvi: ism/sinf, ko'pi bilan 10 */
   search: (q: string, limit = 10) =>
@@ -372,6 +449,9 @@ export const financeApi = {
     getPage<CashDay>('/finance/cash-days', params) as Promise<Paginated<CashDay>>,
   closeCashDay: (body: CashDayCloseBody) =>
     sendData<CashDay>('post', '/finance/cash-days/close', body),
+  debtors: (params: DebtorsParams = {}) => getData<DebtorsResult>('/finance/debtors', params),
+  overview: (academicYearId?: string) =>
+    getData<FinanceOverview>('/finance/overview', { academicYearId }),
   dailyReport: (params: { date?: string; cashierId?: string } = {}) =>
     getData<DailyReport>('/finance/reports/daily', params),
 }

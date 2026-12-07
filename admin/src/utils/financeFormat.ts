@@ -55,3 +55,24 @@ export function shortName(full: string | null | undefined): string {
   const [first, second] = full.trim().split(/\s+/)
   return second ? `${first} ${second[0]!.toUpperCase()}.` : (first ?? '')
 }
+
+const UZ_FULL_MONTHS = [
+  'yanvar',
+  'fevral',
+  'mart',
+  'aprel',
+  'may',
+  'iyun',
+  'iyul',
+  'avgust',
+  'sentabr',
+  'oktabr',
+  'noyabr',
+  'dekabr',
+]
+
+/** "2026-09" -> "sentabr" (kichik harf; "{oy}dan", "{oy}gacha" qo'shimchasiz asos) */
+export function monthFull(period: string): string {
+  const m = /^\d{4}-(\d{2})/.exec(period)
+  return m ? (UZ_FULL_MONTHS[Number(m[1]) - 1] ?? '') : ''
+}

@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { FINANCE_PERMISSIONS, PERMISSIONS } from '@/constants/permissions'
-import { installGuards } from './guards'
+import { useAuthStore } from '@/stores/auth'
+import { financeLanding, installGuards } from './guards'
 import { installChunkErrorGuard } from './chunkReload'
 
 const router = createRouter({
@@ -76,7 +77,28 @@ const router = createRouter({
         },
         {
           path: 'finance',
-          redirect: { name: 'finance-cash' },
+          // finance.view bo'lsa Umumiy, aks holda (faqat cash/approve/reports) Kassa
+          redirect: () => ({ name: financeLanding(useAuthStore().hasPermission) }),
+        },
+        {
+          path: 'finance/overview',
+          name: 'finance-overview',
+          component: () => import('@/views/finance/FinanceOverviewView.vue'),
+          meta: {
+            permission: PERMISSIONS.FINANCE_VIEW,
+            financeModule: true,
+            titleKey: 'finance.overview.title',
+          },
+        },
+        {
+          path: 'finance/debtors',
+          name: 'finance-debtors',
+          component: () => import('@/views/finance/DebtorsView.vue'),
+          meta: {
+            permission: PERMISSIONS.FINANCE_VIEW,
+            financeModule: true,
+            titleKey: 'finance.debtors.title',
+          },
         },
         {
           path: 'finance/cash',

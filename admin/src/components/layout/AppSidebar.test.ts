@@ -16,7 +16,9 @@ const OPEN_KEY = 'sidebar-open-group'
 
 const PATHS: Record<string, string> = {
   dashboard: '/dashboard',
+  'finance-overview': '/finance/overview',
   'finance-cash': '/finance/cash',
+  'finance-debtors': '/finance/debtors',
   'finance-contracts': '/finance/contracts',
   'finance-fee-plans': '/finance/fee-plans',
   'my-classes': '/my-classes',
@@ -209,7 +211,7 @@ describe('AppSidebar guruhlash', () => {
       `${label('academic')}: ${T.classes}, ${T.timetable}, ${T.substitutions}, ${T.students}, ${T.parents}, ${T.teachers}, ${T.academicYears}`,
       `${label('grading')}: ${T.scoring}, ${T.grading}, ${T.journal}, ${T.scoresHistory}`,
       `${label('attendance')}: ${T.attendance}, ${T.attendanceHistory}`,
-      `${label('finance')}: ${T.financeCash}, ${T.financeContracts}, ${T.financeFeePlans}`,
+      `${label('finance')}: ${T.financeOverview}, ${T.financeCash}, ${T.financeDebtors}, ${T.financeContracts}, ${T.financeFeePlans}`,
       `${label('results')}: ${T.ratings}, ${T.reports}`,
       `${label('reference')}: ${T.subjects}, ${T.behaviorTypes}, ${T.attendanceStatuses}`,
       `${label('system')}: ${T.schools}, ${T.schoolAdmins}, ${T.settings}, ${T.audit}, ${T.superadmins}`,
@@ -383,7 +385,9 @@ describe('AppSidebar ixcham (rail) rejim', () => {
       T.scoresHistory,
       T.attendance,
       T.attendanceHistory,
+      T.financeOverview,
       T.financeCash,
+      T.financeDebtors,
       T.financeContracts,
       T.financeFeePlans,
       T.ratings,
