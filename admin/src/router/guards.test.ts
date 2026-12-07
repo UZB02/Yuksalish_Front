@@ -140,6 +140,7 @@ describe('2-bosqich marshrutlari', () => {
       'finance-overview',
       'finance-cash',
       'finance-debtors',
+      'finance-reports',
       'finance-contracts',
       'finance-fee-plans',
       'superadmins',

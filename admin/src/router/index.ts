@@ -77,7 +77,7 @@ const router = createRouter({
         },
         {
           path: 'finance',
-          // finance.view bo'lsa Umumiy, aks holda (faqat cash/approve/reports) Kassa
+          // finance.view -> Umumiy; cash/approve -> Kassa; faqat reports -> Hisobotlar
           redirect: () => ({ name: financeLanding(useAuthStore().hasPermission) }),
         },
         {
@@ -98,6 +98,16 @@ const router = createRouter({
             permission: PERMISSIONS.FINANCE_VIEW,
             financeModule: true,
             titleKey: 'finance.debtors.title',
+          },
+        },
+        {
+          path: 'finance/reports',
+          name: 'finance-reports',
+          component: () => import('@/views/finance/FinanceReportsView.vue'),
+          meta: {
+            permission: PERMISSIONS.FINANCE_REPORTS,
+            financeModule: true,
+            titleKey: 'finance.reports.title',
           },
         },
         {

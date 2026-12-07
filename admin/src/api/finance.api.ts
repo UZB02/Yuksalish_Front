@@ -296,6 +296,77 @@ export interface DailyReport {
   paymentsTruncated: boolean
 }
 
+/** F3.4 hisobotlar */
+export interface MonthlyRow {
+  period: string
+  charged: number
+  /** Chegirma (musbat) */
+  discount: number
+  /** Tuzatish (ishorali) */
+  adjustment: number
+  accrualNet: number
+  collected: number
+  byMethod: Record<LedgerMethod, number>
+  refunds: number
+  netCollected: number
+}
+export interface MonthlyReport {
+  from: string
+  to: string
+  months: MonthlyRow[]
+  totals: Omit<MonthlyRow, 'period'>
+}
+export interface ClassReportRow {
+  classId: string | null
+  className: string
+  studentsCount: number
+  charged: number
+  discount: number
+  paid: number
+  debt: number
+  overdue: number
+  advance: number
+  collectionRate: number | null
+}
+export interface ClassesReport {
+  academicYearId: string
+  academicYearName: string
+  startDate: string
+  endDate: string
+  classes: ClassReportRow[]
+  totals: Omit<ClassReportRow, 'classId' | 'className'>
+}
+export interface DiscountReportItem {
+  id: string
+  studentId: string
+  studentName: string
+  className: string | null
+  contractId: string
+  contractNumber: string
+  percent: number
+  periods: string[]
+  kind: DiscountKind
+  reason: string | null
+  status: 'active' | 'revoked'
+  approvedByName: string | null
+  createdAt: string
+  givenAmount: number
+  shared: boolean
+}
+export interface DiscountsReport {
+  academicYearId: string
+  academicYearName: string
+  basis: string
+  items: DiscountReportItem[]
+  byKind: { kind: DiscountKind; count: number; givenAmount: number }[]
+  totals: { count: number; givenAmount: number }
+}
+export interface DiscountsReportParams {
+  academicYearId?: string
+  kind?: DiscountKind
+  status?: 'active' | 'revoked'
+}
+
 export interface PaymentBody {
   studentId: string
   amount: number
@@ -454,4 +525,10 @@ export const financeApi = {
     getData<FinanceOverview>('/finance/overview', { academicYearId }),
   dailyReport: (params: { date?: string; cashierId?: string } = {}) =>
     getData<DailyReport>('/finance/reports/daily', params),
+  monthlyReport: (params: { from?: string; to?: string } = {}) =>
+    getData<MonthlyReport>('/finance/reports/monthly', params),
+  classesReport: (academicYearId?: string) =>
+    getData<ClassesReport>('/finance/reports/classes', { academicYearId }),
+  discountsReport: (params: DiscountsReportParams = {}) =>
+    getData<DiscountsReport>('/finance/reports/discounts', params),
 }

@@ -124,7 +124,8 @@
     "financeDebtors": "Qarzdorlar",
     "financeCash": "Kassa",
     "financeContracts": "Shartnomalar",
-    "financeFeePlans": "Tariflar"
+    "financeFeePlans": "Tariflar",
+    "financeReports": "Hisobotlar"
   },
   "finance": {
     "title": "Moliya",
@@ -170,7 +171,7 @@
       "metaBalance": "Qarz = hisoblangan − to'langan (jurnal bo'yicha)",
       "metaOverdue": "Kechikkan: to'lov muddati o'tgan oylar qarzi",
       "excel": "Excel",
-      "excelHint": "F3.4 hisobotlar bilan",
+      "excelHint": "Joriy filtrlar bo'yicha Excel",
       "remind": "Eslatma yuborish",
       "remindHint": "F4 (Telegram bot) bosqichida",
       "searchLabel": "Qidirish",
@@ -513,6 +514,102 @@
       "done": "Qayta hisob tasdiqlandi",
       "markCleared": "Belgi olib tashlandi",
       "changed": "Ma'lumot o'zgargan: yangi hisob ko'rsatildi. Tekshirib, qayta tasdiqlang."
+    },
+    "reports": {
+      "title": "Moliya: hisobotlar",
+      "subtitle": "Har bir raqam jurnaldan hisoblanadi",
+      "excel": "Excel",
+      "loading": "Yuklanmoqda…",
+      "loadFailed": "Hisobotni yuklab bo'lmadi",
+      "total": "Jami",
+      "year": "O'quv yili",
+      "tabs": {
+        "daily": "Kunlik kassa",
+        "monthly": "Oylik",
+        "classes": "Sinflar",
+        "discounts": "Chegirmalar"
+      },
+      "daily": {
+        "date": "Sana",
+        "kpiPayments": "Tushum",
+        "kpiRefunds": "Qaytarish",
+        "kpiReversals": "Storno",
+        "kpiNet": "Sof kirim",
+        "count": "{n} ta",
+        "byCashier": "Kassir va to'lov usuli bo'yicha",
+        "paymentsList": "To'lovlar ro'yxati",
+        "colCashier": "Kassir",
+        "colMethod": "Usul",
+        "colPayments": "Tushum",
+        "colRefunds": "Qaytarish",
+        "colNet": "Sof",
+        "colTime": "Vaqt",
+        "colReceipt": "Kvitansiya",
+        "colStudent": "O'quvchi",
+        "colAmount": "Summa",
+        "empty": "Bu kunda to'lov yo'q",
+        "truncated": "Ro'yxat qisqartirilgan: to'liq ro'yxat Excel faylda."
+      },
+      "monthly": {
+        "from": "Qaysi oydan",
+        "to": "Qaysi oygacha",
+        "rangeInvalid": "Boshlanish oyi tugash oyidan keyin bo'lishi mumkin emas",
+        "kpiCharged": "Hisoblangan",
+        "kpiAccrualNet": "Sof hisob (chegirmadan keyin)",
+        "kpiCollected": "Tushum",
+        "kpiNetCollected": "Sof tushum",
+        "colMonth": "Oy",
+        "colCharged": "Hisoblangan",
+        "colDiscount": "Chegirma",
+        "colAdjustment": "Tuzatish",
+        "colAccrualNet": "Sof hisob",
+        "colCollected": "Tushum",
+        "colRefunds": "Qaytarish",
+        "colNetCollected": "Sof tushum",
+        "empty": "Tanlangan davrda ma'lumot yo'q",
+        "footnote": "Tushum — kassa sanasi bo'yicha; hisoblangan — hisob oyi bo'yicha. Summalar so'mda."
+      },
+      "classes": {
+        "noClass": "Sinfsiz",
+        "kpiCharged": "Hisoblangan",
+        "kpiPaid": "To'langan",
+        "kpiDebt": "Qarz",
+        "kpiDebtSub": "shundan muddati o'tgan {sum}",
+        "kpiRate": "Yig'ilish",
+        "kpiRateSub": "{n} o'quvchi",
+        "colClass": "Sinf",
+        "colStudents": "O'quvchi",
+        "colCharged": "Hisoblangan",
+        "colDiscount": "Chegirma",
+        "colPaid": "To'langan",
+        "colDebt": "Qarz",
+        "colOverdue": "Kechikkan",
+        "colAdvance": "Avans",
+        "colRate": "Yig'ilish",
+        "empty": "Bu o'quv yilida ma'lumot yo'q",
+        "footnote": "O'quvchi sinfi joriy sinf bo'yicha: sinf almashtirgan o'quvchining butun tarixi hozirgi sinfiga yoziladi. Summalar so'mda."
+      },
+      "discounts": {
+        "kind": "Sabab turi",
+        "status": "Holat",
+        "allKinds": "Barcha turlar",
+        "allStatuses": "Barcha holatlar",
+        "kpiCount": "Chegirmalar soni",
+        "kpiAmount": "Berilgan summa",
+        "byKind": "Sabab turi bo'yicha jami",
+        "colStudent": "O'quvchi",
+        "colContract": "Shartnoma",
+        "colPercent": "Foiz",
+        "colPeriods": "Oylar",
+        "colKind": "Sabab",
+        "colStatus": "Holat",
+        "colAmount": "Summa",
+        "colApprovedBy": "Tasdiqlagan",
+        "colDate": "Sana",
+        "empty": "Chegirma topilmadi",
+        "sharedNote": "Summa shartnomadagi boshqa chegirmalar bilan umumiy",
+        "sharedFootnote": "Bir shartnomada bir necha chegirma bo'lsa, berilgan summa ular orasida taqsimlanmaydi: izohli qatorlar umumiy hisobdan olingan."
+      }
     }
   },
   "theme": {
@@ -3554,7 +3651,10 @@
           "create": "Tarif yaratdi",
           "update": "Tarifni o'zgartirdi"
         },
-        "reconcile_mismatch": "Qoldiq jurnalga mos kelmadi (avtomatik tuzatildi)"
+        "reconcile_mismatch": "Qoldiq jurnalga mos kelmadi (avtomatik tuzatildi)",
+        "report": {
+          "export": "Hisobotni Excelga yukladi"
+        }
       },
       "parent": {
         "login": "Ota-ona kabinetga kirdi",

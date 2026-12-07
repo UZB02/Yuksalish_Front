@@ -31,6 +31,26 @@ describe('/finance yo`naltirish qoidasi', () => {
   it('finance.view -> Umumiy; aks holda Kassa', () => {
     expect(financeLanding((p) => p === 'finance.view')).toBe('finance-overview')
     expect(financeLanding((p) => p === 'finance.cash')).toBe('finance-cash')
+    expect(financeLanding((p) => p === 'finance.approve')).toBe('finance-cash')
+  })
+
+  it('faqat finance.reports -> Hisobotlar; reports + cash -> Kassa', () => {
+    expect(financeLanding((p) => p === 'finance.reports')).toBe('finance-reports')
+    expect(financeLanding((p) => ['finance.reports', 'finance.cash'].includes(p ?? ''))).toBe(
+      'finance-cash',
+    )
+    expect(financeLanding((p) => ['finance.reports', 'finance.view'].includes(p ?? ''))).toBe(
+      'finance-overview',
+    )
+  })
+
+  it('Hisobotlar marshruti finance.reports talab qiladi va menyuda bor', () => {
+    const m = router.getRoutes().find((r) => r.name === 'finance-reports')!.meta
+    expect(m.permission).toBe('finance.reports')
+    expect(m.financeModule).toBe(true)
+    expect(NAV_ITEMS.filter((i) => i.group === 'finance').map((i) => i.name)).toContain(
+      'finance-reports',
+    )
   })
 
   it('marshrut redirect funksiyasi joriy foydalanuvchi ruxsatiga qaraydi', () => {
@@ -41,6 +61,9 @@ describe('/finance yo`naltirish qoidasi', () => {
     setActivePinia(createPinia())
     login('school_admin', ['finance.cash'])
     expect(fn()).toEqual({ name: 'finance-cash' })
+    setActivePinia(createPinia())
+    login('school_admin', ['finance.reports'])
+    expect(fn()).toEqual({ name: 'finance-reports' })
   })
 
   it('Umumiy va Qarzdorlar marshrutlari finance.view talab qiladi; menyuda Umumiy birinchi', () => {
@@ -103,6 +126,32 @@ describe('Bosh sahifa: faqat moliya ruxsatli admin', () => {
     installGuards(r)
     await r.push('/')
     expect(r.currentRoute.value.name).toBe('finance-cash')
+  })
+
+  it('faqat finance.reports: login`dan keyin Hisobotlarga tushadi', async () => {
+    login('school_admin', ['finance.reports'])
+    const r = createRouter({
+      history: createMemoryHistory(),
+      routes: [
+        { path: '/', name: 'home', component: { template: '<div />' } },
+        {
+          path: '/c',
+          name: 'finance-cash',
+          component: { template: '<div />' },
+          meta: { financeModule: true },
+        },
+        {
+          path: '/r',
+          name: 'finance-reports',
+          component: { template: '<div />' },
+          meta: { financeModule: true, permission: 'finance.reports' },
+        },
+        { path: '/f', name: 'forbidden', component: { template: '<div />' } },
+      ],
+    })
+    installGuards(r)
+    await r.push('/')
+    expect(r.currentRoute.value.name).toBe('finance-reports')
   })
 
   it('moliya ruxsati yo`q admin: sozlama so`rovi yuborilmaydi', async () => {

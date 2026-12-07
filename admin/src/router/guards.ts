@@ -76,11 +76,14 @@ export function firstAllowedRouteName(ctx: AccessContext): string | null {
   return item?.name ?? null
 }
 
-/** `/finance` kirish sahifasi: finance.view bo'lsa Umumiy, aks holda Kassa */
+/** `/finance` kirish sahifasi: view -> Umumiy; cash/approve -> Kassa; faqat reports -> Hisobotlar */
 export function financeLanding(
   hasPermission: (p?: string) => boolean,
-): 'finance-overview' | 'finance-cash' {
-  return hasPermission('finance.view') ? 'finance-overview' : 'finance-cash'
+): 'finance-overview' | 'finance-cash' | 'finance-reports' {
+  if (hasPermission('finance.view')) return 'finance-overview'
+  if (hasPermission('finance.cash') || hasPermission('finance.approve')) return 'finance-cash'
+  if (hasPermission('finance.reports')) return 'finance-reports'
+  return 'finance-cash'
 }
 
 /** PWA shortcut (`/?go=...`) uchun nomzod marshrutlar: birinchi ruxsat etilgani tanlanadi. */
@@ -129,6 +132,8 @@ export function resolveAccess(
     const shortcut = shortcutTarget(to.query?.go, ctx)
     if (shortcut) return { name: shortcut }
     const target = firstAllowedRouteName(ctx)
+    // Birinchi band moliya bo'lsa, /finance kirish qoidasi (faqat reports -> Hisobotlar)
+    if (target === 'finance-cash') return { name: financeLanding(ctx.hasPermission) }
     return target ? { name: target } : { name: 'forbidden' }
   }
 

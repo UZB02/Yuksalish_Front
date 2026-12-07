@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n'
 import { Search } from 'lucide-vue-next'
 import { financeApi, type DebtorItem, type DebtorsTotals } from '@/api/finance.api'
 import FinanceNotices from '@/components/finance/FinanceNotices.vue'
+import ReportExcelButton from '@/components/finance/reports/ReportExcelButton.vue'
 import BaseBadge from '@/components/ui/BaseBadge.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseCheckbox from '@/components/ui/BaseCheckbox.vue'
@@ -97,6 +98,13 @@ const classOptions = computed(() => [
 const errorText = computed(() => (list.error.value ? financeErrorMessage(list.error.value, t) : ''))
 const notDue = computed(() => Math.max(0, totals.value.sum - totals.value.overdueSum))
 const today = computed(() => todayTashkent())
+/** Excel joriy filtrlarni yuboradi (sahifalashsiz) */
+const exportParams = computed(() => ({
+  q: debouncedQ.value.trim() || undefined,
+  classId: classId.value || undefined,
+  status: status.value,
+  includeInactive: includeInactive.value ? true : undefined,
+}))
 
 const columns = computed<TableColumn[]>(() => [
   { key: 'student', label: t('finance.debtors.colStudent') },
@@ -144,9 +152,14 @@ function statusView(d: Row): { tone: 'neutral' | 'danger' | 'warning'; text: str
       :description="`${t('finance.debtors.metaBalance')}. ${t('finance.debtors.metaOverdue')}`"
     >
       <template #actions>
-        <BaseButton variant="secondary" disabled :title="t('finance.debtors.excelHint')">
-          {{ t('finance.debtors.excel') }}
-        </BaseButton>
+        <ReportExcelButton
+          v-if="access.canReports.value && !access.needsSchool.value"
+          url="/finance/debtors/export"
+          :params="exportParams"
+          :with-format="false"
+          fallback-name="qarzdorlar.xlsx"
+          data-testid="debtors-excel"
+        />
         <BaseButton variant="secondary" disabled :title="t('finance.debtors.remindHint')">
           {{ t('finance.debtors.remind') }}
         </BaseButton>

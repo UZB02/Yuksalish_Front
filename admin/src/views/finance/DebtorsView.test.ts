@@ -10,9 +10,13 @@ import DebtorsView from './DebtorsView.vue'
 
 const debtors = vi.fn()
 const getSettings = vi.fn()
+const downloadFile = vi.fn()
 
 vi.mock('@/api/finance.api', () => ({
   financeApi: { debtors: (...a: unknown[]) => debtors(...a) },
+}))
+vi.mock('@/api/download', () => ({
+  downloadFile: (...a: unknown[]) => downloadFile(...a),
 }))
 vi.mock('@/api/settings.api', () => ({
   settingsApi: { get: (...a: unknown[]) => getSettings(...a) },
@@ -42,14 +46,18 @@ const result = (items = [row()]) => ({
 const nb = (s: string) => s.split(String.fromCharCode(160)).join(' ')
 
 let wrapper: VueWrapper | null = null
-async function mountView(url = '/finance/debtors', items = [row()]) {
+async function mountView(
+  url = '/finance/debtors',
+  items = [row()],
+  permissions = ['finance.view'],
+) {
   const pinia = createPinia()
   setActivePinia(pinia)
   useAuthStore().setSession('t', {
     id: 'u1',
     role: 'school_admin' as Role,
     schoolId: 's1',
-    permissions: ['finance.view'],
+    permissions,
   } as unknown as User)
   getSettings.mockResolvedValue({
     effective: { enabled: true, twoPersonThreshold: 1_000_000, cashDayClosing: true },
@@ -76,7 +84,7 @@ const last = () => debtors.mock.calls.at(-1)![0]
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
 beforeEach(() => {
-  for (const m of [debtors, getSettings]) m.mockReset()
+  for (const m of [debtors, getSettings, downloadFile]) m.mockReset()
 })
 afterEach(() => {
   wrapper?.unmount()
@@ -162,14 +170,39 @@ describe('Qarzdorlar', () => {
     })
   })
 
-  it('Excel va Eslatma yuborish o`chiq, sabab title da', async () => {
+  it('Eslatma yuborish o`chiq, sabab title da', async () => {
     const { w } = await mountView()
-    const btns = w.findAll('button').filter((b) => ['Excel', 'Eslatma yuborish'].includes(b.text()))
-    expect(btns).toHaveLength(2)
-    for (const b of btns) {
-      expect(b.attributes('disabled')).toBeDefined()
-      expect(b.attributes('title')).toBeTruthy()
-    }
+    const b = w.findAll('button').find((x) => x.text() === 'Eslatma yuborish')!
+    expect(b.attributes('disabled')).toBeDefined()
+    expect(b.attributes('title')).toBeTruthy()
+  })
+
+  it('Excel: finance.reports bo`lsa joriy filtrlar bilan eksport manziliga chaqiradi', async () => {
+    downloadFile.mockResolvedValue('qarzdorlar.xlsx')
+    const { w } = await mountView(
+      '/finance/debtors?classId=k1&status=overdue&inactive=1&q=Ali',
+      [row()],
+      ['finance.view', 'finance.reports'],
+    )
+    await w.find('[data-testid="debtors-excel"]').trigger('click')
+    await flushPromises()
+    expect(downloadFile).toHaveBeenCalledTimes(1)
+    const [url, opts] = downloadFile.mock.calls[0]!
+    expect(url).toBe('/finance/debtors/export')
+    expect(opts.params).toEqual({
+      q: 'Ali',
+      classId: 'k1',
+      status: 'overdue',
+      includeInactive: true,
+    })
+    expect(opts.params.page).toBeUndefined()
+    expect(opts.params.format).toBeUndefined()
+  })
+
+  it('Excel: finance.reports yo`q bo`lsa tugma yashirin', async () => {
+    const { w } = await mountView()
+    expect(w.find('[data-testid="debtors-excel"]').exists()).toBe(false)
+    expect(w.findAll('button').some((b) => b.text() === 'Excel')).toBe(false)
   })
 
   it('bo`sh ro`yxat matni', async () => {
