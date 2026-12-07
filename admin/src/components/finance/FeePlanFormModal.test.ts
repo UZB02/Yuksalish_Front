@@ -9,11 +9,12 @@ import FeePlanFormModal from './FeePlanFormModal.vue'
 const classesList = vi.fn()
 const createFeePlan = vi.fn()
 
-vi.mock('@/api/classes.api', () => ({
-  classesApi: { list: (...a: unknown[]) => classesList(...a) },
-}))
 vi.mock('@/api/finance.api', () => ({
-  financeApi: { createFeePlan: (...a: unknown[]) => createFeePlan(...a), updateFeePlan: vi.fn() },
+  financeApi: {
+    classes: (...a: unknown[]) => classesList(...a),
+    createFeePlan: (...a: unknown[]) => createFeePlan(...a),
+    updateFeePlan: vi.fn(),
+  },
 }))
 
 const i18n = createI18n({ legacy: false, locale: 'uz', messages: { uz } })
@@ -54,7 +55,7 @@ describe('Tarif formasi', () => {
   })
 
   it('sinflar bo`lsa ko`rinadi; nom + summa + daraja bilan yaratiladi', async () => {
-    classesList.mockResolvedValue({ items: [{ id: 'k1', name: '5-A' }], meta: {} })
+    classesList.mockResolvedValue([{ id: 'k1', name: '5-A', grade: 5, academicYearId: 'y1' }])
     createFeePlan.mockResolvedValue({ id: 'p1' })
     await mountForm()
     expect(q('plan-classes')).not.toBeNull()

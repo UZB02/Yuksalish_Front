@@ -16,14 +16,12 @@ const getSettings = vi.fn()
 
 vi.mock('@/api/finance.api', () => ({
   financeApi: {
+    classes: (...a: unknown[]) => classesList(...a),
     contractList: (...a: unknown[]) => contractList(...a),
     search: vi.fn().mockResolvedValue([]),
     feePlans: vi.fn().mockResolvedValue({ items: [], meta: {} }),
     createContract: vi.fn(),
   },
-}))
-vi.mock('@/api/classes.api', () => ({
-  classesApi: { list: (...a: unknown[]) => classesList(...a) },
 }))
 vi.mock('@/api/academicYears.api', () => ({
   academicYearsApi: { list: (...a: unknown[]) => yearsList(...a) },
@@ -73,7 +71,7 @@ async function mountList(permissions = ['finance.view'], classesFail = false) {
     meta: { page: 1, limit: 20, total: 45, totalPages: 3 },
   })
   if (classesFail) classesList.mockRejectedValue(new ApiError('FORBIDDEN', 'Ruxsat yo`q', 403))
-  else classesList.mockResolvedValue({ items: [{ id: 'k1', name: '7-B' }], meta: {} })
+  else classesList.mockResolvedValue([{ id: 'k1', name: '7-B', grade: 7, academicYearId: 'y1' }])
   yearsList.mockResolvedValue({
     items: [{ id: 'y1', name: '2026-2027', isActive: true }],
     meta: {},
@@ -178,5 +176,16 @@ describe('Shartnomalar ro`yxati', () => {
     document.body.innerHTML = ''
     await mountList(['finance.view', 'finance.manage'])
     expect(document.body.querySelector('[data-testid="contract-create"]')).not.toBeNull()
+  })
+
+  it('"Summani yangilash" va "Ommaviy yaratish" faqat finance.manage + finance.view bilan', async () => {
+    await mountList(['finance.view'])
+    expect(document.body.querySelector('[data-testid="contract-bulk-amend"]')).toBeNull()
+    expect(document.body.querySelector('[data-testid="contract-bulk-create"]')).toBeNull()
+    wrapper!.unmount()
+    document.body.innerHTML = ''
+    await mountList(['finance.view', 'finance.manage'])
+    expect(document.body.querySelector('[data-testid="contract-bulk-amend"]')).not.toBeNull()
+    expect(document.body.querySelector('[data-testid="contract-bulk-create"]')).not.toBeNull()
   })
 })

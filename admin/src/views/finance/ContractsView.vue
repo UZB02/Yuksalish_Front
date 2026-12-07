@@ -2,15 +2,18 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { Plus, Search } from 'lucide-vue-next'
-import { classesApi } from '@/api/classes.api'
-import type { SchoolClass } from '@/api/types'
+import { Layers, Pencil, Plus, Search } from 'lucide-vue-next'
 import {
   financeApi,
+  type BulkAmendResult,
+  type BulkCreateResult,
   type ContractCreateResult,
   type ContractListItem,
   type ContractStatus,
+  type FinanceClass,
 } from '@/api/finance.api'
+import BulkAmendModal from '@/components/finance/BulkAmendModal.vue'
+import BulkContractsModal from '@/components/finance/BulkContractsModal.vue'
 import ContractCreateModal from '@/components/finance/ContractCreateModal.vue'
 import FinanceNotices from '@/components/finance/FinanceNotices.vue'
 import BaseBadge from '@/components/ui/BaseBadge.vue'
@@ -42,7 +45,7 @@ const status = ref('')
 const classId = ref('')
 const recalcOnly = ref(false)
 
-const classes = ref<SchoolClass[]>([])
+const classes = ref<FinanceClass[]>([])
 const classesFailed = ref(false)
 
 const list = usePagination<ContractListItem>(
@@ -80,7 +83,7 @@ const columns = computed<TableColumn[]>(() => [
 
 async function loadClasses() {
   try {
-    classes.value = (await classesApi.list({ limit: 100 })).items
+    classes.value = await financeApi.classes()
     classesFailed.value = false
   } catch {
     classes.value = []
@@ -120,6 +123,17 @@ function afterCreate(c: ContractCreateResult) {
   toast.success(t('finance.contracts.created'))
   void router.push({ name: 'finance-contract', params: { id: c.id } })
 }
+
+const bulkOpen = ref(false)
+const bulkAmendOpen = ref(false)
+function afterBulkCreate(r: BulkCreateResult) {
+  toast.success(t('finance.bulkCreate.toast', { n: r.result.counts.created }))
+  void list.reset()
+}
+function afterBulkAmend(r: BulkAmendResult) {
+  toast.success(t('finance.bulkAmend.toast', { n: r.result.counts.amendments }))
+  void list.reset()
+}
 const period = (c: ContractListItem) => `${c.startPeriod} → ${c.endPeriod ?? '…'}`
 </script>
 
@@ -130,6 +144,26 @@ const period = (c: ContractListItem) => `${c.startPeriod} → ${c.endPeriod ?? '
       :description="t('finance.contracts.description')"
     >
       <template #actions>
+        <BaseButton
+          v-if="canCreate"
+          variant="secondary"
+          :disabled="!access.canManage.value"
+          data-testid="contract-bulk-amend"
+          @click="bulkAmendOpen = true"
+        >
+          <Pencil class="h-4 w-4" aria-hidden="true" />
+          {{ t('finance.bulkAmend.open') }}
+        </BaseButton>
+        <BaseButton
+          v-if="canCreate"
+          variant="secondary"
+          :disabled="!access.canManage.value"
+          data-testid="contract-bulk-create"
+          @click="bulkOpen = true"
+        >
+          <Layers class="h-4 w-4" aria-hidden="true" />
+          {{ t('finance.bulkCreate.open') }}
+        </BaseButton>
         <BaseButton
           v-if="canCreate"
           :disabled="!access.canManage.value"
@@ -257,6 +291,20 @@ const period = (c: ContractListItem) => `${c.startPeriod} → ${c.endPeriod ?? '
       :default-year-id="years.activeYear.value?.id ?? ''"
       @close="createOpen = false"
       @done="afterCreate"
+    />
+    <BulkContractsModal
+      :open="bulkOpen"
+      :years="yearOptions"
+      :default-year-id="years.activeYear.value?.id ?? ''"
+      @close="bulkOpen = false"
+      @done="afterBulkCreate"
+    />
+    <BulkAmendModal
+      :open="bulkAmendOpen"
+      :years="yearOptions"
+      :default-year-id="years.activeYear.value?.id ?? ''"
+      @close="bulkAmendOpen = false"
+      @done="afterBulkAmend"
     />
   </div>
 </template>

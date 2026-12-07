@@ -465,7 +465,125 @@ export interface FinanceOverview {
   recent: OverviewRecent[]
 }
 
+// ---- F3.5: ommaviy amallar ----
+export interface BulkCreateInput {
+  academicYearId: string
+  feePlanId: string
+  classIds: string[]
+  startDate?: string
+}
+export type BulkSkipReason = 'active' | 'draft' | 'overlap'
+export interface BulkCreatePreview {
+  academicYearId: string
+  feePlanId: string
+  classIds: string[]
+  counts: { students: number; skipped: number; toCreate: number }
+  skipped: { studentId: string; fullName: string; className: string; reason: BulkSkipReason }[]
+  toCreate: {
+    studentId: string
+    fullName: string
+    className: string
+    payer: { linkId: string; fullName: string | null; relation?: string } | null
+  }[]
+  plan: { id: string; name: string; monthlyAmount: number }
+  startDate: string
+  startPeriod: string
+  firstMonthFactor: { num: number; den: number; billable: boolean; note: string | null }
+  pastMonths: number
+  catchUpTotal: number
+  currentMonthTotal: number
+  requiresApprove: boolean
+  previewHash: string
+}
+export interface BulkOperationBase {
+  operationId: string
+  kind: string
+  idempotent: boolean
+  createdAt: string
+}
+export interface BulkCreateResult extends BulkOperationBase {
+  result: {
+    counts: { students: number; skipped: number; created: number }
+    contractIds: string[]
+    numbers: { first: string; last: string }
+    plan: { id: string; name: string; monthlyAmount?: number }
+    startDate: string
+    startPeriod: string
+    chargeStatus: 'pending' | 'done' | 'partial'
+    charged: { contracts: number; months: number }
+    chargeErrors: { contractId: string; message: string }[]
+  }
+}
+export interface BulkAmendInput {
+  feePlanId: string
+  effectiveFrom: string
+  monthlyAmount: number
+  reason: string
+  classIds?: string[]
+  includeCustom: boolean
+  updatePlan: boolean
+}
+export interface BulkAmendTarget {
+  contractId: string
+  number: string
+  status: ContractStatus
+  studentId: string
+  studentName: string
+  className: string
+  currentAmount: number
+  /** Shu shartnoma uchun amal qilish oyi: kech boshlanganda uning boshlanish oyi */
+  effectiveFrom: string
+  newAmount: number
+  recalcDelta: number
+  recalcMonths: number
+}
+export interface BulkAmendPreview {
+  effectiveFrom: string
+  counts: {
+    candidates: number
+    targets: number
+    skipped: number
+    same: number
+    custom: number
+    outOfTerm: number
+  }
+  targets: BulkAmendTarget[]
+  skipped: (Partial<BulkAmendTarget> & {
+    contractId: string
+    studentName: string
+    className: string
+    reason: 'same' | 'custom'
+  })[]
+  recalc: { contracts: number; months: number; total: number; absTotal: number }
+  threshold: number
+  requiresApprove: boolean
+  requiresSuperadmin: boolean
+  yearlyDelta: number
+  previewHash: string
+}
+export interface BulkAmendResult extends BulkOperationBase {
+  result: {
+    counts: BulkAmendPreview['counts'] & { amendments: number; adjustments: number }
+    contractIds: string[]
+    recalc: BulkAmendPreview['recalc']
+    newAmount?: number
+    effectiveFrom?: string
+    planUpdated: boolean
+    plan?: { id: string; name: string }
+  }
+}
+
+/** GET /finance/classes (finance.view|manage): sinf tanlovi uchun, classes.view shart emas */
+export interface FinanceClass {
+  id: string
+  name: string
+  grade: number
+  academicYearId: string
+}
+
 export const financeApi = {
+  classes: (academicYearId?: string) =>
+    getData<FinanceClass[]>('/finance/classes', { academicYearId }),
   /** Kassa qidiruvi: ism/sinf, ko'pi bilan 10 */
   search: (q: string, limit = 10) =>
     getData<FinanceStudentHit[]>('/finance/students/search', { q, limit }),
@@ -495,6 +613,14 @@ export const financeApi = {
   recalcPreview: (id: string) => getData<RecalcPreview>(`/finance/contracts/${id}/recalc`),
   recalcConfirm: (id: string, body: { idempotencyKey: string; expectedTotal: number }) =>
     sendData<RecalcResult>('post', `/finance/contracts/${id}/recalc/confirm`, body),
+  bulkContractsPreview: (body: BulkCreateInput) =>
+    sendData<BulkCreatePreview>('post', '/finance/contracts/bulk/preview', body),
+  bulkContractsConfirm: (body: BulkCreateInput & { previewHash: string; idempotencyKey: string }) =>
+    sendData<BulkCreateResult>('post', '/finance/contracts/bulk/confirm', body),
+  bulkAmendPreview: (body: BulkAmendInput) =>
+    sendData<BulkAmendPreview>('post', '/finance/contracts/bulk-amend/preview', body),
+  bulkAmendConfirm: (body: BulkAmendInput & { previewHash: string; idempotencyKey: string }) =>
+    sendData<BulkAmendResult>('post', '/finance/contracts/bulk-amend/confirm', body),
   createDiscount: (body: DiscountCreateBody) =>
     sendData<FinanceDiscount & NeedsRecalc>('post', '/finance/discounts', body),
   revokeDiscount: (id: string, reason: string) =>

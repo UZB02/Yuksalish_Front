@@ -1,9 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { classesApi } from '@/api/classes.api'
-import type { SchoolClass } from '@/api/types'
-import { financeApi, type FeePlan } from '@/api/finance.api'
+import { financeApi, type FeePlan, type FinanceClass } from '@/api/finance.api'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseCheckbox from '@/components/ui/BaseCheckbox.vue'
 import BaseInput from '@/components/ui/BaseInput.vue'
@@ -38,7 +36,7 @@ const grades = ref<number[]>([])
 const isActive = ref(true)
 const submitting = ref(false)
 const serverError = ref('')
-const classes = ref<SchoolClass[]>([])
+const classes = ref<FinanceClass[]>([])
 const classesFailed = ref(false)
 let classSeq = 0
 
@@ -50,8 +48,8 @@ async function loadClasses() {
   classes.value = []
   if (!yearId.value) return
   try {
-    const res = await classesApi.list({ academicYearId: yearId.value, limit: 100 })
-    if (my === classSeq) classes.value = res.items
+    const res = await financeApi.classes(yearId.value)
+    if (my === classSeq) classes.value = res
   } catch {
     if (my === classSeq) classesFailed.value = true // 403: sinf tanlovi yashiriladi
   }
