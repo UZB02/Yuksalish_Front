@@ -2,10 +2,12 @@
 import { useI18n } from 'vue-i18n'
 import type { FinanceDiscount } from '@/api/finance.api'
 import BaseBadge from '@/components/ui/BaseBadge.vue'
+import BaseButton from '@/components/ui/BaseButton.vue'
 import { monthShort } from '@/utils/financeFormat'
 
-/** Chegirmalar (faqat o'qish): yaratish/bekor qilish F3.2 da, faqat superadmin. */
-defineProps<{ items: FinanceDiscount[] }>()
+/** Chegirmalar ro'yxati. `canRevoke` (faqat superadmin) bo'lsa faol chegirmada "Bekor qilish" tugmasi chiqadi. */
+defineProps<{ items: FinanceDiscount[]; canRevoke?: boolean }>()
+const emit = defineEmits<{ revoke: [discount: FinanceDiscount] }>()
 const { t } = useI18n()
 </script>
 
@@ -31,9 +33,20 @@ const { t } = useI18n()
             {{ t('finance.student.revokedReason', { reason: d.revokeReason }) }}
           </p>
         </div>
-        <BaseBadge :tone="d.status === 'active' ? 'success' : 'neutral'">
-          {{ t(`finance.discountStatus.${d.status}`) }}
-        </BaseBadge>
+        <div class="flex items-center gap-2">
+          <BaseBadge :tone="d.status === 'active' ? 'success' : 'neutral'">
+            {{ t(`finance.discountStatus.${d.status}`) }}
+          </BaseBadge>
+          <BaseButton
+            v-if="canRevoke && d.status === 'active'"
+            size="sm"
+            variant="secondary"
+            data-testid="discount-revoke"
+            @click="emit('revoke', d)"
+          >
+            {{ t('finance.discount.revoke') }}
+          </BaseButton>
+        </div>
       </li>
     </ul>
   </div>

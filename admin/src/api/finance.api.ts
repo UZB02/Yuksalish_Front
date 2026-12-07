@@ -96,6 +96,120 @@ export interface FinanceContract {
   terminatedAt: string | null
   terminationReason: string | null
   createdAt: string
+  /** Qayta hisob kutilmoqda belgisi (ro'yxat/tafsilot javobida) */
+  recalcPendingAt?: string | null
+  /** Ro'yxat/tafsilot javobida: ism/sinf finance.view bilan (students.view shart emas) */
+  student?: { id: string; fullName: string; className: string | null }
+}
+
+export interface FeePlan {
+  id: string
+  academicYearId: string
+  name: string
+  classIds: string[]
+  classes: { id: string; name: string }[]
+  gradeLevels: number[]
+  monthlyAmount: number
+  dueDay: number | null
+  isActive: boolean
+}
+export interface FeePlanBody {
+  academicYearId?: string
+  name?: string
+  classIds?: string[]
+  gradeLevels?: number[]
+  monthlyAmount?: number
+  dueDay?: number | null
+  isActive?: boolean
+}
+
+/** GET /finance/contracts elementi */
+export interface ContractListItem {
+  id: string
+  number: string
+  studentId: string
+  student: { id: string; fullName: string; className: string | null }
+  academicYearId?: string
+  feePlanId: string | null
+  feePlanName: string | null
+  monthlyAmount: number
+  startPeriod: string
+  endPeriod: string | null
+  startDate: string
+  endDate: string | null
+  status: ContractStatus
+  currentDiscountPercent: number
+  recalcPendingAt: string | null
+  payerLinkId: string | null
+  signedAt: string | null
+  terminatedAt: string | null
+  terminationReason: string | null
+}
+export interface ContractAmendment {
+  id: string
+  number: string
+  effectiveFrom: string
+  monthlyAmount: number
+  reason: string
+  createdAt: string
+}
+export interface ContractDetail extends ContractListItem {
+  amendments: ContractAmendment[]
+  discounts: FinanceDiscount[]
+}
+export interface ContractListParams {
+  q?: string
+  classId?: string
+  status?: ContractStatus
+  academicYearId?: string
+  recalcPending?: boolean
+  page?: number
+  limit?: number
+}
+export interface ContractCreateBody {
+  studentId: string
+  academicYearId: string
+  feePlanId?: string | null
+  monthlyAmount?: number
+  startDate: string
+  endDate?: string | null
+  payerLinkId?: string | null
+}
+/** needsRecalc: o'tgan oylar summasi o'zgardi, qayta hisob tasdig'i kerak */
+export interface NeedsRecalc {
+  needsRecalc?: boolean
+}
+export type ContractCreateResult = ContractListItem & { pastMonthsToCharge?: number }
+export type ContractActivateResult = ContractListItem & {
+  charged?: number
+  pastMonthsToCharge?: number
+}
+export interface RecalcRow {
+  period: string
+  currentNet: number
+  newNet: number
+  delta: number
+}
+export interface RecalcPreview {
+  rows: RecalcRow[]
+  months: number
+  total: number
+  absTotal: number
+  threshold: number
+  requiresSuperadmin: boolean
+}
+export interface RecalcResult {
+  applied: boolean
+  idempotent: boolean
+  total: number
+  entries: number
+}
+export interface DiscountCreateBody {
+  contractId: string
+  percent: number
+  periods: string[]
+  kind: DiscountKind
+  reason: string
 }
 
 export type DiscountKind = 'sibling' | 'staff_child' | 'achievement' | 'social' | 'other'
@@ -214,6 +328,35 @@ export const financeApi = {
     getPage<LedgerRow>(`/finance/students/${studentId}/ledger`, params),
   contracts: (params: { studentId?: string; status?: ContractStatus; academicYearId?: string }) =>
     getPage<FinanceContract>('/finance/contracts', { limit: 100, ...params }),
+  contractList: (params: ContractListParams = {}) =>
+    getPage<ContractListItem>('/finance/contracts', params),
+  contract: (id: string) => getData<ContractDetail>(`/finance/contracts/${id}`),
+  createContract: (body: ContractCreateBody) =>
+    sendData<ContractCreateResult>('post', '/finance/contracts', body),
+  activateContract: (id: string) =>
+    sendData<ContractActivateResult>('post', `/finance/contracts/${id}/activate`),
+  cancelContract: (id: string, reason: string) =>
+    sendData<ContractListItem>('post', `/finance/contracts/${id}/cancel`, { reason }),
+  terminateContract: (id: string, body: { endDate?: string; reason: string }) =>
+    sendData<ContractListItem & NeedsRecalc>('post', `/finance/contracts/${id}/terminate`, body),
+  createAmendment: (
+    id: string,
+    body: { effectiveFrom: string; monthlyAmount: number; reason: string },
+  ) =>
+    sendData<ContractAmendment & NeedsRecalc>('post', `/finance/contracts/${id}/amendments`, body),
+  recalcPreview: (id: string) => getData<RecalcPreview>(`/finance/contracts/${id}/recalc`),
+  recalcConfirm: (id: string, body: { idempotencyKey: string; expectedTotal: number }) =>
+    sendData<RecalcResult>('post', `/finance/contracts/${id}/recalc/confirm`, body),
+  createDiscount: (body: DiscountCreateBody) =>
+    sendData<FinanceDiscount & NeedsRecalc>('post', '/finance/discounts', body),
+  revokeDiscount: (id: string, reason: string) =>
+    sendData<FinanceDiscount & NeedsRecalc>('post', `/finance/discounts/${id}/revoke`, { reason }),
+  feePlans: (
+    params: { academicYearId?: string; isActive?: boolean; page?: number; limit?: number } = {},
+  ) => getPage<FeePlan>('/finance/fee-plans', { limit: 100, ...params }),
+  createFeePlan: (body: FeePlanBody) => sendData<FeePlan>('post', '/finance/fee-plans', body),
+  updateFeePlan: (id: string, body: FeePlanBody) =>
+    sendData<FeePlan>('patch', `/finance/fee-plans/${id}`, body),
   discounts: (params: { studentId?: string; contractId?: string }) =>
     getPage<FinanceDiscount>('/finance/discounts', { limit: 100, ...params }),
   createPayment: (body: PaymentBody) => sendData<CashResult>('post', '/finance/payments', body),

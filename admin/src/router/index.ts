@@ -99,6 +99,36 @@ const router = createRouter({
           },
         },
         {
+          path: 'finance/contracts',
+          name: 'finance-contracts',
+          component: () => import('@/views/finance/ContractsView.vue'),
+          meta: {
+            permission: PERMISSIONS.FINANCE_VIEW,
+            financeModule: true,
+            titleKey: 'finance.contracts.title',
+          },
+        },
+        {
+          path: 'finance/contracts/:id',
+          name: 'finance-contract',
+          component: () => import('@/views/finance/ContractView.vue'),
+          meta: {
+            permission: PERMISSIONS.FINANCE_VIEW,
+            financeModule: true,
+            titleKey: 'finance.contracts.pageTitle',
+          },
+        },
+        {
+          path: 'finance/fee-plans',
+          name: 'finance-fee-plans',
+          component: () => import('@/views/finance/FeePlansView.vue'),
+          meta: {
+            anyPermission: [PERMISSIONS.FINANCE_VIEW, PERMISSIONS.FINANCE_MANAGE],
+            financeModule: true,
+            titleKey: 'finance.plans.title',
+          },
+        },
+        {
           path: 'exams/questions',
           name: 'exam-questions',
           component: () => import('@/views/exams/ExamSubjectsView.vue'),

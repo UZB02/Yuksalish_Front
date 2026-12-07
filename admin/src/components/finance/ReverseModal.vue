@@ -97,7 +97,7 @@ async function onSubmit() {
     </form>
     <template #footer>
       <BaseButton variant="secondary" :disabled="submitting" @click="emit('close')">
-        {{ t('common.cancel') }}
+        {{ t('common.close') }}
       </BaseButton>
       <BaseButton
         variant="danger"

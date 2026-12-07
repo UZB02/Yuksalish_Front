@@ -32,6 +32,8 @@ import {
   UserRoundCheck,
   HeartHandshake,
   Wallet,
+  FileText,
+  Tags,
 } from 'lucide-vue-next'
 import type { Role } from '@/api/types'
 import type { FeatureKey } from '@/stores/features'
@@ -314,7 +316,24 @@ export const NAV_ITEMS: NavItem[] = [
     icon: Wallet,
     anyPermission: [...FINANCE_PERMISSIONS],
     financeModule: true,
-    activePrefixes: ['/finance'],
+    activePrefixes: ['/finance/cash', '/finance/students'],
+  },
+  {
+    name: 'finance-contracts',
+    group: 'finance',
+    labelKey: 'nav.financeContracts',
+    icon: FileText,
+    permission: PERMISSIONS.FINANCE_VIEW,
+    financeModule: true,
+    activePrefixes: ['/finance/contracts'],
+  },
+  {
+    name: 'finance-fee-plans',
+    group: 'finance',
+    labelKey: 'nav.financeFeePlans',
+    icon: Tags,
+    anyPermission: [PERMISSIONS.FINANCE_VIEW, PERMISSIONS.FINANCE_MANAGE],
+    financeModule: true,
   },
   {
     name: 'superadmins',
@@ -353,6 +372,8 @@ export const NAV_DISPLAY_ORDER: string[] = [
   'exam-questions',
   'exam-sessions',
   'finance-cash',
+  'finance-contracts',
+  'finance-fee-plans',
   'subjects',
   'behavior-types',
   'attendance-statuses',

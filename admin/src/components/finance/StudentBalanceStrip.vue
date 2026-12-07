@@ -14,7 +14,12 @@ const props = defineProps<{
   contract: FinanceContract | null
   /** Joriy oyda faol chegirma foizi (0 = chegirmasiz) */
   discountPercent: number
+  /** Shartnomada "qayta hisob kutilmoqda" belgisi bor */
+  recalcPending?: boolean
+  /** finance.approve: "Ko'rib chiqish" tugmasi */
+  canReview?: boolean
 }>()
+const emit = defineEmits<{ review: [] }>()
 const { t } = useI18n()
 
 const overdue = computed(
@@ -64,12 +69,26 @@ const percent = computed(() =>
       <p class="mt-1 text-2xl font-semibold tabular-nums text-fg">
         {{ contract ? formatSom(contract.monthlyAmount) : '—' }}
       </p>
-      <p class="mt-1.5 min-h-5 text-xs text-fg-muted">
-        {{
-          discountPercent > 0
-            ? t('finance.student.discountLine', { p: discountPercent })
-            : t('finance.student.noDiscount')
-        }}
+      <p class="mt-1.5 flex min-h-5 flex-wrap items-center gap-x-2 gap-y-1 text-xs text-fg-muted">
+        <span>
+          {{
+            discountPercent > 0
+              ? t('finance.student.discountLine', { p: discountPercent })
+              : t('finance.student.noDiscount')
+          }}
+        </span>
+        <BaseBadge v-if="recalcPending" tone="warning" data-testid="strip-recalc-pending">
+          {{ t('finance.recalc.pendingBadge') }}
+        </BaseBadge>
+        <button
+          v-if="recalcPending && canReview"
+          type="button"
+          class="font-medium text-primary-700 underline-offset-2 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary-500"
+          data-testid="strip-recalc-review"
+          @click="emit('review')"
+        >
+          {{ t('finance.recalc.review') }}
+        </button>
       </p>
     </div>
     <div class="p-4">

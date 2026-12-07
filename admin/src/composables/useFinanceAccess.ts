@@ -22,7 +22,7 @@ export interface ReversibleEntry {
  * Backend 403 ni baribir tekshiradi: bu yerda faqat ortiqcha tugmalar yashiriladi.
  */
 export function useFinanceAccess() {
-  const { can, user } = usePermission()
+  const { can, user, isSuperadmin } = usePermission()
   const needsSchool = useNeedsSchool()
   const settings = useFinanceSettingsStore()
 
@@ -34,9 +34,17 @@ export function useFinanceAccess() {
   const canCash = computed(() => can('finance.cash'))
   const canApprove = computed(() => can('finance.approve'))
   const canReports = computed(() => can('finance.reports'))
+  const canManageRaw = computed(() => can('finance.manage'))
+  const superadmin = computed(() => isSuperadmin())
 
   const canSearch = computed(() => canCash.value || canView.value)
   const canDaily = computed(() => canCash.value || canReports.value)
+  /** Tarif/shartnoma/kelishuv yozish (finance.manage) */
+  const canManage = computed(() => canManageRaw.value && !writeBlocked.value)
+  /** Chegirma berish/bekor qilish: FAQAT superadmin */
+  const canDiscount = computed(() => superadmin.value && !writeBlocked.value)
+  /** Qayta hisobni ko'rish/tasdiqlash (finance.approve; superadmin ham) */
+  const canRecalc = computed(() => canApprove.value && !writeBlocked.value)
   const canPay = computed(() => canCash.value && !writeBlocked.value)
   const canRefund = computed(() => canApprove.value && !writeBlocked.value)
   const canCloseDay = computed(
@@ -67,6 +75,11 @@ export function useFinanceAccess() {
     canCash,
     canApprove,
     canReports,
+    canManageRaw,
+    canManage,
+    canDiscount,
+    canRecalc,
+    isSuperadmin: superadmin,
     canSearch,
     canDaily,
     canPay,

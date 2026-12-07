@@ -68,3 +68,72 @@ describe('Moliya marshrutlari va menyu bandi', () => {
     expect(go('finance-cash', ctx('teacher', ['attendance.take']))).toEqual({ name: 'forbidden' })
   })
 })
+
+describe('Moliya F3.2 marshrutlari: Shartnomalar va Tariflar', () => {
+  const navOf = (name: string) => NAV_ITEMS.find((i) => i.name === name)!
+
+  it('meta: shartnomalar va shartnoma sahifasi — finance.view; tariflar — view yoki manage', () => {
+    expect(metaOf('finance-contracts').permission).toBe('finance.view')
+    expect(metaOf('finance-contract').permission).toBe('finance.view')
+    expect(metaOf('finance-fee-plans').anyPermission).toEqual(['finance.view', 'finance.manage'])
+    for (const n of ['finance-contracts', 'finance-contract', 'finance-fee-plans'])
+      expect(metaOf(n).financeModule, n).toBe(true)
+  })
+
+  it('finance.view: shartnomalar va tariflar ochiladi', () => {
+    const c = ctx('school_admin', ['finance.view'])
+    expect(go('finance-contracts', c)).toBe(true)
+    expect(go('finance-contract', c)).toBe(true)
+    expect(go('finance-fee-plans', c)).toBe(true)
+  })
+
+  it('finance.manage (view yo`q): tariflar ochiladi, shartnomalar yopiq', () => {
+    const c = ctx('school_admin', ['finance.manage'])
+    expect(go('finance-fee-plans', c)).toBe(true)
+    expect(go('finance-contracts', c)).toEqual({ name: 'forbidden' })
+    expect(go('finance-contract', c)).toEqual({ name: 'forbidden' })
+  })
+
+  it('faqat kassir (finance.cash) yoki hisobot egasi: yangi sahifalar yopiq', () => {
+    for (const p of ['finance.cash', 'finance.reports', 'finance.approve']) {
+      const c = ctx('school_admin', [p])
+      for (const n of ['finance-contracts', 'finance-contract', 'finance-fee-plans'])
+        expect(go(n, c), `${p} ${n}`).toEqual({ name: 'forbidden' })
+    }
+  })
+
+  it('maktabda finance.enabled=false: yopiq; kirmagan — login ga; teacher — yopiq', () => {
+    const off = ctx('school_admin', ['finance.view', 'finance.manage'], false)
+    for (const n of ['finance-contracts', 'finance-contract', 'finance-fee-plans'])
+      expect(go(n, off), n).toEqual({ name: 'forbidden' })
+    expect(go('finance-contracts', ctx(null))).toMatchObject({ name: 'login' })
+    expect(go('finance-fee-plans', ctx('teacher', ['attendance.take']))).toEqual({
+      name: 'forbidden',
+    })
+  })
+
+  it('superadmin: moliya o`chiq bo`lsa ham ochiladi', () => {
+    const c = ctx('superadmin', [], false)
+    for (const n of ['finance-contracts', 'finance-contract', 'finance-fee-plans'])
+      expect(go(n, c), n).toBe(true)
+  })
+
+  it('menyu: Shartnomalar (view) va Tariflar (view|manage), moliya o`chiq bo`lsa yashirin', () => {
+    expect(canAccess(ctx('school_admin', ['finance.view']), navOf('finance-contracts'))).toBe(true)
+    expect(canAccess(ctx('school_admin', ['finance.manage']), navOf('finance-contracts'))).toBe(
+      false,
+    )
+    expect(canAccess(ctx('school_admin', ['finance.manage']), navOf('finance-fee-plans'))).toBe(
+      true,
+    )
+    expect(canAccess(ctx('school_admin', ['finance.cash']), navOf('finance-fee-plans'))).toBe(false)
+    const off = ctx('school_admin', ['finance.view'], false)
+    expect(canAccess(off, navOf('finance-contracts'))).toBe(false)
+    expect(canAccess(off, navOf('finance-fee-plans'))).toBe(false)
+  })
+
+  it('Kassa bandi /finance/contracts da faol bo`lib qolmaydi', () => {
+    expect(navOf('finance-cash').activePrefixes).not.toContain('/finance')
+    expect(navOf('finance-contracts').activePrefixes).toContain('/finance/contracts')
+  })
+})

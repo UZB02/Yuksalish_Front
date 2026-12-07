@@ -10,6 +10,7 @@ import FinanceNotices from '@/components/finance/FinanceNotices.vue'
 import LedgerTable from '@/components/finance/LedgerTable.vue'
 import MonthsStrip from '@/components/finance/MonthsStrip.vue'
 import MonthsTable from '@/components/finance/MonthsTable.vue'
+import RecalcModal from '@/components/finance/RecalcModal.vue'
 import RefundModal from '@/components/finance/RefundModal.vue'
 import ReverseModal from '@/components/finance/ReverseModal.vue'
 import StudentBalanceStrip from '@/components/finance/StudentBalanceStrip.vue'
@@ -20,6 +21,7 @@ import EmptyState from '@/components/ui/EmptyState.vue'
 import Skeleton from '@/components/ui/Skeleton.vue'
 import { useFinanceAccess } from '@/composables/useFinanceAccess'
 import { usePermission } from '@/composables/usePermission'
+import { useRecalcPrompt } from '@/composables/useRecalcPrompt'
 import { useReceiptPrint } from '@/composables/useReceiptPrint'
 import { useStudentFinance } from '@/composables/useStudentFinance'
 import { useToast } from '@/composables/useToast'
@@ -40,6 +42,7 @@ const { print } = useReceiptPrint()
 
 const studentId = computed(() => String(route.params.id))
 const sf = useStudentFinance(studentId)
+const recalc = useRecalcPrompt(() => reload())
 
 type Tab = 'ledger' | 'months' | 'discounts'
 const TABS: Tab[] = ['ledger', 'months', 'discounts']
@@ -60,10 +63,17 @@ const discountPercent = computed(() =>
     .reduce((s, d) => s + d.percent, 0),
 )
 
-const displayName = computed(() => sf.student.value?.fullName ?? t('finance.student.unknown'))
+// students.view bo'lmasa ism/sinf shartnoma javobidan (finance.view bilan keladi)
+const displayName = computed(
+  () =>
+    sf.student.value?.fullName ||
+    contract.value?.student?.fullName ||
+    t('finance.student.unknown'),
+)
 const subtitle = computed(() => {
   const parts: string[] = []
-  if (sf.student.value?.class?.name) parts.push(sf.student.value.class.name)
+  const cls = sf.student.value?.class?.name ?? contract.value?.student?.className
+  if (cls) parts.push(cls)
   if (contract.value) parts.push(t('finance.student.contractNo', { no: contract.value.number }))
   if (payerName.value) parts.push(t('finance.student.payer', { name: payerName.value }))
   return parts.join(' · ')
@@ -278,6 +288,9 @@ function onTabKey(e: KeyboardEvent) {
             :months="sf.months.value"
             :contract="contract"
             :discount-percent="discountPercent"
+            :recalc-pending="!!contract?.recalcPendingAt"
+            :can-review="access.canRecalc.value"
+            @review="contract && recalc.review(contract)"
           />
 
           <section class="rounded-xl border border-border bg-surface p-4 shadow-card">
@@ -363,6 +376,13 @@ function onTabKey(e: KeyboardEvent) {
                       </dd>
                     </div>
                   </dl>
+                  <RouterLink
+                    :to="{ name: 'finance-contract', params: { id: contract.id } }"
+                    class="mt-3 inline-block text-sm font-medium text-primary-700 hover:underline"
+                    data-testid="open-contract"
+                  >
+                    {{ t('finance.student.openContract') }}
+                  </RouterLink>
                 </template>
                 <p v-else class="text-sm text-fg-muted">{{ t('finance.student.noContract') }}</p>
               </section>
@@ -386,6 +406,15 @@ function onTabKey(e: KeyboardEvent) {
       :submit="doReverse"
       @close="reverseTarget = null"
       @done="afterReverse"
+    />
+    <RecalcModal
+      v-if="recalc.target.value"
+      :open="recalc.open.value"
+      :contract-id="recalc.target.value.id"
+      :contract-number="recalc.target.value.number"
+      :pending="recalc.target.value.pending"
+      @close="recalc.close()"
+      @done="recalc.onDone()"
     />
     <RefundModal
       :open="refundOpen"

@@ -192,6 +192,7 @@ async function mountCard(
     history: createMemoryHistory(),
     routes: [
       { path: '/finance/cash', name: 'finance-cash', component: empty },
+      { path: '/finance/contracts/:id', name: 'finance-contract', component: empty },
       { path: '/finance/students/:id', name: 'finance-student', component: StudentFinanceView },
       { path: '/students/:id', name: 'student-profile', component: empty },
     ],

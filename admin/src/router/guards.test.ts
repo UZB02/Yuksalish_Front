@@ -138,6 +138,8 @@ describe('2-bosqich marshrutlari', () => {
       'substitutions',
       'parents',
       'finance-cash',
+      'finance-contracts',
+      'finance-fee-plans',
       'superadmins',
     ])
     expect(names(ctx('teacher', ['students.view']))).toEqual([
