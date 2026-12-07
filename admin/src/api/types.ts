@@ -12,6 +12,9 @@ export type ErrorCode =
   | 'BAD_GATEWAY'
   | 'SERVICE_UNAVAILABLE'
   | 'NETWORK'
+  | 'PROBABLE_DUPLICATE'
+  | 'CASH_DAY_CLOSED'
+  | 'REFUND_EXCEEDS_ADVANCE'
 
 export interface ApiMeta {
   page: number
@@ -2923,6 +2926,15 @@ export interface ParentImportResult {
 }
 
 // ---- Ota-ona kabineti sozlamalari ----
+/** Moliya sozlamasi (faqat kerakli maydonlar; yozish faqat superadmin) */
+export interface FinanceSettings {
+  enabled: boolean
+  dueDay: number
+  /** Shundan katta storno/refund uchun ikki kishi qoidasi (so'm) */
+  twoPersonThreshold: number
+  cashDayClosing: boolean
+}
+
 export type GradeNotifyMode = 'digest' | 'instant' | 'low_instant' | 'off'
 export type AbsenceNotifyMode = 'immediate' | 'delayed' | 'end_of_day' | 'off'
 

@@ -12,6 +12,7 @@ import { useAuthStore } from '@/stores/auth'
 import { useBrandingStore } from '@/stores/branding'
 import { useExamAssignmentsStore } from '@/stores/examAssignments'
 import { useFeaturesStore } from '@/stores/features'
+import { useFinanceSettingsStore } from '@/stores/financeSettings'
 import { useUiStore } from '@/stores/ui'
 import SidebarNavLink from './SidebarNavLink.vue'
 
@@ -20,6 +21,8 @@ const auth = useAuthStore()
 const ui = useUiStore()
 const branding = useBrandingStore()
 const features = useFeaturesStore()
+// Moliya moduli (finance.enabled): o'chiq maktabda band yashirin (superadmin izoh bilan ko'radi)
+const finance = useFinanceSettingsStore()
 const route = useRoute()
 const router = useRouter()
 // O'qituvchi uchun "Imtihonlar" nishoni: modul yoqilgan bo'lsa va sahifa almashganda yangilanadi
@@ -44,6 +47,7 @@ const items = computed(() =>
         hasRole: auth.hasRole,
         hasPermission: auth.hasPermission,
         isFeatureEnabled: features.isEnabled,
+        isFinanceEnabled: () => finance.enabled,
       },
       i,
     ),

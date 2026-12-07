@@ -1,0 +1,234 @@
+import { http, getData, getPage, sendData } from './http'
+import type { Paginated } from './types'
+
+/** Moliya (/api/v1/finance). Pul = butun so'm. Qoldiq: musbat = qarz, manfiy = avans. */
+export type PayMethod = 'cash' | 'card_terminal' | 'bank'
+export type LedgerType =
+  'charge' | 'discount' | 'payment' | 'refund' | 'adjustment' | 'opening_balance' | 'reversal'
+export type LedgerMethod = PayMethod | 'click' | 'payme' | 'transfer'
+
+export interface FinanceStudentHit {
+  studentId: string
+  fullName: string
+  className: string
+  /** musbat = qarz, manfiy = avans */
+  balance: number
+  activeContract: {
+    id: string
+    number: string
+    monthlyAmount: number
+    /** Joriy oy uchun chegirma foizi (0..100) */
+    discountPercent: number
+  } | null
+}
+
+export interface FinanceBalance {
+  studentId: string
+  balance: number
+  lastEntryId: string | null
+  updatedAt: string | null
+}
+
+export interface LedgerEntry {
+  id: string
+  studentId: string
+  contractId: string | null
+  type: LedgerType
+  /** Ishorali: qarz oshirsa musbat (hisoblash), to'lov manfiy */
+  amount: number
+  period: string | null
+  method: LedgerMethod | null
+  receiptNo: string | null
+  idempotencyKey: string | null
+  reversesId: string | null
+  reversedById: string | null
+  reversed: boolean
+  note: string | null
+  createdBy: string | null
+  actorType: 'user' | 'system'
+  actorRole: 'superadmin' | 'school_admin' | null
+  businessDate: string | null
+  createdAt: string
+}
+
+export interface LedgerRow extends LedgerEntry {
+  /** Shu yozuvdan keyingi qoldiq */
+  balanceAfter: number
+  createdByName: string | null
+}
+
+/** POST /payments, /refunds javobi: yozuv + joriy qoldiq */
+export interface CashResult extends LedgerEntry {
+  balance: number
+}
+
+export type MonthStatus = 'paid' | 'partial' | 'debt' | 'current' | 'future' | 'none'
+export interface MonthRow {
+  period: string
+  due: number
+  paid: number
+  status: MonthStatus
+  dueDate: string
+}
+export interface StudentMonths {
+  contractId: string | null
+  months: MonthRow[]
+  opening: { due: number; paid: number } | null
+  advance: number
+  balance: number
+}
+
+export type ContractStatus = 'draft' | 'active' | 'terminated' | 'cancelled'
+export interface FinanceContract {
+  id: string
+  studentId: string
+  academicYearId: string
+  number: string
+  feePlanId: string | null
+  monthlyAmount: number
+  startDate: string
+  endDate: string | null
+  startPeriod: string
+  endPeriod: string | null
+  status: ContractStatus
+  payerLinkId: string | null
+  signedAt: string | null
+  terminatedAt: string | null
+  terminationReason: string | null
+  createdAt: string
+}
+
+export type DiscountKind = 'sibling' | 'staff_child' | 'achievement' | 'social' | 'other'
+export interface FinanceDiscount {
+  id: string
+  contractId: string
+  studentId: string
+  percent: number
+  periods: string[]
+  kind: DiscountKind
+  reason: string
+  status: 'active' | 'revoked'
+  approvedBy: string | null
+  revokedBy: string | null
+  revokedAt: string | null
+  revokeReason: string | null
+  createdAt: string
+}
+
+export interface CashDay {
+  id: string
+  cashierId: string
+  date: string
+  status: 'open' | 'closed'
+  cashIn: number
+  cashOut: number
+  entryCount: number
+  expectedCash: number
+  countedCash: number | null
+  diff: number | null
+  note: string | null
+  closedAt: string | null
+  closedBy: string | null
+  reopenedAt: string | null
+  reopenedBy: string | null
+  reopenReason: string | null
+  version: number
+}
+
+interface Bucket {
+  count: number
+  sum: number
+}
+export interface DailyTotals {
+  payments: Bucket
+  reversals: Bucket & { paymentsSum: number; refundsSum: number }
+  refunds: Bucket
+  /** Pul kirimi - chiqimi */
+  net: number
+}
+export interface DailyCashier {
+  cashierId: string
+  cashierName: string | null
+  methods: ({ method: string } & DailyTotals)[]
+  total: DailyTotals
+  cashDay: {
+    id: string
+    status: 'open' | 'closed'
+    expectedCash: number
+    expectedCashAtClose: number | null
+    countedCash: number | null
+    diff: number | null
+  } | null
+}
+export interface DailyPayment {
+  id: string
+  type: 'payment' | 'refund'
+  receiptNo: string | null
+  time: string
+  method: string | null
+  /** Modul (musbat) */
+  amount: number
+  studentId: string
+  studentName: string | null
+  reversed: boolean
+  createdBy: string | null
+  createdByName: string | null
+}
+export interface DailyReport {
+  date: string
+  cashiers: DailyCashier[]
+  total: DailyTotals
+  payments: DailyPayment[]
+  paymentsTruncated: boolean
+}
+
+export interface PaymentBody {
+  studentId: string
+  amount: number
+  method: PayMethod
+  idempotencyKey: string
+  note?: string
+  confirmDuplicate?: boolean
+}
+export interface RefundBody {
+  studentId: string
+  amount: number
+  method: PayMethod
+  reason: string
+  idempotencyKey: string
+}
+export interface CashDayCloseBody {
+  date?: string
+  countedCash: number
+  note?: string
+}
+
+export const financeApi = {
+  /** Kassa qidiruvi: ism/sinf, ko'pi bilan 10 */
+  search: (q: string, limit = 10) =>
+    getData<FinanceStudentHit[]>('/finance/students/search', { q, limit }),
+  balance: (studentId: string) => getData<FinanceBalance>(`/finance/students/${studentId}/balance`),
+  months: (studentId: string, academicYearId?: string) =>
+    getData<StudentMonths>(`/finance/students/${studentId}/months`, { academicYearId }),
+  ledger: (studentId: string, params: { page?: number; limit?: number } = {}) =>
+    getPage<LedgerRow>(`/finance/students/${studentId}/ledger`, params),
+  contracts: (params: { studentId?: string; status?: ContractStatus; academicYearId?: string }) =>
+    getPage<FinanceContract>('/finance/contracts', { limit: 100, ...params }),
+  discounts: (params: { studentId?: string; contractId?: string }) =>
+    getPage<FinanceDiscount>('/finance/discounts', { limit: 100, ...params }),
+  createPayment: (body: PaymentBody) => sendData<CashResult>('post', '/finance/payments', body),
+  reverseEntry: (entryId: string, reason: string) =>
+    sendData<LedgerEntry>('post', `/finance/entries/${entryId}/reverse`, { reason }),
+  createRefund: (body: RefundBody) => sendData<CashResult>('post', '/finance/refunds', body),
+  /** Kvitansiya PDF (blob) */
+  async receiptPdf(entryId: string): Promise<Blob> {
+    const res = await http.get<Blob>(`/finance/receipts/${entryId}.pdf`, { responseType: 'blob' })
+    return res.data
+  },
+  cashDays: (params: { date?: string; cashierId?: string; page?: number; limit?: number } = {}) =>
+    getPage<CashDay>('/finance/cash-days', params) as Promise<Paginated<CashDay>>,
+  closeCashDay: (body: CashDayCloseBody) =>
+    sendData<CashDay>('post', '/finance/cash-days/close', body),
+  dailyReport: (params: { date?: string; cashierId?: string } = {}) =>
+    getData<DailyReport>('/finance/reports/daily', params),
+}

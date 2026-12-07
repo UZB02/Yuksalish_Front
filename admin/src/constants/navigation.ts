@@ -31,13 +31,22 @@ import {
   Crown,
   UserRoundCheck,
   HeartHandshake,
+  Wallet,
 } from 'lucide-vue-next'
 import type { Role } from '@/api/types'
 import type { FeatureKey } from '@/stores/features'
-import { PERMISSIONS } from './permissions'
+import { FINANCE_PERMISSIONS, PERMISSIONS } from './permissions'
 
 export type NavGroupKey =
-  'myWork' | 'academic' | 'grading' | 'attendance' | 'exams' | 'results' | 'reference' | 'system'
+  | 'myWork'
+  | 'academic'
+  | 'grading'
+  | 'attendance'
+  | 'exams'
+  | 'finance'
+  | 'results'
+  | 'reference'
+  | 'system'
 
 export interface NavGroup {
   key: NavGroupKey
@@ -52,6 +61,7 @@ export const NAV_GROUPS: NavGroup[] = [
   { key: 'grading', labelKey: 'nav.groups.grading', icon: ClipboardCheck },
   { key: 'attendance', labelKey: 'nav.groups.attendance', icon: CalendarCheck },
   { key: 'exams', labelKey: 'nav.groups.exams', icon: ClipboardList },
+  { key: 'finance', labelKey: 'nav.groups.finance', icon: Wallet },
   { key: 'results', labelKey: 'nav.groups.results', icon: Trophy },
   { key: 'reference', labelKey: 'nav.groups.reference', icon: Library },
   { key: 'system', labelKey: 'nav.groups.system', icon: Settings2 },
@@ -73,6 +83,8 @@ export interface NavItem {
   feature?: FeatureKey
   /** Faqat o'qituvchi uchun qo'shimcha shart (masalan, o'z testlarini yaratish yoqilgan) */
   teacherFeature?: FeatureKey
+  /** Moliya moduli: maktabda finance.enabled bo'lishi shart (superadmin bundan mustasno, izoh bilan ko'rinadi) */
+  financeModule?: boolean
 }
 
 export const NAV_ITEMS: NavItem[] = [
@@ -296,6 +308,15 @@ export const NAV_ITEMS: NavItem[] = [
     permission: PERMISSIONS.PARENTS_MANAGE,
   },
   {
+    name: 'finance-cash',
+    group: 'finance',
+    labelKey: 'nav.financeCash',
+    icon: Wallet,
+    anyPermission: [...FINANCE_PERMISSIONS],
+    financeModule: true,
+    activePrefixes: ['/finance'],
+  },
+  {
     name: 'superadmins',
     group: 'system',
     labelKey: 'nav.superadmins',
@@ -331,6 +352,7 @@ export const NAV_DISPLAY_ORDER: string[] = [
   'exam-tasks',
   'exam-questions',
   'exam-sessions',
+  'finance-cash',
   'subjects',
   'behavior-types',
   'attendance-statuses',

@@ -4,6 +4,7 @@ import { NAV_ITEMS } from '@/constants/navigation'
 import { useAuthStore } from '@/stores/auth'
 import { useBrandingStore } from '@/stores/branding'
 import { useFeaturesStore, type FeatureKey } from '@/stores/features'
+import { useFinanceSettingsStore } from '@/stores/financeSettings'
 import { i18n } from '@/i18n'
 
 declare module 'vue-router' {
@@ -26,6 +27,8 @@ declare module 'vue-router' {
     feature?: FeatureKey
     /** Faqat o'qituvchi roli uchun qo'shimcha shart (masalan, 'teacherQuizzes': o'z testlarini yaratish yoqilgan) */
     teacherFeature?: FeatureKey
+    /** Moliya moduli maktab uchun yoqilgan bo'lishi shart (superadmin: o'chiq bo'lsa ham kiradi, sahifa izoh beradi) */
+    financeModule?: boolean
   }
 }
 
@@ -38,14 +41,21 @@ export interface AccessContext {
   hasPermission: (permission?: string) => boolean
   /** Modul (feature flag) joriy maktab uchun yoqilganmi. Berilmasa, feature talab qilgan sahifalar yopiq. */
   isFeatureEnabled?: (feature: FeatureKey) => boolean
+  /** Moliya moduli (finance.enabled) joriy maktab uchun yoqilganmi */
+  isFinanceEnabled?: () => boolean
 }
 
 export function canAccess(
-  ctx: Pick<AccessContext, 'hasRole' | 'hasPermission' | 'isFeatureEnabled'>,
-  meta: Pick<RouteMeta, 'roles' | 'permission' | 'anyPermission' | 'feature' | 'teacherFeature'>,
+  ctx: Pick<AccessContext, 'hasRole' | 'hasPermission' | 'isFeatureEnabled' | 'isFinanceEnabled'>,
+  meta: Pick<
+    RouteMeta,
+    'roles' | 'permission' | 'anyPermission' | 'feature' | 'teacherFeature' | 'financeModule'
+  >,
 ): boolean {
   if (!ctx.hasRole(meta.roles) || !ctx.hasPermission(meta.permission)) return false
   if (meta.feature && !ctx.isFeatureEnabled?.(meta.feature)) return false
+  // Moliya: o'chiq maktabda yopiq; superadmin o'qiy oladi (sahifa moliya o'chiqligini izohlaydi)
+  if (meta.financeModule && !ctx.hasRole(['superadmin']) && !ctx.isFinanceEnabled?.()) return false
   // O'qituvchi roli uchun qo'shimcha modul sharti (superadmin/ma'muriyatga ta'sir qilmaydi)
   if (
     meta.teacherFeature &&
@@ -125,12 +135,14 @@ export function resolveAccess(
 export function accessContext(): AccessContext {
   const auth = useAuthStore()
   const features = useFeaturesStore()
+  const finance = useFinanceSettingsStore()
   return {
     isAuthenticated: auth.isAuthenticated,
     networkError: auth.networkError,
     hasRole: auth.hasRole,
     hasPermission: auth.hasPermission,
     isFeatureEnabled: features.isEnabled,
+    isFinanceEnabled: () => finance.enabled,
   }
 }
 
@@ -141,6 +153,7 @@ export function installGuards(router: Router) {
     if (!auth.initialized) await auth.init()
     // Modul darvozasi: sahifa feature talab qilsa, joriy maktab sozlamasi avval yuklanadi
     if (auth.isAuthenticated && to.meta.feature) await useFeaturesStore().load()
+    if (auth.isAuthenticated && to.meta.financeModule) await useFinanceSettingsStore().load()
     return resolveAccess(to, accessContext())
   })
 

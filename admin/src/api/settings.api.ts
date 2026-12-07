@@ -3,6 +3,7 @@ import type {
   ApiSuccess,
   AttendanceSettings,
   ExamsSettings,
+  FinanceSettings,
   ParentsSettings,
   PublicSettings,
   RatingSettings,
@@ -16,7 +17,15 @@ import type {
 } from './types'
 
 export type SettingsKind =
-  'scoring' | 'rating' | 'public' | 'attendance' | 'timetable' | 'telegram' | 'exams' | 'parents'
+  | 'scoring'
+  | 'rating'
+  | 'public'
+  | 'attendance'
+  | 'timetable'
+  | 'telegram'
+  | 'exams'
+  | 'parents'
+  | 'finance'
 
 interface SettingsMap {
   scoring: ScoringSettings
@@ -27,6 +36,7 @@ interface SettingsMap {
   telegram: TelegramMessageSettings
   exams: ExamsSettings
   parents: ParentsSettings
+  finance: FinanceSettings
 }
 
 export const settingsApi = {

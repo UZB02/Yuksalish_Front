@@ -1,5 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import { PERMISSIONS } from '@/constants/permissions'
+import { FINANCE_PERMISSIONS, PERMISSIONS } from '@/constants/permissions'
 import { installGuards } from './guards'
 import { installChunkErrorGuard } from './chunkReload'
 
@@ -73,6 +73,30 @@ const router = createRouter({
           name: 'school-admins',
           component: () => import('@/views/school-admins/SchoolAdminsView.vue'),
           meta: { roles: ['superadmin'], titleKey: 'nav.schoolAdmins' },
+        },
+        {
+          path: 'finance',
+          redirect: { name: 'finance-cash' },
+        },
+        {
+          path: 'finance/cash',
+          name: 'finance-cash',
+          component: () => import('@/views/finance/CashView.vue'),
+          meta: {
+            anyPermission: [...FINANCE_PERMISSIONS],
+            financeModule: true,
+            titleKey: 'finance.cash.title',
+          },
+        },
+        {
+          path: 'finance/students/:id',
+          name: 'finance-student',
+          component: () => import('@/views/finance/StudentFinanceView.vue'),
+          meta: {
+            permission: PERMISSIONS.FINANCE_VIEW,
+            financeModule: true,
+            titleKey: 'finance.student.title',
+          },
         },
         {
           path: 'exams/questions',

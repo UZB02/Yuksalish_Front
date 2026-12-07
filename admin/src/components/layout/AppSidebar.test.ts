@@ -16,6 +16,7 @@ const OPEN_KEY = 'sidebar-open-group'
 
 const PATHS: Record<string, string> = {
   dashboard: '/dashboard',
+  'finance-cash': '/finance/cash',
   'my-classes': '/my-classes',
   'my-scores': '/my-scores',
   schools: '/schools',
@@ -206,6 +207,7 @@ describe('AppSidebar guruhlash', () => {
       `${label('academic')}: ${T.classes}, ${T.timetable}, ${T.substitutions}, ${T.students}, ${T.parents}, ${T.teachers}, ${T.academicYears}`,
       `${label('grading')}: ${T.scoring}, ${T.grading}, ${T.journal}, ${T.scoresHistory}`,
       `${label('attendance')}: ${T.attendance}, ${T.attendanceHistory}`,
+      T.financeCash,
       `${label('results')}: ${T.ratings}, ${T.reports}`,
       `${label('reference')}: ${T.subjects}, ${T.behaviorTypes}, ${T.attendanceStatuses}`,
       `${label('system')}: ${T.schools}, ${T.schoolAdmins}, ${T.settings}, ${T.audit}, ${T.superadmins}`,
@@ -379,6 +381,7 @@ describe('AppSidebar ixcham (rail) rejim', () => {
       T.scoresHistory,
       T.attendance,
       T.attendanceHistory,
+      T.financeCash,
       T.ratings,
       T.reports,
       T.subjects,
@@ -391,8 +394,8 @@ describe('AppSidebar ixcham (rail) rejim', () => {
       T.superadmins,
     ])
     for (const a of links) expect(a.attributes('title')).toBe(a.attributes('aria-label'))
-    // dashboard + 6 guruh -> 6 ta ajratgich
-    expect(w.findAll('[data-testid="nav-separator"]')).toHaveLength(6)
+    // dashboard + 7 guruh (Moliya qo`shildi) -> 7 ta ajratgich
+    expect(w.findAll('[data-testid="nav-separator"]')).toHaveLength(7)
   })
 
   it('bitta bandli guruh ham rail rejimida ikonka sifatida ko`rinadi', async () => {

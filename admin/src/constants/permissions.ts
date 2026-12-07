@@ -26,7 +26,21 @@ export const PERMISSIONS = {
   EXAMS_GRADE: 'exams.grade',
   EXAMS_RESULTS: 'exams.results',
   PARENTS_MANAGE: 'parents.manage',
+  FINANCE_VIEW: 'finance.view',
+  FINANCE_CASH: 'finance.cash',
+  FINANCE_MANAGE: 'finance.manage',
+  FINANCE_APPROVE: 'finance.approve',
+  FINANCE_REPORTS: 'finance.reports',
 } as const
+
+/** Moliya ruxsatlari. Berish: faqat superadmin (school_admin rolida; PermissionEditor allowed) */
+export const FINANCE_PERMISSIONS: readonly string[] = [
+  PERMISSIONS.FINANCE_VIEW,
+  PERMISSIONS.FINANCE_CASH,
+  PERMISSIONS.FINANCE_MANAGE,
+  PERMISSIONS.FINANCE_APPROVE,
+  PERMISSIONS.FINANCE_REPORTS,
+]
 
 /** O'qituvchida doim mavjud ruxsatlar (TZ 4.5.3): ro'yxatda bo'lmasa ham ruxsat beriladi. */
 export const TEACHER_ALWAYS: readonly string[] = ['attendance.take', 'exams.questions']
@@ -141,4 +155,10 @@ export const FALLBACK_PERMISSIONS: PermissionMeta[] = [
     roles: ['school_admin', 'teacher'],
   },
   { key: 'parents.manage', group: 'parents', label: 'parents.manage', roles: ['school_admin'] },
+  ...FINANCE_PERMISSIONS.map((key) => ({
+    key,
+    group: 'finance',
+    label: key,
+    roles: ['school_admin' as const],
+  })),
 ]

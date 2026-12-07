@@ -113,12 +113,203 @@
       "exams": "Imtihonlar",
       "results": "Natijalar",
       "reference": "Ma'lumotnomalar",
-      "system": "Tizim"
+      "system": "Tizim",
+      "finance": "Moliya"
     },
     "examSessions": "Imtihonlar",
     "examCandidates": "Nomzodlar",
     "examTasks": "Mening imtihon vazifalarim",
-    "parents": "Ota-onalar"
+    "parents": "Ota-onalar",
+    "financeCash": "Kassa"
+  },
+  "finance": {
+    "title": "Moliya",
+    "refresh": "Yangilash",
+    "needsSchool": "Moliya ma'lumotini ko'rish uchun yuqoridan maktabni tanlang.",
+    "disabled": {
+      "navBadge": "o'chiq",
+      "navTitle": "Bu maktabda Moliya moduli o'chirilgan (faqat superadmin ko'radi)",
+      "banner": "Bu maktabda Moliya moduli o'chirilgan. Ma'lumotni faqat ko'rishingiz mumkin; yozish tugmalari o'chiq."
+    },
+    "methods": {
+      "cash": "Naqd",
+      "card_terminal": "Terminal",
+      "bank": "Bank",
+      "click": "Click",
+      "payme": "Payme",
+      "transfer": "O'tkazma"
+    },
+    "types": {
+      "charge": "Hisoblash",
+      "discount": "Chegirma",
+      "payment": "To'lov",
+      "refund": "Qaytarish",
+      "adjustment": "Tuzatish",
+      "opening_balance": "Boshlang'ich qoldiq",
+      "reversal": "Storno"
+    },
+    "money": {
+      "unit": "so'm",
+      "integerOnly": "Faqat butun so'm kiriting: nuqta, vergul va kasr mumkin emas",
+      "negative": "Summa manfiy bo'lishi mumkin emas",
+      "fraction": "Kasrli summa qabul qilinmaydi: butun so'm kiriting",
+      "pasteEmpty": "Joylangan matnda summa topilmadi",
+      "min": "Summa 0 dan katta bo'lishi kerak",
+      "max": "Summa {max} so'mdan oshmasligi kerak"
+    },
+    "balance": {
+      "debt": "qarz",
+      "advance": "avans",
+      "zero": "qarz yo'q"
+    },
+    "months": {
+      "paid": "to'langan",
+      "partial": "qisman",
+      "debt": "qarz",
+      "current": "joriy",
+      "future": "kelgusi",
+      "none": "yo'q"
+    },
+    "contractStatus": {
+      "draft": "Qoralama",
+      "active": "Faol",
+      "terminated": "To'xtatilgan",
+      "cancelled": "Bekor qilingan"
+    },
+    "discountKinds": {
+      "sibling": "Aka-uka/opa-singil",
+      "staff_child": "Xodim farzandi",
+      "achievement": "Yutuq uchun",
+      "social": "Ijtimoiy",
+      "other": "Boshqa"
+    },
+    "discountStatus": {
+      "active": "Faol",
+      "revoked": "Bekor qilingan"
+    },
+    "cash": {
+      "title": "Kassa",
+      "description": "To'lov qabul qilish va bugungi tushum",
+      "dayOpen": "Kassa kuni ochiq",
+      "dayClosed": "Kassa kuni yopilgan",
+      "payTitle": "To'lov qabul qilish",
+      "searchLabel": "O'quvchini qidiring (ism yoki sinf)",
+      "searchPlaceholder": "Masalan: Karimov yoki 5-A",
+      "noResults": "Hech kim topilmadi",
+      "noContract": "Shartnoma yo'q",
+      "changeStudent": "O'quvchini almashtirish",
+      "contractLine": "Shartnoma № {no} · oyiga {amount} · chegirma {discount}%",
+      "amount": "Summa",
+      "chipDebt": "To'liq qarz",
+      "chipMonths": "{n} oy",
+      "method": "To'lov usuli",
+      "addNote": "Izoh qo'shish",
+      "note": "Izoh",
+      "notePlaceholder": "masalan: dekabr uchun",
+      "duplicateTitle": "Ehtimol takror.",
+      "duplicateText": "{name} uchun oxirgi 10 daqiqada shu summada to'lov qabul qilingan ({receipt}, {time}). Rostdan yana qabul qilasizmi?",
+      "duplicateConfirm": "Baribir qabul qilish",
+      "willReceive": "Qabul qilinadi",
+      "balanceAfter": "qoldiq",
+      "enterAmount": "Summani kiriting",
+      "submit": "To'lovni qabul qilish",
+      "retry": "Qayta urinish",
+      "retryHint": "Natija noma'lum. Qayta urinish o'sha so'rov bilan yuboriladi: ikkinchi to'lov yaratilmaydi.",
+      "receivedTitle": "{amount} so'm qabul qilindi",
+      "receiptNo": "Kvitansiya № {no}",
+      "print": "Chop etish",
+      "todayTitle": "Bugungi tushum",
+      "total": "Jami",
+      "todayEmpty": "Bugun hali to'lov yo'q",
+      "truncated": "Ro'yxat qisqartirilgan: faqat oxirgi yozuvlar ko'rsatilgan.",
+      "rowActions": "{name}: amallar",
+      "openStudent": "O'quvchi kartasi",
+      "noCashPermission": "Sizda to'lov qabul qilish ruxsati (finance.cash) yo'q.",
+      "unknownStudent": "O'quvchi",
+      "noActiveContract": "Bu o'quvchida faol shartnoma yo'q"
+    },
+    "reverse": {
+      "menu": "Storno qilish…",
+      "title": "Storno qilish",
+      "confirm": "Storno qilish",
+      "reason": "Sabab",
+      "reasonPlaceholder": "Nima uchun bekor qilinmoqda",
+      "reasonRule": "Sabab 3 dan 300 belgigacha bo'lishi kerak",
+      "done": "Storno qilindi",
+      "badge": "storno"
+    },
+    "refund": {
+      "open": "Qaytarish",
+      "title": "Avansdan qaytarish",
+      "confirm": "Qaytarish",
+      "amount": "Qaytariladigan summa",
+      "advance": "avans {amount} so'm",
+      "noAdvance": "Avans yo'q: qaytarish mumkin emas",
+      "done": "Qaytarish yozildi"
+    },
+    "closeDay": {
+      "open": "Kunni yopish",
+      "title": "Kassa kunini yopish",
+      "description": "Kassadagi naqd pulni sanab, summani kiriting.",
+      "expected": "Kutilgan naqd (jurnaldan)",
+      "counted": "Sanalgan naqd",
+      "diff": "Farq",
+      "diffZero": "farq yo'q",
+      "submit": "Yopish",
+      "confirmTitle": "Kassa kunini yopasizmi?",
+      "confirmText": "Kutilgan: {expected} so'm\nSanalgan: {counted} so'm\nFarq: {diff}\nYopilgan kunga yozuv qo'shib bo'lmaydi.",
+      "confirm": "Kunni yopish",
+      "done": "Kassa kuni yopildi"
+    },
+    "student": {
+      "title": "O'quvchi moliya kartasi",
+      "breadcrumb": "Sahifa yo'li",
+      "unknown": "O'quvchi",
+      "contractNo": "shartnoma № {no}",
+      "payer": "to'lovchi: {name}",
+      "loadFailedTitle": "Ma'lumotni yuklab bo'lmadi",
+      "openProfile": "O'quvchi profili",
+      "printLast": "Oxirgi kvitansiyani chop etish",
+      "moreActions": "Boshqa amallar",
+      "monthsTitle": "Oylar",
+      "tabs": "Moliya bo'limlari",
+      "tab": {
+        "ledger": "Jurnal",
+        "months": "Hisoblashlar",
+        "discounts": "Chegirmalar"
+      },
+      "kpiBalance": "Qoldiq",
+      "kpiMonthly": "Oylik summa",
+      "kpiNext": "Keyingi muddat",
+      "kpiYear": "Yil bo'yi to'langan",
+      "overdueMonths": "{n} oy kechikkan",
+      "discountLine": "chegirma {p}%",
+      "noDiscount": "chegirmasiz",
+      "noDue": "Qarz yo'q",
+      "opening": "Boshlang'ich qoldiq",
+      "openingShort": "Boshl.",
+      "advanceLine": "Oylarga taqsimlanmagan avans: {amount} so'm",
+      "monthsEmpty": "Hali hisoblash yo'q",
+      "discountsEmpty": "Chegirma yo'q",
+      "revokedReason": "Bekor qilish sababi: {reason}",
+      "ledgerNote": "Xato yozuv o'chirilmaydi: teskari yozuv (storno) qo'shiladi.",
+      "ledgerEmpty": "Jurnalda hali yozuv yo'q",
+      "colDate": "Sana",
+      "colAction": "Amal",
+      "colWho": "Kim",
+      "colAmount": "Summa",
+      "colBalance": "Qoldiq",
+      "colMonth": "Oy",
+      "colDue": "Hisoblangan",
+      "colPaid": "To'langan",
+      "colDeadline": "Muddat",
+      "colStatus": "Holat",
+      "system": "tizim",
+      "contractTitle": "Shartnoma",
+      "contractPeriod": "Muddat",
+      "noContract": "Faol shartnoma yo'q",
+      "payerTitle": "To'lovchi"
+    }
   },
   "theme": {
     "light": "Yorug' mavzu",
@@ -278,7 +469,10 @@
       "INTERNAL": "Serverda xatolik yuz berdi. Keyinroq urinib ko'ring.",
       "BAD_GATEWAY": "Telegram bilan bog'lanib bo'lmadi. Birozdan so'ng qayta urinib ko'ring.",
       "SERVICE_UNAVAILABLE": "Telegram bot hozircha sozlanmagan.",
-      "NETWORK": "Server bilan aloqa yo'q. Internetni tekshiring."
+      "NETWORK": "Server bilan aloqa yo'q. Internetni tekshiring.",
+      "PROBABLE_DUPLICATE": "Ehtimol takror to'lov. Tasdiqlang yoki bekor qiling.",
+      "CASH_DAY_CLOSED": "Kassa kuni yopilgan.",
+      "REFUND_EXCEEDS_ADVANCE": "Qaytariladigan summa avansdan oshib ketdi."
     }
   },
   "dashboard": {
@@ -568,7 +762,8 @@
       "subjects": "Fanlar",
       "timetable": "Dars jadvali",
       "exams": "Imtihonlar",
-      "parents": "Ota-onalar"
+      "parents": "Ota-onalar",
+      "finance": "Moliya"
     },
     "items": {
       "dashboard_view": "Boshqaruv panelini ko'rish",
@@ -595,7 +790,12 @@
       "exams_manage": "Imtihonlarni rejalashtirish va sozlash",
       "exams_grade": "Esse javoblarini tekshirish",
       "exams_results": "Imtihon natijalarini ko'rish",
-      "parents_manage": "Ota-onalar hisobi va farzandlarga bog'lashni boshqarish"
+      "parents_manage": "Ota-onalar hisobi va farzandlarga bog'lashni boshqarish",
+      "finance_view": "Moliya: qoldiq va tarixni ko'rish",
+      "finance_cash": "Moliya: to'lov qabul qilish (kassa)",
+      "finance_manage": "Moliya: tarif, shartnoma va hisoblashni boshqarish",
+      "finance_approve": "Moliya: tasdiqlash (qaytarish, boshqalarning to'lovini storno)",
+      "finance_reports": "Moliya: hisobotlar"
     }
   },
   "resetPassword": {
@@ -3064,7 +3264,8 @@
       "timetable": "Dars jadvali",
       "telegram": "Telegram",
       "exam": "Imtihonlar",
-      "parent": "Ota-ona kabineti"
+      "parent": "Ota-ona kabineti",
+      "finance": "Moliya"
     },
     "entities": {
       "academic_year": "O'quv yili",
@@ -3095,9 +3296,55 @@
       "exam_candidate": "Imtihon nomzodi",
       "parent": "Ota-ona",
       "parent_link": "Ota-ona ulanishi",
-      "parent_invite": "Ota-ona taklif kodi"
+      "parent_invite": "Ota-ona taklif kodi",
+      "finance": "Moliya",
+      "contract": "Shartnoma",
+      "discount": "Chegirma",
+      "fee_plan": "Tarif",
+      "student_balance": "O'quvchi qoldig'i",
+      "LedgerEntry": "Jurnal yozuvi",
+      "CashDay": "Kassa kuni"
     },
     "actions": {
+      "finance": {
+        "payment": {
+          "create": "To'lov qabul qildi"
+        },
+        "refund": {
+          "create": "Avansdan qaytarish yozdi"
+        },
+        "entry": {
+          "reverse": "Jurnal yozuvini storno qildi"
+        },
+        "cashday": {
+          "close": "Kassa kunini yopdi",
+          "reopen": "Kassa kunini qayta ochdi"
+        },
+        "charges": {
+          "run": "Oylik hisoblashni ishga tushirdi"
+        },
+        "contract": {
+          "create": "Shartnoma yaratdi",
+          "activate": "Shartnomani faollashtirdi",
+          "cancel": "Shartnomani bekor qildi",
+          "terminate": "Shartnomani to'xtatdi"
+        },
+        "amendment": {
+          "create": "Shartnoma summasini o'zgartirdi"
+        },
+        "recalc": {
+          "confirm": "Qayta hisobni tasdiqladi"
+        },
+        "discount": {
+          "create": "Chegirma berdi",
+          "revoke": "Chegirmani bekor qildi"
+        },
+        "fee_plan": {
+          "create": "Tarif yaratdi",
+          "update": "Tarifni o'zgartirdi"
+        },
+        "reconcile_mismatch": "Qoldiq jurnalga mos kelmadi (avtomatik tuzatildi)"
+      },
       "parent": {
         "login": "Ota-ona kabinetga kirdi",
         "locked": "Ota-ona hisobi vaqtincha bloklandi (ko'p xato urinish)",
