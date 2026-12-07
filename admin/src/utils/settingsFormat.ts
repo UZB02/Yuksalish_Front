@@ -1,4 +1,5 @@
 import { i18n } from '@/i18n'
+import { formatFinanceValue } from './financeSettings'
 
 type Translate = (key: string, params?: Record<string, unknown>) => string
 
@@ -18,6 +19,8 @@ export function formatSetting(t: Translate, key: string, value: unknown): string
     if (key === 'topStudents') return t('settings.options.topStudents.all')
     return t('settings.notSet')
   }
+  const fin = formatFinanceValue(t, key, value)
+  if (fin !== null) return fin
   if (key === 'absenceNotify' && typeof value === 'object') {
     const a = value as { mode: string; delayMinutes: number; endOfDayTime?: string }
     return t(`settingsParents.summary.${a.mode}`, {

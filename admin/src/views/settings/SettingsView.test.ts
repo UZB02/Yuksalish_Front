@@ -19,6 +19,7 @@ vi.mock('./TimetableSettingsTab.vue', async () => stub('timetable'))
 vi.mock('./BrandingSettingsTab.vue', async () => stub('branding'))
 vi.mock('./SchoolLogoTab.vue', async () => stub('schoolLogo'))
 vi.mock('./TelegramSettingsTab.vue', async () => stub('telegram'))
+vi.mock('./FinanceSettingsTab.vue', async () => stub('finance'))
 
 async function stub(name: string) {
   const { defineComponent, h } = await import('vue')
@@ -53,7 +54,7 @@ beforeEach(() => {
 })
 
 describe('SettingsView: yon menyu guruhlari (rollar)', () => {
-  it("superadmin: 6 guruh, barcha bo'limlar tartib bilan", async () => {
+  it("superadmin: 7 guruh, barcha bo'limlar tartib bilan", async () => {
     setup('superadmin')
     const { w } = await mountAt('/settings')
     expect(groupKeys(w)).toEqual([
@@ -63,6 +64,7 @@ describe('SettingsView: yon menyu guruhlari (rollar)', () => {
       'appearance',
       'integrations',
       'parentsCabinet',
+      'finance',
     ])
     expect(itemKeys(w)).toEqual([
       'scoring',
@@ -74,6 +76,7 @@ describe('SettingsView: yon menyu guruhlari (rollar)', () => {
       'branding',
       'telegram',
       'parents',
+      'finance',
     ])
     expect(w.get('[data-testid="settings-group-grading"]').text()).toContain(
       uz.settings.groups.grading,
@@ -85,6 +88,7 @@ describe('SettingsView: yon menyu guruhlari (rollar)', () => {
     const { w } = await mountAt('/settings')
     expect(groupKeys(w)).toEqual(['process', 'appearance', 'integrations'])
     expect(itemKeys(w)).toEqual(['attendance', 'timetable', 'schoolLogo', 'telegram'])
+    expect(itemKeys(w)).not.toContain('finance')
   })
 
   it("ruxsatsiz foydalanuvchi: menyu bo'sh", async () => {

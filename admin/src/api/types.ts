@@ -2926,13 +2926,35 @@ export interface ParentImportResult {
 }
 
 // ---- Ota-ona kabineti sozlamalari ----
-/** Moliya sozlamasi (faqat kerakli maydonlar; yozish faqat superadmin) */
+export type MidMonthMode = 'full' | 'half' | 'prorata' | 'none'
+export type FinanceRoundingStep = 1 | 100 | 500 | 1000
+export type FinanceRoundingMode = 'floor' | 'round' | 'ceil'
+export type FiscalMode = 'off' | 'local'
+
+/** Moliya sozlamasi (Yuksalish_backend: finance.settings.ts); yozish faqat superadmin */
 export interface FinanceSettings {
   enabled: boolean
+  /** Hisoblanadigan oylar (1..12), takrorsiz */
+  billableMonths: number[]
+  /** To'lov muddati kuni (1..28) */
   dueDay: number
+  rounding: { step: FinanceRoundingStep; mode: FinanceRoundingMode }
+  midMonthRule: {
+    arriveCutoffDay: number
+    arriveMode: MidMonthMode
+    leaveCutoffDay: number
+    leaveMode: MidMonthMode
+  }
   /** Shundan katta storno/refund uchun ikki kishi qoidasi (so'm) */
   twoPersonThreshold: number
   cashDayClosing: boolean
+  fiscal: {
+    mode: FiscalMode
+    ikpu: string
+    packageCode: string
+    vatPercent: number
+    tin: string
+  }
 }
 
 export type GradeNotifyMode = 'digest' | 'instant' | 'low_instant' | 'off'

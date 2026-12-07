@@ -1680,7 +1680,8 @@
       "branding": "Brending",
       "schoolLogo": "Maktab logosi",
       "telegram": "Telegram bot",
-      "parents": "Ota-ona kabineti"
+      "parents": "Ota-ona kabineti",
+      "finance": "Moliya"
     },
     "navLabel": "Sozlamalar bo'limlari",
     "groups": {
@@ -1689,7 +1690,8 @@
       "publicSite": "Ochiq sayt",
       "appearance": "Ko'rinish",
       "integrations": "Integratsiyalar",
-      "parentsCabinet": "Ota-onalar"
+      "parentsCabinet": "Ota-onalar",
+      "finance": "Moliya"
     },
     "sections": {
       "scoring": "Ball chegaralari, izoh talabi va bahoni tahrirlash qoidalari.",
@@ -1701,7 +1703,8 @@
       "branding": "Ilova nomi, logosi va ikonkalari.",
       "schoolLogo": "Maktabingiz logosi hujjatlar va ochiq sahifada ko'rinadi.",
       "telegram": "Bot ulanishi va xabarlar jadvali.",
-      "parents": "Ota-ona kabineti: yoqish, ko'rinadigan bo'limlar, ketgan o'quvchilar va davomat xabari."
+      "parents": "Ota-ona kabineti: yoqish, ko'rinadigan bo'limlar, ketgan o'quvchilar va davomat xabari.",
+      "finance": "Moliya moduli: hisoblanadigan oylar, to'lov muddati, yaxlitlash va oy o'rtasi qoidalari."
     },
     "scope": {
       "label": "Qamrov",
@@ -2433,6 +2436,102 @@
       "changed": "Ma'lumot o'zgargan. Tekshiruvni qayta bajaring.",
       "again": "Yana tekshirish",
       "close": "Yopish"
+    }
+  },
+  "settingsFinance": {
+    "globalNote": "Moliya faqat maktab bo'yicha yoqiladi. Bu yerda barcha maktablar uchun umumiy qoidalar belgilanadi; yoqish uchun \"Maktab\" qamroviga o'ting.",
+    "warnFuture": "Diqqat: o'zgarish faqat keyingi hisoblarga ta'sir qiladi, o'tgan oylar o'zgarmaydi.",
+    "dayN": "{n}-kun",
+    "roundingSummary": "{step} so'mgacha, {mode}",
+    "midSummary": "Kelish: {aDay}-kungacha {aMode}; ketish: {lDay}-kungacha {lMode}",
+    "fiscalSummary": "Mahalliy, QQS {vat}%",
+    "roundingStep": "Qadam (so'm)",
+    "roundingModeLabel": "Usul",
+    "arriveDay": "Kelish: chegara kuni",
+    "arriveMode": "Kelish: hisoblash",
+    "leaveDay": "Ketish: chegara kuni",
+    "leaveMode": "Ketish: hisoblash",
+    "ikpu": "IKPU kodi",
+    "packageCode": "Qadoq kodi",
+    "vat": "QQS (%)",
+    "tin": "STIR",
+    "fields": {
+      "enabled": {
+        "label": "Moliya moduli yoqilgan",
+        "hint": "O'chiq bo'lsa maktab moliya bo'limiga kira olmaydi va hisob yozilmaydi."
+      },
+      "billableMonths": {
+        "label": "Hisoblanadigan oylar",
+        "hint": "Qaysi oylar uchun oylik to'lov hisoblanadi (o'quv yili sentyabrdan)."
+      },
+      "dueDay": {
+        "label": "To'lov muddati kuni",
+        "hint": "Har oyning shu kunigacha to'lov qilinadi (1 dan 28 gacha)."
+      },
+      "rounding": {
+        "label": "Summani yaxlitlash",
+        "hint": "Oylik hisob summasi qaysi qadamgacha va qanday yaxlitlanadi."
+      },
+      "midMonthRule": {
+        "label": "Oy o'rtasi qoidasi",
+        "hint": "O'quvchi oy o'rtasida kelsa yoki ketsa, o'sha oy qanday hisoblanadi."
+      },
+      "twoPersonThreshold": {
+        "label": "Ikki kishi qoidasi chegarasi",
+        "hint": "Shundan katta storno yoki qaytarish ikkinchi shaxs tasdig'ini talab qiladi."
+      },
+      "cashDayClosing": {
+        "label": "Kassa kunini yopish",
+        "hint": "O'chiq bo'lsa, yopilgan kunga ham yozuv kiritish mumkin."
+      },
+      "fiscal": {
+        "label": "Fiskal cheklar",
+        "hint": "Mahalliy rejimda IKPU, qadoq kodi, QQS va STIR kiritiladi."
+      }
+    },
+    "options": {
+      "roundingMode": { "floor": "pastga", "round": "yaqiniga", "ceil": "yuqoriga" },
+      "midMode": {
+        "full": "to'liq oy",
+        "half": "yarim oy",
+        "prorata": "kunlarga mutanosib",
+        "none": "hisoblanmaydi"
+      },
+      "fiscalMode": { "off": "O'chiq", "local": "Mahalliy" }
+    },
+    "months": {
+      "jan": "Yan",
+      "feb": "Fev",
+      "mar": "Mar",
+      "apr": "Apr",
+      "may": "May",
+      "jun": "Iyn",
+      "jul": "Iyl",
+      "aug": "Avg",
+      "sep": "Sen",
+      "oct": "Okt",
+      "nov": "Noy",
+      "dec": "Dek"
+    },
+    "errors": {
+      "monthsEmpty": "Kamida bitta oyni tanlang",
+      "monthsInvalid": "Oylar 1 dan 12 gacha va takrorsiz bo'lishi kerak",
+      "dueDay": "Muddat kuni 1 dan 28 gacha butun son bo'lishi kerak",
+      "cutoff": "Chegara kuni 1 dan 31 gacha butun son bo'lishi kerak",
+      "threshold": "Chegara manfiy bo'lmagan butun so'm bo'lishi kerak",
+      "vat": "QQS 0 dan 100 gacha butun son bo'lishi kerak",
+      "codeLen": "IKPU va qadoq kodi 50 belgidan oshmasin",
+      "tinLen": "STIR 20 belgidan oshmasin"
+    },
+    "enable": {
+      "title": "Moliyani yoqish",
+      "text": "Yoqilgach har kuni 06:00 da faol shartnomalarga oylik hisob yoziladi; o'chiq turgan oylar ham bir yo'la (catch-up) hisoblanadi.",
+      "confirm": "Yoqish"
+    },
+    "disable": {
+      "title": "Moliyani o'chirish",
+      "text": "Maktab moliya bo'limiga kira olmaydi, hisoblash to'xtaydi, ma'lumot saqlanadi.",
+      "confirm": "O'chirish"
     }
   },
   "settingsParents": {

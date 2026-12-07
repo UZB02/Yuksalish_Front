@@ -9,6 +9,7 @@ export type SettingsTabKey =
   | 'schoolLogo'
   | 'telegram'
   | 'parents'
+  | 'finance'
 
 export const ALL_SETTINGS_TABS: SettingsTabKey[] = [
   'scoring',
@@ -20,10 +21,11 @@ export const ALL_SETTINGS_TABS: SettingsTabKey[] = [
   'branding',
   'telegram',
   'parents',
+  'finance',
 ]
 
 /**
- * Sozlamalar tablari: superadmin hammasini ko'radi; maktab admini faqat
+ * Sozlamalar tablari: superadmin hammasini ko'radi (Moliya tabi faqat unga); maktab admini faqat
  * `attendance.settings` ruxsati bilan va "Davomat", "Dars jadvali" va "Telegram bot" (xabarlar sozlamalari) tablarini.
  */
 export function visibleSettingsTabs(

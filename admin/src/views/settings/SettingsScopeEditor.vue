@@ -43,6 +43,8 @@ const props = defineProps<{
   labelPrefix?: string
   /** Saqlashdan oldin tasdiq dialogiga qo'shiladigan ogohlantirishlar */
   warnings?: (before: T, after: T) => string[]
+  /** Saqlashdan oldingi qo'shimcha tasdiq (masalan, modulni yoqish); false qaytarsa saqlanmaydi */
+  guard?: (before: T, after: T, scope: 'global' | 'school') => boolean | Promise<boolean>
 }>()
 
 const emit = defineEmits<{ saved: [] }>()
@@ -142,6 +144,7 @@ async function persistGlobal(values: T | null) {
 
 async function saveGlobal() {
   if (Object.keys(globalErrors.value).length || globalChanged.value.length === 0) return
+  if (props.guard && !(await props.guard(globalSaved.value, globalForm.value, 'global'))) return
   const ok = await confirm({
     title: t('settings.confirmGlobalTitle'),
     message: `${t('settings.confirmChanges')}\n${summary(globalChanged.value, globalSaved.value, globalForm.value)}`,
@@ -275,6 +278,7 @@ async function persistSchool(values: Partial<T> | null) {
 async function saveSchool() {
   if (schoolHasErrors.value || !overrideChanged.value) return
   const next = mergeValues(schoolGlobal.value, pendingOverride.value)
+  if (props.guard && !(await props.guard(savedMerged.value, next, 'school'))) return
   const ok = await confirm({
     title: t('settings.confirmSchoolTitle', { name: schoolName() }),
     message: `${t('settings.confirmChanges')}\n${summary(schoolChanged.value, savedMerged.value, next) || t('settings.noValueChanges')}`,

@@ -13,6 +13,7 @@ import {
   Send,
   HeartHandshake,
   Trophy,
+  Wallet,
 } from 'lucide-vue-next'
 import PageHeader from '@/components/ui/PageHeader.vue'
 import { useConfirm } from '@/composables/useConfirm'
@@ -29,6 +30,7 @@ import ExamsSettingsTab from './ExamsSettingsTab.vue'
 import TimetableSettingsTab from './TimetableSettingsTab.vue'
 import TelegramSettingsTab from './TelegramSettingsTab.vue'
 import ParentsSettingsTab from './ParentsSettingsTab.vue'
+import FinanceSettingsTab from './FinanceSettingsTab.vue'
 
 interface SettingsTab {
   key: SettingsTabKey
@@ -88,6 +90,12 @@ const ALL: SettingsTab[] = [
     icon: HeartHandshake,
     component: ParentsSettingsTab,
   },
+  {
+    key: 'finance',
+    labelKey: 'settings.tabs.finance',
+    icon: Wallet,
+    component: FinanceSettingsTab,
+  },
 ]
 
 /** Yon menyu guruhlari (bo'sh guruhlar rolga qarab yashiriladi) */
@@ -98,6 +106,7 @@ const GROUPS: { key: string; tabs: SettingsTabKey[] }[] = [
   { key: 'appearance', tabs: ['branding', 'schoolLogo'] },
   { key: 'integrations', tabs: ['telegram'] },
   { key: 'parentsCabinet', tabs: ['parents'] },
+  { key: 'finance', tabs: ['finance'] },
 ]
 
 const { t } = useI18n()
