@@ -7,6 +7,7 @@ import Icon from '@/components/Icon.vue'
 import PageHead from '@/components/PageHead.vue'
 import StateBox from '@/components/StateBox.vue'
 import { addDays, dayMonth, mondayOf, weekdayDayMonth } from '@/lib/dates'
+import { daysUntil, fmtSum, periodMonth } from '@/lib/money'
 import { fmtAvg, fmtPercent, gradeClass, statusKey } from '@/lib/ui'
 import type { DayStatus } from '@/lib/types'
 import { currentChild, kids, loadSummary } from '@/stores/children'
@@ -57,6 +58,25 @@ const dotClass = (st: DayStatus | null) =>
       : st === 'absent_unexcused'
         ? 'bg-bad'
         : 'bg-transparent'
+// Moliya kartasi: qarz (balance > 0), avans (< 0) yoki qarz yo'q
+const fin = computed(() => s.value?.finance ?? null)
+const finDue = computed(() => {
+  const f = fin.value
+  if (!f) return null
+  if (f.overdue > 0)
+    return { overdue: true, text: t('finance.overdue', { amount: fmtSum(f.overdue, t) }) }
+  if (!f.next || !s.value) return null
+  const n = daysUntil(f.next.dueDate, s.value.date)
+  const base = t('finance.dueSoon', {
+    month: periodMonth(f.next.period, t),
+    date: dayMonth(f.next.dueDate, t),
+  })
+  if (n < 0) return { overdue: true, text: base }
+  return {
+    overdue: false,
+    text: `${base} (${n === 0 ? t('finance.dueToday') : t('finance.daysLeft', { n })})`,
+  }
+})
 const barClass = (v: number) => (v >= 4 ? 'bg-brand' : v === 3 ? 'bg-warn' : 'bg-bad')
 </script>
 
@@ -141,6 +161,50 @@ const barClass = (v: number) => (v >= 4 ? 'bg-brand' : v === 3 ? 'bg-warn' : 'bg
             </div>
           </div>
         </section>
+
+        <RouterLink
+          v-if="fin"
+          to="/finance"
+          class="card block"
+          :class="fin.balance > 0 ? 'border-bad/40' : ''"
+          :aria-label="t('finance.cardTitle')"
+          data-testid="home-finance"
+        >
+          <span class="flex items-center justify-between gap-2">
+            <span class="font-semibold">{{ t('finance.cardTitle') }}</span>
+            <span
+              class="rounded-full px-2.5 py-1 text-xs font-semibold"
+              :class="fin.balance > 0 ? 'bg-bad/15 text-bad' : 'bg-ok/15 text-ok'"
+              >{{
+                fin.balance > 0
+                  ? t('finance.debt')
+                  : fin.balance < 0
+                    ? t('finance.advance')
+                    : t('finance.noDebt')
+              }}</span
+            >
+          </span>
+          <span
+            v-if="fin.balance !== 0"
+            class="mt-1 block text-2xl font-bold tabular-nums"
+            :class="fin.balance > 0 ? 'text-bad' : 'text-ok'"
+            data-testid="home-finance-amount"
+            >{{ fin.balance < 0 ? '+ ' : '' }}{{ fmtSum(Math.abs(fin.balance), t) }}</span
+          >
+          <span v-if="fin.balance < 0 && !finDue" class="mt-0.5 block text-sm text-fg-soft">{{
+            t('finance.advanceHint')
+          }}</span>
+          <span
+            v-if="finDue"
+            class="mt-0.5 block text-sm"
+            :class="finDue.overdue ? 'font-semibold text-bad' : 'text-fg-soft'"
+            data-testid="home-finance-due"
+            >{{ finDue.text }}</span
+          >
+          <span class="mt-2 flex items-center gap-1 text-sm font-semibold text-brand"
+            >{{ t('finance.details') }} <Icon name="chevron" class="!h-4 !w-4"
+          /></span>
+        </RouterLink>
 
         <section v-if="feed.length" class="card p-0" :aria-label="t('home.lessonFeed')">
           <h2 class="px-4 pt-3 text-sm font-semibold text-fg-soft">{{ t('home.lessonFeed') }}</h2>

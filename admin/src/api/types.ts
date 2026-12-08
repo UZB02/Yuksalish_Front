@@ -2974,6 +2974,7 @@ export interface ParentsSettings {
   showConductTeacher: boolean
   showHomeroomPhone: boolean
   showPhoto: boolean
+  showFinance: boolean
   afterLeave: 'close' | 'keep'
   showPastYears: boolean
   gradeNotify: GradeNotifyMode

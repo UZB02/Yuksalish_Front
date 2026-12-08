@@ -91,6 +91,7 @@ export function applySummary(s: Summary) {
   markSection('attendance', 'attendance' in s)
   markSection('conduct', 'conduct' in s)
   markSection('rating', 'rating' in s)
+  markSection('finance', 'finance' in s)
   if (s.tomorrow) markSection('timetable', true)
 }
 

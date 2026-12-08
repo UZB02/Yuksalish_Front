@@ -14,7 +14,12 @@ import { session } from '@/stores/session'
 const { t } = useI18n()
 const { installed } = useInstall()
 // bo'lim 404 bo'lsa (sozlamada o'chiq) element chiqmaydi
-const visible = computed(() => menuItems.filter((i) => sectionOn(i.section)))
+const visible = computed(() =>
+  menuItems.filter((i) =>
+    // moliya: faqat summary kaliti kelgan (yoki sahifa ochilgan) bo'lsa; qolganlari 404 bo'lmaguncha ko'rinadi
+    i.section === 'finance' ? kids.sections.finance === true : sectionOn(i.section),
+  ),
+)
 const tiles = computed(() => visible.value.filter((i) => i.id !== 'homeroom'))
 const homeroom = computed(() => visible.value.find((i) => i.id === 'homeroom'))
 const me = computed(() => session.parent)

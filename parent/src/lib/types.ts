@@ -7,7 +7,7 @@ export interface Child {
   hasPhoto: boolean
 }
 export type Section =
-  'grades' | 'attendance' | 'conduct' | 'rating' | 'timetable' | 'exams' | 'homeroom'
+  'grades' | 'attendance' | 'conduct' | 'rating' | 'timetable' | 'exams' | 'homeroom' | 'finance'
 export type AttCategory = 'present' | 'late' | 'absent_excused' | 'absent_unexcused'
 export type DayStatus = AttCategory | 'partial'
 export interface AttCounts {
@@ -72,6 +72,53 @@ export interface Summary {
     change: number | null
   } | null
   tomorrow?: { date: string; changes: Lesson[] }
+  /** kalit yo'q = moliya o'chiq; null = yoqilgan, lekin ko'rsatadigan ma'lumot yo'q */
+  finance?: FinanceBrief | null
+}
+export interface FinanceNext {
+  period: string
+  amount: number
+  dueDate: string
+}
+/** Summalar butun so'm; balance > 0 = qarz, < 0 = avans */
+export interface FinanceBrief {
+  balance: number
+  overdue: number
+  next: FinanceNext | null
+}
+export type DiscountKind = 'sibling' | 'staff_child' | 'achievement' | 'social' | 'other'
+export type MonthStatus = 'paid' | 'partial' | 'debt' | 'current' | 'future' | 'none'
+export type PayMethod = 'cash' | 'card_terminal' | 'bank' | 'click' | 'payme' | 'transfer'
+export interface FinanceMonth {
+  period: string
+  gross: number | null
+  discount: number | null
+  due: number
+  paid: number
+  status: MonthStatus
+  dueDate: string
+}
+export interface FinanceData {
+  balance: number
+  asOf: string
+  contract: { number: string; status: string; startPeriod: string; endPeriod: string } | null
+  monthly: { gross: number; net: number } | null
+  discounts: { percent: number; kind: DiscountKind; fromPeriod: string; toPeriod: string }[]
+  months: FinanceMonth[]
+  opening: { due: number; paid: number } | null
+  advance: number
+  overdue: number
+  next: FinanceNext | null
+}
+export interface FinancePayment {
+  id: string
+  kind: 'payment' | 'refund'
+  amount: number
+  date: string
+  method: PayMethod | null
+  receiptNo: string | null
+  reversed: boolean
+  hasReceipt: boolean
 }
 export interface GradesOverview {
   period: { type: string; key: string; label: string }

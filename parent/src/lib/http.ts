@@ -122,6 +122,12 @@ export async function api<T>(path: string, o: Opts = {}): Promise<T> {
   return json.data
 }
 
+/** Sahifalangan javob: `data` bilan birga yuqori darajadagi `meta` ham kerak */
+export async function apiPage<T, M>(path: string, o: Opts = {}): Promise<{ data: T; meta: M }> {
+  const res = await request(path, o)
+  return (await res.json()) as { data: T; meta: M }
+}
+
 export async function apiBlob(path: string): Promise<Blob> {
   return (await request(path)).blob()
 }

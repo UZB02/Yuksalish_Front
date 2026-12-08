@@ -2827,6 +2827,10 @@
         "label": "Sinf rahbari telefoni",
         "hint": "Sinf rahbarining telefon raqami ko'rinadi."
       },
+      "showFinance": {
+        "label": "Moliya (qoldiq, to'lovlar, kvitansiya)",
+        "hint": "Maktabda moliya ham yoqilgan bo'lishi kerak. Ota-ona faqat o'z farzandining qoldig'i, oylar holati va to'lovlarini ko'radi. Standart: yopiq."
+      },
       "showPhoto": {
         "label": "O'quvchi rasmi",
         "hint": "Ota-ona faqat o'z farzandining rasmini ko'radi."
