@@ -2,11 +2,12 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { Layers, Pencil, Plus, Search } from 'lucide-vue-next'
+import { FileUp, Layers, Pencil, Plus, Search } from 'lucide-vue-next'
 import {
   financeApi,
   type BulkAmendResult,
   type BulkCreateResult,
+  type OpeningImportResult,
   type ContractCreateResult,
   type ContractListItem,
   type ContractStatus,
@@ -16,6 +17,7 @@ import BulkAmendModal from '@/components/finance/BulkAmendModal.vue'
 import BulkContractsModal from '@/components/finance/BulkContractsModal.vue'
 import ContractCreateModal from '@/components/finance/ContractCreateModal.vue'
 import FinanceNotices from '@/components/finance/FinanceNotices.vue'
+import OpeningImportModal from '@/components/finance/OpeningImportModal.vue'
 import BaseBadge from '@/components/ui/BaseBadge.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseCheckbox from '@/components/ui/BaseCheckbox.vue'
@@ -126,6 +128,10 @@ function afterCreate(c: ContractCreateResult) {
 
 const bulkOpen = ref(false)
 const bulkAmendOpen = ref(false)
+const openingImportOpen = ref(false)
+function afterOpeningImport(r: OpeningImportResult) {
+  toast.success(t('finance.openingImport.toast', { n: r.result.counts.created }))
+}
 function afterBulkCreate(r: BulkCreateResult) {
   toast.success(t('finance.bulkCreate.toast', { n: r.result.counts.created }))
   void list.reset()
@@ -153,6 +159,16 @@ const period = (c: ContractListItem) => `${c.startPeriod} → ${c.endPeriod ?? '
         >
           <Pencil class="h-4 w-4" aria-hidden="true" />
           {{ t('finance.bulkAmend.open') }}
+        </BaseButton>
+        <BaseButton
+          v-if="access.canApprove.value"
+          variant="secondary"
+          :disabled="access.writeBlocked.value"
+          data-testid="opening-import-open"
+          @click="openingImportOpen = true"
+        >
+          <FileUp class="h-4 w-4" aria-hidden="true" />
+          {{ t('finance.openingImport.open') }}
         </BaseButton>
         <BaseButton
           v-if="canCreate"
@@ -298,6 +314,11 @@ const period = (c: ContractListItem) => `${c.startPeriod} → ${c.endPeriod ?? '
       :default-year-id="years.activeYear.value?.id ?? ''"
       @close="bulkOpen = false"
       @done="afterBulkCreate"
+    />
+    <OpeningImportModal
+      :open="openingImportOpen"
+      @close="openingImportOpen = false"
+      @done="afterOpeningImport"
     />
     <BulkAmendModal
       :open="bulkAmendOpen"

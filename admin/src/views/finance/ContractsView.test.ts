@@ -188,4 +188,13 @@ describe('Shartnomalar ro`yxati', () => {
     expect(document.body.querySelector('[data-testid="contract-bulk-amend"]')).not.toBeNull()
     expect(document.body.querySelector('[data-testid="contract-bulk-create"]')).not.toBeNull()
   })
+
+  it("Boshlang'ich qoldiq importi faqat finance.approve bilan", async () => {
+    await mountList(['finance.view', 'finance.manage'])
+    expect(document.body.querySelector('[data-testid="opening-import-open"]')).toBeNull()
+    wrapper!.unmount()
+    document.body.innerHTML = ''
+    await mountList(['finance.view', 'finance.approve'])
+    expect(document.body.querySelector('[data-testid="opening-import-open"]')).not.toBeNull()
+  })
 })

@@ -286,6 +286,26 @@ describe("O'quvchi moliya kartasi: ma'lumot", () => {
 })
 
 describe("O'quvchi moliya kartasi: ruxsat bo`yicha tugmalar", () => {
+  it("Boshlang'ich qoldiq menyusi faqat finance.approve bilan va oynani ochadi", async () => {
+    const w = await mountCard({ permissions: ['finance.view'] })
+    await w.find('[data-testid="student-menu"]').trigger('click')
+    await flushPromises()
+    expect(btn('menu-item-opening')).toBeNull()
+    w.unmount()
+    document.body.innerHTML = ''
+    ledger.mockResolvedValue({
+      items: LEDGER,
+      meta: { page: 1, limit: 100, total: 5, totalPages: 1 },
+    })
+    const w2 = await mountCard({ permissions: ['finance.view', 'finance.approve'] })
+    await w2.find('[data-testid="student-menu"]').trigger('click')
+    await flushPromises()
+    expect(btn('menu-item-opening')).not.toBeNull()
+    btn('menu-item-opening')!.click()
+    await flushPromises()
+    expect(document.body.querySelector('[data-testid="opening-submit"]')).not.toBeNull()
+  })
+
   it('finance.view: faqat ko`rish — "Qaytarish", "To`lov qabul qilish" yo`q, jurnalda storno yo`q', async () => {
     const w = await mountCard({ permissions: ['finance.view'] })
     expect(btn('open-refund')).toBeNull()

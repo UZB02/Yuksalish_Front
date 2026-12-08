@@ -1,5 +1,6 @@
+import { downloadFile } from './download'
 import { http, getData, getPage, sendData } from './http'
-import type { Paginated } from './types'
+import type { ApiSuccess, Paginated } from './types'
 
 /** Moliya (/api/v1/finance). Pul = butun so'm. Qoldiq: musbat = qarz, manfiy = avans. */
 export type PayMethod = 'cash' | 'card_terminal' | 'bank'
@@ -27,6 +28,8 @@ export interface FinanceBalance {
   balance: number
   lastEntryId: string | null
   updatedAt: string | null
+  /** Faol boshlang'ich qoldiq yozuvi (yo'q bo'lsa null) */
+  activeOpening?: LedgerRow | null
 }
 
 export interface LedgerEntry {
@@ -581,6 +584,68 @@ export interface FinanceClass {
   academicYearId: string
 }
 
+// ---- Boshlang'ich qoldiq (F3.6) ----
+export type OpeningKind = 'debt' | 'advance'
+export interface OpeningCreateBody {
+  kind: OpeningKind
+  amount: number
+  note?: string
+  idempotencyKey: string
+}
+/** Yozuv (summa ishorali: qarz +, avans -) + yangi qoldiq */
+export interface OpeningCreateResult extends LedgerEntry {
+  balance: number
+  idempotent: boolean
+}
+export type OpeningRowStatus = 'ok' | 'exists' | 'error'
+export interface OpeningImportRow {
+  row: number
+  status: OpeningRowStatus
+  data: {
+    studentCode: string | null
+    studentName: string | null
+    className: string | null
+    kind: OpeningKind | null
+    amount: number | null
+    note: string | null
+  }
+  student: { fullName: string; className: string | null } | null
+  signedAmount: number | null
+  existingEntryId: string | null
+  needsSuperadmin: boolean
+  errors: string[]
+}
+export interface OpeningImportPreview {
+  importId: string
+  expiresAt: string
+  fileName: string
+  fileHash: string
+  /** Shu fayl avval import qilingan bo'lsa o'sha sana (ISO) */
+  previouslyImported: string | null
+  previewHash: string
+  threshold: number
+  needsSuperadmin: boolean
+  summary: {
+    total: number
+    ok: number
+    exists: number
+    error: number
+    debtTotal: number
+    advanceTotal: number
+    needsSuperadmin: number
+  }
+  rows: OpeningImportRow[]
+}
+export interface OpeningImportResult {
+  operationId: string
+  idempotent: boolean
+  result: {
+    counts: { total: number; created: number; exists: number; error: number }
+    debtTotal: number
+    advanceTotal: number
+  }
+}
+
 export const financeApi = {
   classes: (academicYearId?: string) =>
     getData<FinanceClass[]>('/finance/classes', { academicYearId }),
@@ -621,6 +686,30 @@ export const financeApi = {
     sendData<BulkAmendPreview>('post', '/finance/contracts/bulk-amend/preview', body),
   bulkAmendConfirm: (body: BulkAmendInput & { previewHash: string; idempotencyKey: string }) =>
     sendData<BulkAmendResult>('post', '/finance/contracts/bulk-amend/confirm', body),
+  createOpening: (studentId: string, body: OpeningCreateBody) =>
+    sendData<OpeningCreateResult>('post', `/finance/students/${studentId}/opening-balance`, body),
+  reverseOpening: (entryId: string, reason: string) =>
+    sendData<LedgerEntry>('post', `/finance/opening-balances/${entryId}/reverse`, { reason }),
+  openingTemplate: () =>
+    downloadFile('/finance/opening-balances/template', {
+      fallbackName: 'boshlangich-qoldiq-shablon.xlsx',
+    }),
+  async openingImportPreview(file: File): Promise<OpeningImportPreview> {
+    const form = new FormData()
+    form.append('file', file)
+    const res = await http.post<ApiSuccess<OpeningImportPreview>>(
+      '/finance/opening-balances/import/preview',
+      form,
+      { timeout: 120000 },
+    )
+    return res.data.data
+  },
+  openingImportConfirm: (body: { importId: string; previewHash: string; idempotencyKey: string }) =>
+    sendData<OpeningImportResult>('post', '/finance/opening-balances/import/confirm', body),
+  openingImportErrors: (importId: string) =>
+    downloadFile(`/finance/opening-balances/import/${importId}/errors`, {
+      fallbackName: 'boshlangich-qoldiq-xatolar.xlsx',
+    }),
   createDiscount: (body: DiscountCreateBody) =>
     sendData<FinanceDiscount & NeedsRecalc>('post', '/finance/discounts', body),
   revokeDiscount: (id: string, reason: string) =>

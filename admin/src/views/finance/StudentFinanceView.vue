@@ -2,7 +2,15 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { ChevronRight, HandCoins, Printer, RefreshCw, Undo2, UserRound } from 'lucide-vue-next'
+import {
+  ChevronRight,
+  HandCoins,
+  Landmark,
+  Printer,
+  RefreshCw,
+  Undo2,
+  UserRound,
+} from 'lucide-vue-next'
 import { financeApi, type LedgerRow } from '@/api/finance.api'
 import { parentsApi } from '@/api/parents.api'
 import DiscountsList from '@/components/finance/DiscountsList.vue'
@@ -10,6 +18,7 @@ import FinanceNotices from '@/components/finance/FinanceNotices.vue'
 import LedgerTable from '@/components/finance/LedgerTable.vue'
 import MonthsStrip from '@/components/finance/MonthsStrip.vue'
 import MonthsTable from '@/components/finance/MonthsTable.vue'
+import OpeningBalanceModal from '@/components/finance/OpeningBalanceModal.vue'
 import RecalcModal from '@/components/finance/RecalcModal.vue'
 import RefundModal from '@/components/finance/RefundModal.vue'
 import ReverseModal from '@/components/finance/ReverseModal.vue'
@@ -66,9 +75,7 @@ const discountPercent = computed(() =>
 // students.view bo'lmasa ism/sinf shartnoma javobidan (finance.view bilan keladi)
 const displayName = computed(
   () =>
-    sf.student.value?.fullName ||
-    contract.value?.student?.fullName ||
-    t('finance.student.unknown'),
+    sf.student.value?.fullName || contract.value?.student?.fullName || t('finance.student.unknown'),
 )
 const subtitle = computed(() => {
   const parts: string[] = []
@@ -151,6 +158,13 @@ async function afterRefund() {
   await reload()
 }
 
+// ---- Boshlang'ich qoldiq ----
+const openingOpen = ref(false)
+async function afterOpening(kind: 'create' | 'reverse') {
+  toast.success(t(kind === 'create' ? 'finance.opening.saved' : 'finance.opening.reverseDone'))
+  await reload()
+}
+
 async function printRow(entryId: string, receiptNo: string | null) {
   try {
     await print(entryId, receiptNo)
@@ -170,6 +184,13 @@ const menuItems = computed<DropdownItem[]>(() => {
     items.push({ key: 'profile', label: t('finance.student.openProfile'), icon: UserRound })
   if (lastReceipt.value)
     items.push({ key: 'receipt', label: t('finance.student.printLast'), icon: Printer })
+  if (access.canApprove.value)
+    items.push({
+      key: 'opening',
+      label: t('finance.opening.menu'),
+      icon: Landmark,
+      disabled: access.writeBlocked.value,
+    })
   return items
 })
 function onMenu(key: string) {
@@ -177,6 +198,7 @@ function onMenu(key: string) {
     void router.push({ name: 'student-profile', params: { id: studentId.value } })
   else if (key === 'receipt' && lastReceipt.value)
     void printRow(lastReceipt.value.id, lastReceipt.value.receiptNo)
+  else if (key === 'opening') openingOpen.value = true
 }
 
 const payTo = computed(() => ({ name: 'finance-cash', query: { studentId: studentId.value } }))
@@ -415,6 +437,14 @@ function onTabKey(e: KeyboardEvent) {
       :pending="recalc.target.value.pending"
       @close="recalc.close()"
       @done="recalc.onDone()"
+    />
+    <OpeningBalanceModal
+      :open="openingOpen"
+      :student-id="studentId"
+      :student-name="displayName"
+      :balance="balance"
+      @close="openingOpen = false"
+      @done="afterOpening"
     />
     <RefundModal
       :open="refundOpen"
