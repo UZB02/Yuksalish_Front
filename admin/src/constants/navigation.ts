@@ -36,6 +36,7 @@ import {
   Wallet,
   FileText,
   Tags,
+  Network,
 } from 'lucide-vue-next'
 import type { Role } from '@/api/types'
 import type { FeatureKey } from '@/stores/features'
@@ -312,6 +313,15 @@ export const NAV_ITEMS: NavItem[] = [
     permission: PERMISSIONS.PARENTS_MANAGE,
   },
   {
+    name: 'finance-network',
+    group: 'finance',
+    labelKey: 'nav.financeNetwork',
+    icon: Network,
+    roles: ['superadmin'],
+    financeModule: true,
+    activePrefixes: ['/finance/network'],
+  },
+  {
     name: 'finance-overview',
     group: 'finance',
     labelKey: 'nav.financeOverview',
@@ -400,6 +410,7 @@ export const NAV_DISPLAY_ORDER: string[] = [
   'exam-tasks',
   'exam-questions',
   'exam-sessions',
+  'finance-network',
   'finance-overview',
   'finance-cash',
   'finance-debtors',

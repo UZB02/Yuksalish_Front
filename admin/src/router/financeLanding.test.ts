@@ -5,7 +5,14 @@ import type { Role, User } from '@/api/types'
 import { useAuthStore } from '@/stores/auth'
 import { NAV_ITEMS } from '@/constants/navigation'
 import router from './index'
-import { accessContext, financeLanding, firstAllowedRouteName, installGuards } from './guards'
+import { useSchoolContextStore } from '@/stores/school-context'
+import {
+  accessContext,
+  canAccess,
+  financeLanding,
+  firstAllowedRouteName,
+  installGuards,
+} from './guards'
 
 const getSettings = vi.fn()
 vi.mock('@/api/settings.api', () => ({
@@ -53,9 +60,9 @@ describe('/finance yo`naltirish qoidasi', () => {
     )
   })
 
-  it('marshrut redirect funksiyasi joriy foydalanuvchi ruxsatiga qaraydi', () => {
+  it('marshrut beforeEnter funksiyasi joriy foydalanuvchi ruxsatiga qaraydi', () => {
     const rec = router.getRoutes().find((r) => r.path === '/finance')!
-    const fn = rec.redirect as () => { name: string }
+    const fn = rec.beforeEnter as () => { name: string }
     login('school_admin', ['finance.view'])
     expect(fn()).toEqual({ name: 'finance-overview' })
     setActivePinia(createPinia())
@@ -66,6 +73,31 @@ describe('/finance yo`naltirish qoidasi', () => {
     expect(fn()).toEqual({ name: 'finance-reports' })
   })
 
+  it('superadmin maktabsiz /finance -> Barcha maktablar; maktab tanlansa eski qoida', () => {
+    const rec = router.getRoutes().find((r) => r.path === '/finance')!
+    const fn = rec.beforeEnter as () => { name: string }
+    login('superadmin', [])
+    expect(fn()).toEqual({ name: 'finance-network' })
+    useSchoolContextStore().select('s1')
+    expect(fn()).toEqual({ name: 'finance-overview' })
+    useSchoolContextStore().select(null)
+  })
+
+  it('finance-network faqat superadmin: school_admin kira olmaydi va menyuda ko`rmaydi', () => {
+    const m = router.getRoutes().find((r) => r.name === 'finance-network')!.meta
+    expect(m.roles).toEqual(['superadmin'])
+    const item = NAV_ITEMS.find((i) => i.name === 'finance-network')!
+    expect(NAV_ITEMS.filter((i) => i.group === 'finance')[0]).toBe(item)
+    const school = login('school_admin', ['finance.view', 'finance.cash', 'finance.reports'])
+    expect(canAccess(accessContext(), m)).toBe(false)
+    expect(canAccess(accessContext(), item)).toBe(false)
+    expect(school.isSuperadmin).toBe(false)
+    setActivePinia(createPinia())
+    login('superadmin', [])
+    expect(canAccess(accessContext(), m)).toBe(true)
+    expect(canAccess(accessContext(), item)).toBe(true)
+  })
+
   it('Umumiy va Qarzdorlar marshrutlari finance.view talab qiladi; menyuda Umumiy birinchi', () => {
     for (const n of ['finance-overview', 'finance-debtors']) {
       const m = router.getRoutes().find((r) => r.name === n)!.meta
@@ -73,7 +105,7 @@ describe('/finance yo`naltirish qoidasi', () => {
       expect(m.financeModule).toBe(true)
     }
     const names = NAV_ITEMS.filter((i) => i.group === 'finance').map((i) => i.name)
-    expect(names[0]).toBe('finance-overview')
+    expect(names.filter((n) => n !== 'finance-network')[0]).toBe('finance-overview')
     expect(names).toContain('finance-debtors')
   })
 })

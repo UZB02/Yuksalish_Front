@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { financeApi, type DailyReport } from '@/api/finance.api'
 import BaseBadge from '@/components/ui/BaseBadge.vue'
@@ -14,7 +15,13 @@ import ReportExcelButton from './ReportExcelButton.vue'
 import ReportKpis, { type Kpi } from './ReportKpis.vue'
 
 const { t } = useI18n()
-const date = ref(todayTashkent())
+/** `?date=YYYY-MM-DD` (masalan, Barcha maktablar ogohlantirishidan) bo'lsa o'sha kun ochiladi */
+const queryDate = useRoute()?.query.date
+const date = ref(
+  typeof queryDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(queryDate)
+    ? queryDate
+    : todayTashkent(),
+)
 const report = useReportData<DailyReport>(() => financeApi.dailyReport({ date: date.value }))
 const data = report.data
 

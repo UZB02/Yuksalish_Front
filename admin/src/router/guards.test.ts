@@ -137,6 +137,7 @@ describe('2-bosqich marshrutlari', () => {
       'timetable',
       'substitutions',
       'parents',
+      'finance-network',
       'finance-overview',
       'finance-cash',
       'finance-debtors',

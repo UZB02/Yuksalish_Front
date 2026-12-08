@@ -646,6 +646,68 @@ export interface OpeningImportResult {
   }
 }
 
+/** F3b: superadmin uchun barcha maktablar (faqat o'qish) */
+export interface NetworkOpenCashDays {
+  count: number
+  items: { date: string; cashierName: string | null }[]
+}
+export interface NetworkSchoolRow {
+  schoolId: string
+  name: string
+  enabled: boolean
+  studentsCount: number
+  activeContracts: number
+  charged: number
+  discount: number
+  adjustment: number
+  accrualNet: number
+  collected: number
+  byMethod: Record<LedgerMethod, number>
+  refunds: number
+  netCollected: number
+  /** Naqd ulushi, %; tushum 0 bo'lsa null */
+  cashShare: number | null
+  /** Yig'ilish darajasi, %; hisoblangan 0 bo'lsa null */
+  collectionRate: number | null
+  debt: number
+  debtorsCount: number
+  overdue: number
+  advance: number
+  advanceCount: number
+  openCashDays: NetworkOpenCashDays
+}
+export interface NetworkMonth {
+  period: string
+  charged: number
+  collected: number
+  bySchool: { schoolId: string; charged: number; collected: number }[]
+}
+export type NetworkAlert = { schoolId: string; schoolName: string; at: string } & (
+  | { type: 'reconcile_fix'; studentId: string | null; before: number | null; after: number | null }
+  | { type: 'big_reversal'; amount: number; receiptNo: string | null; createdByName: string | null }
+  | { type: 'cash_diff'; date: string; diff: number; cashierName: string | null }
+  | { type: 'open_cash_day'; date: string; cashierName: string | null }
+)
+export type NetworkAlertType = NetworkAlert['type']
+export interface NetworkReport {
+  period: string
+  from: string
+  to: string
+  schools: NetworkSchoolRow[]
+  months: NetworkMonth[]
+  totals: Omit<NetworkSchoolRow, 'schoolId' | 'name' | 'enabled' | 'openCashDays'> & {
+    openCashDays: number
+  }
+  alerts: NetworkAlert[]
+  generatedAt: string
+  tookMs: number
+}
+export interface NetworkParams {
+  period: string
+  from?: string
+  to?: string
+}
+
 export const financeApi = {
   classes: (academicYearId?: string) =>
     getData<FinanceClass[]>('/finance/classes', { academicYearId }),
@@ -746,4 +808,6 @@ export const financeApi = {
     getData<ClassesReport>('/finance/reports/classes', { academicYearId }),
   discountsReport: (params: DiscountsReportParams = {}) =>
     getData<DiscountsReport>('/finance/reports/discounts', params),
+  /** Faqat superadmin; X-School-Id kerak emas. Javob 1-4 s olishi mumkin */
+  network: (params: NetworkParams) => getData<NetworkReport>('/finance/network', params),
 }

@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { FINANCE_PERMISSIONS, PERMISSIONS } from '@/constants/permissions'
 import { useAuthStore } from '@/stores/auth'
+import { useSchoolContextStore } from '@/stores/school-context'
 import { financeLanding, installGuards } from './guards'
 import { installChunkErrorGuard } from './chunkReload'
 
@@ -78,7 +79,27 @@ const router = createRouter({
         {
           path: 'finance',
           // finance.view -> Umumiy; cash/approve -> Kassa; faqat reports -> Hisobotlar
-          redirect: () => ({ name: financeLanding(useAuthStore().hasPermission) }),
+          // superadmin maktab tanlamagan bo'lsa -> Barcha maktablar
+          // `redirect` emas, `beforeEnter`: redirect global beforeEach (auth.init) dan OLDIN ishlaydi,
+          // sahifa qayta yuklanganda foydalanuvchi hali yuklanmagan bo'lib noto'g'ri sahifaga yuborardi.
+          component: { render: () => null },
+          beforeEnter: () => {
+            const auth = useAuthStore()
+            if (auth.isSuperadmin && !useSchoolContextStore().schoolId) {
+              return { name: 'finance-network' }
+            }
+            return { name: financeLanding(auth.hasPermission) }
+          },
+        },
+        {
+          path: 'finance/network',
+          name: 'finance-network',
+          component: () => import('@/views/finance/FinanceNetworkView.vue'),
+          meta: {
+            roles: ['superadmin'],
+            financeModule: true,
+            titleKey: 'finance.network.title',
+          },
         },
         {
           path: 'finance/overview',
