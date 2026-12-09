@@ -12,6 +12,7 @@ const api = {
   warnParticipant: vi.fn(),
   terminateParticipant: vi.fn(),
   grantTime: vi.fn(),
+  retakeParticipant: vi.fn(),
   getSession: vi.fn(),
 }
 vi.mock('@/api/exams.api', () => ({
@@ -76,7 +77,7 @@ afterEach(() => {
   document.body.innerHTML = ''
 })
 
-function dialogs(mode: 'warn' | 'grant' | 'stop' | 'grantOne', rows: BoardRow[]) {
+function dialogs(mode: 'warn' | 'grant' | 'stop' | 'grantOne' | 'retake', rows: BoardRow[]) {
   const w = mount(BulkDialogs, {
     props: { mode, rows, sessionId: 'e1' },
     global: { plugins: [i18n] },
@@ -810,5 +811,170 @@ describe('Tor ekran va ko`rinish tafsilotlari', () => {
       }),
     )
     expect($('pin-status').textContent?.trim()).toBe('PIN: tayyor')
+  })
+})
+
+describe('StudentDrawer: qayta ruxsat', () => {
+  const drawer = (status: string, over: Record<string, unknown> = {}, p = {}) => {
+    const rows = rowsOf([{ key: 'k1', status }])
+    rows[0]!.p = { ...rows[0]!.p, ...p }
+    const w = mount(StudentDrawer, {
+      props: {
+        row: rows[0]!,
+        stage: 'during',
+        shownCode: undefined,
+        blockNames: {},
+        canGrant: true,
+        canIntervene: true,
+        canClose: true,
+        editable: true,
+        canViewResults: true,
+        canRetake: true,
+        ...over,
+      },
+      global: { plugins: [i18n] },
+      attachTo: document.body,
+    })
+    mounted.push(w)
+    return w
+  }
+
+  it('yakunlangan: vaqt berish va kodni yangilash yo`q, qayta ruxsat tugmasi bor, kod ko`rsatish qoladi', () => {
+    for (const st of ['submitted', 'auto_submitted', 'terminated']) {
+      drawer(st)
+      expect($('grant-open')).toBeNull()
+      expect($('regen-pin')).toBeNull()
+      expect($('retake-open')).not.toBeNull()
+      expect($('code-toggle')).not.toBeNull()
+      while (mounted.length) mounted.pop()!.unmount()
+      document.body.innerHTML = ''
+    }
+  })
+
+  it('yechayotganda qayta ruxsat tugmasi yo`q, vaqt berish bor', () => {
+    drawer('in_progress')
+    expect($('retake-open')).toBeNull()
+    expect($('grant-open')).not.toBeNull()
+  })
+
+  it('canRetake yo`q: tugma o`rniga izoh', () => {
+    drawer('submitted', { canRetake: false })
+    expect($('retake-open')).toBeNull()
+    expect($('retake-closed-note').textContent).toContain('faqat ochiq imtihonda')
+  })
+
+  it('tugma "retake" yuboradi; retakes>0 bo`lsa belgi', async () => {
+    const w = drawer('submitted', {}, { retakes: 2 })
+    expect($('retakes-badge').textContent).toContain('2 marta')
+    $('retake-open').click()
+    expect(w.emitted('retake')).toHaveLength(1)
+  })
+})
+
+describe('StudentTile: qayta belgisi', () => {
+  it('retakes>0 bo`lsa belgi ko`rinadi', async () => {
+    const { default: StudentTile } = await import('./StudentTile.vue')
+    const mk = (n: number) => {
+      const rows = rowsOf([{ key: 'k1', status: 'submitted' }])
+      rows[0]!.p = { ...rows[0]!.p, retakes: n }
+      return mount(StudentTile, {
+        props: {
+          row: rows[0]!,
+          stage: 'during',
+          selectable: false,
+          selected: false,
+          active: false,
+        },
+        global: { plugins: [i18n] },
+      })
+    }
+    expect(mk(1).find('[data-testid="tile-retake"]').exists()).toBe(true)
+    expect(mk(0).find('[data-testid="tile-retake"]').exists()).toBe(false)
+  })
+})
+
+describe('BulkDialogs: qayta ruxsat', () => {
+  const one = () => rowsOf([{ key: 'k1', status: 'submitted' }])
+  const radio = async (id: string) => {
+    const el = $(id) as HTMLInputElement
+    el.checked = true
+    el.dispatchEvent(new Event('change'))
+    await flushPromises()
+  }
+
+  it('sabab majburiy (3..300) va daqiqa 1..240', async () => {
+    dialogs('retake', one())
+    await flushPromises()
+    await click('retake-confirm')
+    expect($('retake-error').textContent).toContain('3 dan 300')
+    await type('retake-reason', 'ab')
+    await click('retake-confirm')
+    expect($('retake-error')).not.toBeNull()
+    await type('retake-reason', 'Internet uzildi')
+    await type('retake-minutes', '0')
+    await click('retake-confirm')
+    expect($('retake-error').textContent).toContain('240')
+    await type('retake-minutes', '241')
+    await click('retake-confirm')
+    expect(api.retakeParticipant).not.toHaveBeenCalled()
+    expect($('retake-counter').textContent).toBe('15/300')
+  })
+
+  it('davom ettirish: mode continue + minutes', async () => {
+    api.retakeParticipant.mockResolvedValue({ mode: 'continue', retakes: 1, prevScore: null })
+    const w = dialogs('retake', one())
+    await flushPromises()
+    await type('retake-reason', '  Internet uzildi ')
+    await click('retake-confirm')
+    expect(api.retakeParticipant).toHaveBeenCalledWith('e1', 'k1', {
+      mode: 'continue',
+      reason: 'Internet uzildi',
+      minutes: 15,
+    })
+    expect(useToast().toasts[0]!.message).toContain("o'z kodi bilan qayta kiradi")
+    expect(w.emitted('changed')).toBeTruthy()
+    expect(w.emitted('close')).toBeTruthy()
+  })
+
+  it('noldan boshlash: ogohlantirish, qo`shimcha daqiqa ixtiyoriy (bo`sh bo`lsa yuborilmaydi)', async () => {
+    api.retakeParticipant.mockResolvedValue({ mode: 'restart', retakes: 1, prevScore: 5 })
+    dialogs('retake', one())
+    await flushPromises()
+    await radio('retake-mode-restart')
+    expect($('retake-restart-warn')).not.toBeNull()
+    await type('retake-minutes', '')
+    await type('retake-reason', 'Texnik nosozlik')
+    await click('retake-confirm')
+    expect(api.retakeParticipant).toHaveBeenCalledWith('e1', 'k1', {
+      mode: 'restart',
+      reason: 'Texnik nosozlik',
+    })
+  })
+
+  it('409 xato dialog ichida ko`rsatiladi, dialog yopilmaydi', async () => {
+    api.retakeParticipant.mockRejectedValue(new ApiError('CONFLICT', 'Imtihon yopilgan', 409))
+    const w = dialogs('retake', one())
+    await flushPromises()
+    await type('retake-reason', 'Sabab bor')
+    await click('retake-confirm')
+    expect($('retake-error').textContent).toContain('Imtihon yopilgan')
+    expect(w.emitted('close')).toBeUndefined()
+  })
+
+  it('busy paytida yopilmaydi va ikkinchi so`rov ketmaydi', async () => {
+    let release: (v: unknown) => void = () => undefined
+    api.retakeParticipant.mockImplementation(() => new Promise((r) => (release = r)))
+    const w = dialogs('retake', one())
+    await flushPromises()
+    await type('retake-reason', 'Sabab bor')
+    await click('retake-confirm')
+    await click('retake-confirm')
+    expect(api.retakeParticipant).toHaveBeenCalledTimes(1)
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    await flushPromises()
+    expect(w.emitted('close')).toBeUndefined()
+    release({ mode: 'continue', retakes: 1, prevScore: null })
+    await flushPromises()
+    expect(w.emitted('close')).toHaveLength(1)
   })
 })

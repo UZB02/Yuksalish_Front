@@ -18,7 +18,7 @@ import { GRANT_MAX, grantPlan, warnTargets, type BoardRow } from '@/utils/examBo
  * Vaqt: server extraMinutes ni MUTLAQ qiymat deb qabul qiladi, shuning uchun "+N" har kimning hozirgi qiymatiga
  * qo'shiladi (avval sessiya qayta o'qiladi), 240 dan oshsa o'tkaziladi, "to'liq vaqt" belgisi saqlanadi.
  */
-export type BulkMode = 'warn' | 'grant' | 'stop' | 'grantOne' | null
+export type BulkMode = 'warn' | 'grant' | 'stop' | 'grantOne' | 'retake' | null
 const props = defineProps<{ mode: BulkMode; rows: BoardRow[]; sessionId: string }>()
 const emit = defineEmits<{ close: []; done: [remaining: string[]]; changed: [] }>()
 const { t } = useI18n()
@@ -26,6 +26,7 @@ const toast = useToast()
 
 const WARN_MAX = 200
 const REASON_MAX = 300
+const REASON_MIN = 3
 const PRESETS = ['p1', 'p2', 'p3', 'p4'] as const
 
 const snap = ref<BoardRow[]>([])
@@ -45,6 +46,8 @@ const minutes = ref('15')
 const error = ref('')
 const grantFull = ref(false)
 const grantExtra = ref('0')
+const retakeMode = ref<'continue' | 'restart'>('continue')
+const retakeMinutes = ref('15')
 interface Line {
   name: string
   reason: string
@@ -64,9 +67,16 @@ watch(
     const p = props.rows[0]?.p
     grantFull.value = p?.fullTimeGranted ?? false
     grantExtra.value = String(p?.extraMinutes ?? 0)
+    retakeMode.value = 'continue'
+    retakeMinutes.value = '15'
   },
   { immediate: true },
 )
+
+// Davom ettirishda 15 daqiqa standart; noldan boshlashda qo'shimcha vaqt faqat qo'lda kiritilsa beriladi
+watch(retakeMode, (m) => {
+  retakeMinutes.value = m === 'continue' ? '15' : ''
+})
 
 const targets = computed(() => warnTargets(snap.value))
 const single = computed(() => snap.value.length === 1)
@@ -217,6 +227,50 @@ async function sendGrantOne() {
   }
 }
 
+// ---- Qayta ruxsat (bitta o'quvchi) ----
+async function sendRetake() {
+  const r = snap.value[0]
+  if (!r || busy.value) return
+  const why = reason.value.trim()
+  if (why.length < REASON_MIN || why.length > REASON_MAX) {
+    error.value = t('examBoard.retake.reasonRange', { min: REASON_MIN, max: REASON_MAX })
+    return
+  }
+  const cont = retakeMode.value === 'continue'
+  const raw = retakeMinutes.value.trim()
+  const n = Number(raw)
+  let minutes: number | undefined
+  if (cont || raw !== '') {
+    if (!Number.isInteger(n) || n < (cont ? 1 : 0) || n > GRANT_MAX) {
+      error.value = t(
+        cont ? 'examBoard.retake.minutesRange' : 'examBoard.retake.minutesExtraRange',
+        { max: GRANT_MAX },
+      )
+      return
+    }
+    if (n > 0) minutes = n
+  }
+  error.value = ''
+  busy.value = true
+  try {
+    await examsApi.retakeParticipant(props.sessionId, r.key, {
+      mode: retakeMode.value,
+      reason: why,
+      ...(minutes !== undefined ? { minutes } : {}),
+    })
+    if (!alive) return
+    toast.success(t('examBoard.retake.done'))
+    finish([])
+    emit('close')
+  } catch (e) {
+    if (!alive) return
+    error.value = actionError(e)
+    emit('changed')
+  } finally {
+    busy.value = false
+  }
+}
+
 // ---- To'xtatish ----
 async function doStop() {
   if (busy.value) return
@@ -275,6 +329,12 @@ async function doStop() {
 const taClass =
   'block w-full rounded-lg border border-border bg-surface p-2 text-sm text-fg focus:border-primary-600 focus:outline-none focus:ring-2 focus:ring-primary-600/20'
 const open = (m: Exclude<BulkMode, null>) => props.mode === m
+const retakeScore = computed(() => snap.value[0]?.result ?? null)
+const fmtScore = (n: number) => String(Math.round(n * 10) / 10)
+const retakeCards = [
+  { value: 'continue', title: 'continueTitle', text: 'continueText' },
+  { value: 'restart', title: 'restartTitle', text: 'restartText' },
+] as const
 </script>
 
 <template>
@@ -457,6 +517,104 @@ const open = (m: Exclude<BulkMode, null>) => props.mode === m
       <BaseButton :loading="busy" data-testid="grant-confirm" @click="sendGrantOne">{{
         t('common.save')
       }}</BaseButton>
+    </template>
+  </BaseModal>
+
+  <!-- Qayta ruxsat -->
+  <BaseModal
+    :open="open('retake')"
+    :title="t('examBoard.retake.title', { name: snap[0]?.fullName ?? '' })"
+    persistent
+    @close="requestClose"
+  >
+    <div class="space-y-3" data-testid="retake-dialog">
+      <p v-if="retakeScore" class="text-sm text-fg-muted" data-testid="retake-score">
+        {{
+          t('examBoard.retake.currentScore', {
+            earned: fmtScore(retakeScore.earned),
+            max: fmtScore(retakeScore.max),
+          })
+        }}
+      </p>
+      <fieldset class="space-y-2" :disabled="busy">
+        <legend class="sr-only">{{ t('examBoard.retake.action') }}</legend>
+        <label
+          v-for="c in retakeCards"
+          :key="c.value"
+          class="flex cursor-pointer items-start gap-3 rounded-lg border p-3 text-sm"
+          :class="
+            retakeMode === c.value ? 'border-primary-600 bg-primary-50' : 'border-border bg-surface'
+          "
+        >
+          <input
+            v-model="retakeMode"
+            type="radio"
+            name="retake-mode"
+            :value="c.value"
+            class="mt-0.5 accent-primary-600"
+            :data-testid="`retake-mode-${c.value}`"
+          />
+          <span class="min-w-0">
+            <span class="block font-medium text-fg">{{ t(`examBoard.retake.${c.title}`) }}</span>
+            <span class="block text-xs text-fg-muted">{{ t(`examBoard.retake.${c.text}`) }}</span>
+          </span>
+        </label>
+      </fieldset>
+      <p
+        v-if="retakeMode === 'restart'"
+        class="rounded-lg bg-danger-soft px-3 py-2 text-sm text-danger"
+        data-testid="retake-restart-warn"
+      >
+        {{ t('examBoard.retake.restartWarn') }}
+      </p>
+      <BaseInput
+        v-model="retakeMinutes"
+        type="number"
+        inputmode="numeric"
+        :min="retakeMode === 'continue' ? 1 : 0"
+        :max="GRANT_MAX"
+        :label="
+          retakeMode === 'continue'
+            ? t('examBoard.retake.minutes')
+            : t('examBoard.retake.minutesExtra')
+        "
+        data-testid="retake-minutes"
+      />
+      <div>
+        <label for="retake-reason" class="mb-1 block text-sm font-medium text-fg">{{
+          t('examBoard.retake.reason')
+        }}</label>
+        <textarea
+          id="retake-reason"
+          v-model="reason"
+          rows="3"
+          :maxlength="REASON_MAX"
+          :class="taClass"
+          data-testid="retake-reason"
+        />
+        <p class="mt-1 flex justify-end text-xs text-fg-muted">
+          <span data-testid="retake-counter">{{ reason.length }}/{{ REASON_MAX }}</span>
+        </p>
+        <p v-if="error" class="mt-1 text-sm text-danger" role="alert" data-testid="retake-error">
+          {{ error }}
+        </p>
+      </div>
+    </div>
+    <template #footer>
+      <BaseButton variant="secondary" :disabled="busy" @click="requestClose">{{
+        t('common.cancel')
+      }}</BaseButton>
+      <BaseButton
+        :variant="retakeMode === 'restart' ? 'danger' : 'primary'"
+        :loading="busy"
+        data-testid="retake-confirm"
+        @click="sendRetake"
+        >{{
+          retakeMode === 'restart'
+            ? t('examBoard.retake.confirmRestart')
+            : t('examBoard.retake.confirmContinue')
+        }}</BaseButton
+      >
     </template>
   </BaseModal>
 

@@ -192,6 +192,13 @@ const boxClass = computed(() => {
           data-testid="tile-extra"
           >{{ extra }}</span
         >
+        <span
+          v-if="(row.p.retakes ?? 0) > 0"
+          class="shrink-0 rounded-full bg-warning-soft px-1.5 text-[10px] font-medium text-warning"
+          :title="t('examBoard.retake.times', { n: row.p.retakes })"
+          data-testid="tile-retake"
+          >{{ t('examBoard.tile.retake') }}</span
+        >
       </span>
     </button>
   </div>

@@ -23,6 +23,8 @@ const props = defineProps<{
   canClose: boolean
   editable: boolean
   canViewResults: boolean
+  /** Sessiya bo'yicha qayta ruxsat berish mumkin (faqat ochiq imtihonda) */
+  canRetake?: boolean
 }>()
 const emit = defineEmits<{
   close: []
@@ -33,6 +35,7 @@ const emit = defineEmits<{
   reentry: []
   warn: []
   stop: []
+  retake: []
   viewAnswers: []
 }>()
 const { t } = useI18n()
@@ -98,6 +101,11 @@ const showWarnStop = computed(() => props.canIntervene && running.value)
 const showReentry = computed(
   () => props.canClose && ['joined', 'in_progress'].includes(props.row.phase),
 )
+const finished = computed(() =>
+  ['submitted', 'auto_submitted', 'terminated'].includes(props.row.phase),
+)
+const showRetake = computed(() => finished.value && !!props.canRetake)
+const retakes = computed(() => props.row.p.retakes ?? 0)
 const fmtClock = (iso: string | null) => {
   if (!iso) return '—'
   const d = new Date(iso)
@@ -349,6 +357,16 @@ const rootClass = 'fixed inset-0 z-40 flex items-end justify-end bg-slate-950/50
               >
               <template v-if="!p.fullTimeGranted && !p.extraMinutes">—</template>
             </p>
+            <p v-if="retakes > 0" data-testid="retakes-badge">
+              <BaseBadge tone="info">{{ t('examBoard.retake.times', { n: retakes }) }}</BaseBadge>
+            </p>
+            <p
+              v-if="finished && !canRetake"
+              class="text-xs text-fg-muted"
+              data-testid="retake-closed-note"
+            >
+              {{ t('examBoard.retake.closedNote') }}
+            </p>
           </section>
 
           <section class="grid grid-cols-2 gap-2" data-testid="drawer-actions">
@@ -361,7 +379,16 @@ const rootClass = 'fixed inset-0 z-40 flex items-end justify-end bg-slate-950/50
               {{ t('examBoard.toolbar.warn') }}
             </BaseButton>
             <BaseButton
-              v-if="canGrant"
+              v-if="showRetake"
+              variant="primary"
+              class="col-span-2"
+              data-testid="retake-open"
+              @click="emit('retake')"
+            >
+              {{ t('examBoard.retake.action') }}
+            </BaseButton>
+            <BaseButton
+              v-if="canGrant && !finished"
               variant="secondary"
               data-testid="grant-open"
               @click="emit('grant')"
@@ -385,7 +412,7 @@ const rootClass = 'fixed inset-0 z-40 flex items-end justify-end bg-slate-950/50
               {{ t('examBoard.toolbar.stop') }}
             </BaseButton>
             <BaseButton
-              v-if="editable"
+              v-if="editable && !finished"
               variant="secondary"
               data-testid="regen-pin"
               @click="emit('regenerate')"

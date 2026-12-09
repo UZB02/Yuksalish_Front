@@ -282,6 +282,16 @@ export const examsApi = {
     deleteData<{ removed: boolean; total: number }>(`${SID(id)}/participants/${key}`),
   regeneratePin: (id: string, key: string) =>
     sendData<{ regenerated: boolean }>('post', `${SID(id)}/participants/${key}/regenerate-pin`),
+  retakeParticipant: (
+    id: string,
+    key: string,
+    body: { mode: 'continue' | 'restart'; reason: string; minutes?: number },
+  ) =>
+    sendData<{ mode: 'continue' | 'restart'; retakes: number; prevScore: unknown }>(
+      'post',
+      `${SID(id)}/participants/${key}/retake`,
+      body,
+    ),
   grantTime: (id: string, key: string, body: { fullTime?: boolean; extraMinutes?: number }) =>
     sendData<ExamSessionParticipant>('post', `${SID(id)}/participants/${key}/grant`, body),
   sessionAction: (id: string, action: 'submit' | 'approve' | 'open' | 'close') =>

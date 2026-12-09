@@ -5945,7 +5945,29 @@
       "noContact": "Aloqa yo'q",
       "open": "{name}: tafsilot",
       "extra": "+{n} daq",
-      "fullTime": "To'liq vaqt"
+      "fullTime": "To'liq vaqt",
+      "retake": "qayta"
+    },
+    "retake": {
+      "action": "Qayta ruxsat berish",
+      "times": "Qayta ruxsat: {n} marta",
+      "closedNote": "Imtihon yakunlangan. Qayta ruxsat faqat ochiq imtihonda",
+      "title": "Qayta ruxsat: {name}",
+      "currentScore": "Joriy natija: {earned} / {max}",
+      "continueTitle": "Davom ettirish",
+      "continueText": "Oldingi javoblari saqlanadi, berilgan vaqt ichida davom etadi",
+      "restartTitle": "Noldan boshlash",
+      "restartText": "Eski urinish arxivga o'tadi, o'quvchi bo'sh varaq bilan to'liq vaqtni oladi",
+      "restartWarn": "Diqqat: joriy natija hisobdan chiqadi.",
+      "minutes": "Vaqt (daqiqa)",
+      "minutesExtra": "Qo'shimcha vaqt (daqiqa, ixtiyoriy)",
+      "minutesRange": "Daqiqa 1 dan {max} gacha butun son bo'lsin",
+      "minutesExtraRange": "Daqiqa 0 dan {max} gacha butun son bo'lsin",
+      "reason": "Sabab",
+      "reasonRange": "Sabab {min} dan {max} gacha belgi bo'lsin",
+      "confirmContinue": "Davom ettirishga ruxsat berish",
+      "confirmRestart": "Noldan boshlashga ruxsat berish",
+      "done": "Ruxsat berildi. O'quvchi o'z kodi bilan qayta kiradi"
     },
     "drawer": {
       "close": "Yopish",

@@ -2078,6 +2078,8 @@ export interface ExamSessionParticipant {
   hasCode?: boolean
   fullTimeGranted: boolean
   extraMinutes: number
+  /** Necha marta qayta ruxsat berilgan */
+  retakes?: number
 }
 /** Profil sahifasidagi imtihon natijasi (o'quvchi va nomzod uchun bir xil, barqaror DTO) */
 export interface ProfileExamResult {
@@ -2192,6 +2194,8 @@ export interface ExamSession extends ExamSessionItem {
   sections: ExamSection[]
   /** Urinish bor: qoralamaga qaytarib bo'lmaydi, o'chirishda tanlov kerak */
   hasAttempts?: boolean
+  /** Qayta ruxsat berish mumkin (faqat ochiq imtihonda; ruxsatli rollar) */
+  canRetake?: boolean
   blocks?: ExamBlock[]
   participants: ExamSessionParticipant[]
 }
