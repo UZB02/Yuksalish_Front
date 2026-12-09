@@ -304,7 +304,11 @@
     "digestShort": "Kunlik yakun",
     "examsShort": "Imtihon natijalari",
     "botLinked": "Bot ulangan",
-    "active": "Faol"
+    "active": "Faol",
+    "finance": "To'lov eslatmalari",
+    "financeHelp": "To'lov muddati yaqinlashganda yoki o'tib ketganda Telegramga eslatma keladi.",
+    "financeNote": "To'lov qabul qilinganlik xabari o'chmaydi.",
+    "financeShort": "To'lov eslatmalari"
   },
   "profile": {
     "language": "Til",
@@ -424,6 +428,10 @@
     "pdfFor": "Kvitansiyani yuklab olish (PDF)",
     "pdfError": "Kvitansiyani yuklab bo'lmadi. Qayta urinib ko'ring.",
     "loadMore": "Yana yuklash",
-    "noPayments": "Hozircha to'lovlar yo'q."
+    "noPayments": "Hozircha to'lovlar yo'q.",
+    "contractPdf": "Shartnoma (PDF)",
+    "contractPdfNo": "Shartnoma hali tuzilmagan",
+    "contractPdfError": "Shartnomani yuklab bo'lmadi. Qayta urinib ko'ring.",
+    "contractPdfFor": "Shartnomani PDF ko'rinishida yuklab olish"
   }
 }

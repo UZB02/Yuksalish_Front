@@ -18,10 +18,14 @@ const activate = vi.fn()
 const terminate = vi.fn()
 const recalcPreview = vi.fn()
 const getSettings = vi.fn()
+const contractPdf = vi.fn()
+const setPayerDoc = vi.fn()
 
 vi.mock('@/api/finance.api', () => ({
   financeApi: {
     contract: (...a: unknown[]) => contract(...a),
+    contractPdf: (...a: unknown[]) => contractPdf(...a),
+    setPayerDoc: (...a: unknown[]) => setPayerDoc(...a),
     months: (...a: unknown[]) => months(...a),
     activateContract: (...a: unknown[]) => activate(...a),
     terminateContract: (...a: unknown[]) => terminate(...a),
@@ -85,14 +89,26 @@ const C = (over: Partial<ContractDetail> = {}): ContractDetail => ({
 })
 
 let wrapper: VueWrapper | null = null
-async function mountPage(opts: { role?: Role; permissions?: string[]; c?: ContractDetail } = {}) {
+async function mountPage(
+  opts: {
+    role?: Role
+    permissions?: string[]
+    c?: ContractDetail
+    fields?: { pinfl: boolean; passport: boolean }
+  } = {},
+) {
   const { role = 'school_admin', permissions = ['finance.view'] } = opts
   const pinia = createPinia()
   setActivePinia(pinia)
   useAuthStore().setSession('t', { id: 'u1', role, schoolId: 's1', permissions } as unknown as User)
   if (role === 'superadmin') useSchoolContextStore().select('s1')
   getSettings.mockResolvedValue({
-    effective: { enabled: true, twoPersonThreshold: 1_000_000, cashDayClosing: true },
+    effective: {
+      enabled: true,
+      twoPersonThreshold: 1_000_000,
+      cashDayClosing: true,
+      contractFields: opts.fields ?? { pinfl: false, passport: false },
+    },
   })
   contract.mockResolvedValue(opts.c ?? C())
   months.mockResolvedValue({
@@ -127,7 +143,17 @@ const has = (id: string) => document.body.querySelector(`[data-testid="${id}"]`)
 const el = (id: string) => document.body.querySelector<HTMLElement>(`[data-testid="${id}"]`)
 
 beforeEach(() => {
-  for (const m of [contract, months, activate, terminate, recalcPreview, getSettings]) m.mockReset()
+  for (const m of [
+    contract,
+    months,
+    activate,
+    terminate,
+    recalcPreview,
+    getSettings,
+    contractPdf,
+    setPayerDoc,
+  ])
+    m.mockReset()
   recalcPreview.mockResolvedValue({
     rows: [],
     months: 0,
@@ -243,5 +269,96 @@ describe('Qayta hisob belgisi va oqimi', () => {
     expect(recalcPreview).not.toHaveBeenCalled()
     expect(has('recalc-confirm')).toBe(false)
     expect(useToast().toasts.some((i) => i.message.includes('Qayta hisob kutilmoqda'))).toBe(true)
+  })
+})
+
+describe('Shartnoma PDF va to`lovchi hujjati (F4b)', () => {
+  const both = { pinfl: true, passport: true }
+  const withDoc = (p: string | null, s: string | null) => C({ payerDoc: { pinfl: p, passport: s } })
+
+  it('PDF tugmasi finance.view bilan bor; bosilsa blob so`raladi', async () => {
+    contractPdf.mockResolvedValue(new Blob(['x'], { type: 'application/pdf' }))
+    const open = vi.spyOn(window, 'open').mockReturnValue(null)
+    URL.createObjectURL = vi.fn(() => 'blob:x')
+    URL.revokeObjectURL = vi.fn()
+    await mountPage()
+    expect(has('act-pdf')).toBe(true)
+    el('act-pdf')!.click()
+    await flushPromises()
+    expect(contractPdf).toHaveBeenCalledWith('c1')
+    open.mockRestore()
+  })
+
+  it('PDF xatosi toast sifatida chiqadi', async () => {
+    contractPdf.mockRejectedValue(new ApiError('NOT_FOUND', 'topilmadi', 404))
+    vi.spyOn(window, 'open').mockReturnValue(null)
+    await mountPage()
+    el('act-pdf')!.click()
+    await flushPromises()
+    expect(useToast().toasts.length).toBeGreaterThan(0)
+  })
+
+  it('contractFields o`chiq bo`lsa blok yo`q', async () => {
+    await mountPage({ permissions: ['finance.view', 'finance.manage'] })
+    expect(has('payer-doc')).toBe(false)
+  })
+
+  it('faqat yoqilgan maydonlar maska bilan; to`liq qiymat yo`q', async () => {
+    await mountPage({
+      fields: { pinfl: true, passport: false },
+      c: withDoc('****1234', 'AA*****67'),
+    })
+    expect(el('payerdoc-pinfl-value')!.textContent).toContain('****1234')
+    expect(has('payerdoc-passport-value')).toBe(false)
+  })
+
+  it('finance.manage yo`q: "O`zgartirish" tugmasi yo`q, blok ko`rinadi', async () => {
+    await mountPage({ fields: both, c: withDoc(null, null) })
+    expect(has('payer-doc')).toBe(true)
+    expect(has('payerdoc-open')).toBe(false)
+  })
+
+  it('modal: noto`g`ri format yuborilmaydi; to`g`ri bo`lsa katta harf bilan PATCH', async () => {
+    setPayerDoc.mockResolvedValue({ pinfl: '****1234', passport: 'AA*****67' })
+    await mountPage({
+      permissions: ['finance.view', 'finance.manage'],
+      fields: both,
+      c: withDoc(null, null),
+    })
+    el('payerdoc-open')!.click()
+    await flushPromises()
+    const pinfl = el('payerdoc-pinfl') as HTMLInputElement
+    const pass = el('payerdoc-passport') as HTMLInputElement
+    pinfl.value = '123'
+    pinfl.dispatchEvent(new Event('input'))
+    await flushPromises()
+    expect((el('payerdoc-submit') as HTMLButtonElement).disabled).toBe(true)
+    pinfl.value = '12345678901234'
+    pinfl.dispatchEvent(new Event('input'))
+    pass.value = 'aa1234567'
+    pass.dispatchEvent(new Event('input'))
+    await flushPromises()
+    el('payerdoc-submit')!.click()
+    await flushPromises()
+    expect(setPayerDoc).toHaveBeenCalledWith('c1', {
+      pinfl: '12345678901234',
+      passport: 'AA1234567',
+    })
+    expect(el('payerdoc-pinfl-value')!.textContent).toContain('****1234')
+    expect(document.body.textContent).not.toContain('12345678901234')
+  })
+
+  it('"O`chirish" null yuboradi', async () => {
+    setPayerDoc.mockResolvedValue({ pinfl: null, passport: null })
+    await mountPage({
+      permissions: ['finance.view', 'finance.manage'],
+      fields: { pinfl: true, passport: false },
+      c: withDoc('****1234', null),
+    })
+    el('payerdoc-open')!.click()
+    await flushPromises()
+    el('payerdoc-clear-pinfl')!.click()
+    await flushPromises()
+    expect(setPayerDoc).toHaveBeenCalledWith('c1', { pinfl: null })
   })
 })

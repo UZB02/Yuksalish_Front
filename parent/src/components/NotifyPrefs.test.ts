@@ -7,7 +7,7 @@ import NotifyPrefs from './NotifyPrefs.vue'
 
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
-const ALL = { attendance: true, grades: true, digest: true, exams: true }
+const ALL = { attendance: true, grades: true, digest: true, exams: true, finance: true }
 const kid = (linkId: string, school = 'Maktab 1', over: Record<string, unknown> = {}) => ({
   linkId,
   fullName: `Bola ${linkId}`,
@@ -25,7 +25,7 @@ const prefs = (over: Record<string, unknown> = {}) => ({
   ...over,
 })
 
-const KINDS = ['attendance', 'grades', 'digest', 'exams'] as const
+const KINDS = ['attendance', 'grades', 'digest', 'exams', 'finance'] as const
 let fetchMock: ReturnType<typeof vi.fn>
 async function open(first: unknown) {
   fetchMock.mockResolvedValueOnce(json(200, { data: first }))
@@ -93,9 +93,20 @@ describe('NotifyPrefs', () => {
   })
 
   it("farzandda hamma tur yo'q bo'lsa farzand qatori ko'rinmaydi", async () => {
-    const none = { attendance: false, grades: false, digest: false, exams: false }
+    const none = { attendance: false, grades: false, digest: false, exams: false, finance: false }
     const w = await open(prefs({ children: [kid('l1', 'Maktab 1', { available: none })] }))
     expect(w.find('[data-testid="notify-child-l1"]').exists()).toBe(false)
+  })
+
+  it("finance: available.finance=false yoki server qaytarmasa qator yo'q; izoh bor", async () => {
+    const w = await open(prefs())
+    expect(w.get('[data-testid="notify-finance-note"]').text()).toBe(
+      "To'lov qabul qilinganlik xabari o'chmaydi.",
+    )
+    const off = await open(prefs({ available: { ...ALL, finance: false } }))
+    expect(off.find('[data-testid="notify-all-finance"]').exists()).toBe(false)
+    const old = await open(prefs({ finance: undefined, available: { ...ALL, finance: undefined } }))
+    expect(old.find('[data-testid="notify-all-finance"]').exists()).toBe(false)
   })
 
   it("ko'p maktabda maktab nomi ko'rinadi", async () => {

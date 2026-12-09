@@ -2,7 +2,7 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { AlertTriangle, ChevronRight, Plus, RefreshCw } from 'lucide-vue-next'
+import { AlertTriangle, ChevronRight, FileText, Pencil, Plus, RefreshCw } from 'lucide-vue-next'
 import {
   financeApi,
   type ContractDetail,
@@ -13,6 +13,7 @@ import AmendmentModal from '@/components/finance/AmendmentModal.vue'
 import DiscountModal from '@/components/finance/DiscountModal.vue'
 import DiscountsList from '@/components/finance/DiscountsList.vue'
 import FinanceNotices from '@/components/finance/FinanceNotices.vue'
+import PayerDocModal from '@/components/finance/PayerDocModal.vue'
 import MonthsTable from '@/components/finance/MonthsTable.vue'
 import RecalcModal from '@/components/finance/RecalcModal.vue'
 import ReverseModal from '@/components/finance/ReverseModal.vue'
@@ -21,9 +22,11 @@ import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseModal from '@/components/ui/BaseModal.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import Skeleton from '@/components/ui/Skeleton.vue'
+import { useContractPdf } from '@/composables/useContractPdf'
 import { useFinanceAccess } from '@/composables/useFinanceAccess'
 import { useRecalcPrompt } from '@/composables/useRecalcPrompt'
 import { useToast } from '@/composables/useToast'
+import { useFinanceSettingsStore } from '@/stores/financeSettings'
 import { statusTone } from '@/utils/contractStatus'
 import { financeErrorMessage } from '@/utils/financeErrors'
 import { formatDate } from '@/utils/format'
@@ -34,6 +37,8 @@ const { t } = useI18n()
 const route = useRoute()
 const toast = useToast()
 const access = useFinanceAccess()
+const financeSettings = useFinanceSettingsStore()
+const pdf = useContractPdf()
 
 const id = computed(() => String(route.params.id))
 const contract = ref<ContractDetail | null>(null)
@@ -107,6 +112,26 @@ const meta = computed(() => {
     `${c.startPeriod} → ${c.endPeriod ?? '…'}`,
   ].filter((x): x is string => !!x)
 })
+
+// ---- Shartnoma PDF va to'lovchi hujjati ----
+async function openPdf() {
+  if (!contract.value) return
+  try {
+    await pdf.open(contract.value.id, contract.value.number)
+  } catch (e) {
+    toast.error(financeErrorMessage(e, t))
+  }
+}
+const docFields = computed(() => financeSettings.contractFields)
+const showPayerDoc = computed(
+  () => !!contract.value && (docFields.value.pinfl || docFields.value.passport),
+)
+const payerMasked = computed(() => contract.value?.payerDoc ?? { pinfl: null, passport: null })
+const payerDocOpen = ref(false)
+function afterPayerDoc(m: { pinfl: string | null; passport: string | null }) {
+  if (contract.value) contract.value = { ...contract.value, payerDoc: m }
+  toast.success(t('finance.payerDoc.saved'))
+}
 
 // ---- Amallar ----
 const amendOpen = ref(false)
@@ -262,6 +287,16 @@ const sortedAmendments = computed(() =>
               <Plus class="h-4 w-4" aria-hidden="true" />
               {{ t('finance.discount.open') }}
             </BaseButton>
+            <BaseButton
+              v-if="access.canView.value"
+              variant="secondary"
+              :loading="pdf.busy.value"
+              data-testid="act-pdf"
+              @click="openPdf"
+            >
+              <FileText class="h-4 w-4" aria-hidden="true" />
+              {{ t('finance.payerDoc.pdf') }}
+            </BaseButton>
             <RouterLink
               :to="{ name: 'finance-student', params: { id: contract.studentId } }"
               data-testid="act-student"
@@ -366,6 +401,40 @@ const sortedAmendments = computed(() =>
           </section>
 
           <div class="space-y-4">
+            <section
+              v-if="showPayerDoc"
+              class="rounded-xl border border-border bg-surface p-4 shadow-card"
+              data-testid="payer-doc"
+            >
+              <div class="mb-2 flex items-center justify-between gap-2">
+                <h2 class="text-base font-semibold text-fg">{{ t('finance.payerDoc.title') }}</h2>
+                <BaseButton
+                  v-if="access.canManageRaw.value && status !== 'cancelled'"
+                  variant="secondary"
+                  size="sm"
+                  :disabled="!access.canManage.value"
+                  data-testid="payerdoc-open"
+                  @click="payerDocOpen = true"
+                >
+                  <Pencil class="h-4 w-4" aria-hidden="true" />
+                  {{ t('finance.payerDoc.change') }}
+                </BaseButton>
+              </div>
+              <dl class="space-y-1.5 text-sm">
+                <div v-if="docFields.pinfl" class="flex justify-between gap-2">
+                  <dt class="text-fg-muted">{{ t('finance.payerDoc.pinfl') }}</dt>
+                  <dd class="tabular-nums text-fg" data-testid="payerdoc-pinfl-value">
+                    {{ payerMasked.pinfl ?? t('finance.payerDoc.empty') }}
+                  </dd>
+                </div>
+                <div v-if="docFields.passport" class="flex justify-between gap-2">
+                  <dt class="text-fg-muted">{{ t('finance.payerDoc.passport') }}</dt>
+                  <dd class="tabular-nums text-fg" data-testid="payerdoc-passport-value">
+                    {{ payerMasked.passport ?? t('finance.payerDoc.empty') }}
+                  </dd>
+                </div>
+              </dl>
+            </section>
             <section class="rounded-xl border border-border bg-surface p-4 shadow-card">
               <div class="mb-2 flex items-center justify-between gap-2">
                 <h2 class="text-base font-semibold text-fg">
@@ -464,6 +533,16 @@ const sortedAmendments = computed(() =>
       :submit="doRevoke"
       @close="revokeTarget = null"
       @done="afterRevoke"
+    />
+    <PayerDocModal
+      v-if="contract && showPayerDoc"
+      :open="payerDocOpen"
+      :contract-id="contract.id"
+      :contract-number="contract.number"
+      :fields="docFields"
+      :masked="payerMasked"
+      @close="payerDocOpen = false"
+      @done="afterPayerDoc"
     />
     <AmendmentModal
       v-if="contract"

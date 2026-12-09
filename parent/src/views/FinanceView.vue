@@ -5,7 +5,7 @@ import BottomSheet from '@/components/BottomSheet.vue'
 import PageHead from '@/components/PageHead.vue'
 import StateBox from '@/components/StateBox.vue'
 import { dayMonth, toYmd } from '@/lib/dates'
-import { apiBlob, apiPage } from '@/lib/http'
+import { apiBlob, apiPage, isNotFound } from '@/lib/http'
 import { useChildLoad } from '@/lib/load'
 import { daysUntil, fmtNum, fmtSum, periodMonth } from '@/lib/money'
 import type { FinanceData, FinanceMonth, FinancePayment, MonthStatus } from '@/lib/types'
@@ -164,7 +164,17 @@ const payMeta = (p: FinancePayment) =>
     .filter(Boolean)
     .join(' · ')
 
-// ---- Kvitansiya PDF: Authorization bilan fetch -> blob -> yuklab olish
+// ---- PDF: Authorization bilan fetch -> blob -> yuklab olish (iOS uchun ham shu yo'l)
+function saveBlob(blob: Blob, name: string) {
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = name
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
 const pdfBusy = ref('')
 const pdfError = ref(false)
 async function downloadReceipt(p: FinancePayment) {
@@ -173,20 +183,36 @@ async function downloadReceipt(p: FinancePayment) {
   pdfError.value = false
   try {
     const blob = await apiBlob(`/parent/children/${kids.currentId}/finance/receipts/${p.id}`)
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = `kvitansiya-${p.receiptNo ?? p.id}.pdf`
-    document.body.appendChild(a)
-    a.click()
-    a.remove()
-    setTimeout(() => URL.revokeObjectURL(url), 1000)
+    saveBlob(blob, `kvitansiya-${p.receiptNo ?? p.id}.pdf`)
   } catch {
     pdfError.value = true
   } finally {
     pdfBusy.value = ''
   }
 }
+
+// ---- Shartnoma PDF: 404 = faol shartnoma yo'q
+const contractBusy = ref(false)
+const contractMsg = ref<'' | 'none' | 'error'>('')
+async function downloadContract() {
+  if (contractBusy.value || !kids.currentId) return
+  contractBusy.value = true
+  contractMsg.value = ''
+  try {
+    const blob = await apiBlob(`/parent/children/${kids.currentId}/finance/contract.pdf`)
+    saveBlob(blob, `shartnoma-${data.value?.contract?.number ?? 'shartnoma'}.pdf`)
+  } catch (e) {
+    contractMsg.value = isNotFound(e) ? 'none' : 'error'
+  } finally {
+    contractBusy.value = false
+  }
+}
+watch(
+  () => kids.currentId,
+  () => {
+    contractMsg.value = ''
+  },
+)
 </script>
 
 <template>
@@ -241,6 +267,29 @@ async function downloadReceipt(p: FinancePayment) {
               t('finance.contract', { n: data.contract.number })
             }}</template>
           </p>
+
+          <div v-if="data.contract" class="space-y-1" data-testid="fin-contract-pdf">
+            <button
+              type="button"
+              class="btn-ghost min-h-11 w-full text-sm"
+              :disabled="contractBusy"
+              :aria-label="t('finance.contractPdfFor')"
+              data-testid="fin-contract-btn"
+              @click="downloadContract"
+            >
+              {{ t('finance.contractPdf') }}
+            </button>
+            <p
+              v-if="contractMsg"
+              :class="contractMsg === 'error' ? 'err' : 'text-sm text-fg-soft'"
+              role="alert"
+              data-testid="fin-contract-msg"
+            >
+              {{
+                contractMsg === 'none' ? t('finance.contractPdfNo') : t('finance.contractPdfError')
+              }}
+            </p>
+          </div>
 
           <div v-if="data.next" class="rounded-2xl bg-muted px-3 py-2.5" data-testid="fin-next">
             <p class="text-sm text-fg-soft">{{ t('finance.next') }}</p>

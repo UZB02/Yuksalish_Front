@@ -2959,6 +2959,31 @@ export interface FinanceSettings {
     vatPercent: number
     tin: string
   }
+  /** Ota-onaga to'lov eslatmalari (Telegram); faqat parents.showFinance yoqilganda ketadi */
+  reminders: FinanceReminders
+  /** Shartnomada ko'rsatiladigan to'lovchi hujjat maydonlari */
+  contractFields: { pinfl: boolean; passport: boolean }
+  /** Shartnoma PDF rekvizitlari va shartlar matni (tin bo'sh bo'lsa fiskal STIR) */
+  contract: FinanceContractText
+}
+
+export interface FinanceReminders {
+  enabled: boolean
+  /** Muddatdan necha kun oldin (1..10) */
+  beforeDays: number
+  afterDue: boolean
+  paymentNotify: boolean
+  /** 'HH:MM' (Toshkent) */
+  sendTime: string
+}
+
+export interface FinanceContractText {
+  termsText: string
+  bankName: string
+  account: string
+  mfo: string
+  directorName: string
+  tin: string
 }
 
 export type GradeNotifyMode = 'digest' | 'instant' | 'low_instant' | 'off'

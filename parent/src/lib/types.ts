@@ -207,7 +207,7 @@ export interface Homeroom {
 }
 
 /** Xabar turlari (ota-ona kabineti Telegram bildirishnomalari) */
-export const NOTIFY_KINDS = ['attendance', 'grades', 'digest', 'exams'] as const
+export const NOTIFY_KINDS = ['attendance', 'grades', 'digest', 'exams', 'finance'] as const
 export type NotifyKind = (typeof NOTIFY_KINDS)[number]
 export type NotifyFlags = Record<NotifyKind, boolean>
 

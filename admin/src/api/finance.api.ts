@@ -156,9 +156,20 @@ export interface ContractAmendment {
   reason: string
   createdAt: string
 }
+/** To'lovchi hujjati: faqat maska (`****1234`, `AA*****67`), qiymat yo'q bo'lsa null */
+export interface PayerDocMasked {
+  pinfl: string | null
+  passport: string | null
+}
+/** null = o'chirish; kalit berilmasa o'zgarmaydi */
+export interface PayerDocBody {
+  pinfl?: string | null
+  passport?: string | null
+}
 export interface ContractDetail extends ContractListItem {
   amendments: ContractAmendment[]
   discounts: FinanceDiscount[]
+  payerDoc?: PayerDocMasked
 }
 export interface ContractListParams {
   q?: string
@@ -788,6 +799,16 @@ export const financeApi = {
   reverseEntry: (entryId: string, reason: string) =>
     sendData<LedgerEntry>('post', `/finance/entries/${entryId}/reverse`, { reason }),
   createRefund: (body: RefundBody) => sendData<CashResult>('post', '/finance/refunds', body),
+  /** Shartnoma PDF (blob, finance.view) */
+  async contractPdf(contractId: string): Promise<Blob> {
+    const res = await http.get<Blob>(`/finance/contracts/${contractId}/pdf`, {
+      responseType: 'blob',
+    })
+    return res.data
+  },
+  /** To'lovchi hujjati (finance.manage); javobda faqat maska */
+  setPayerDoc: (contractId: string, body: PayerDocBody) =>
+    sendData<PayerDocMasked>('patch', `/finance/contracts/${contractId}/payer-doc`, body),
   /** Kvitansiya PDF (blob) */
   async receiptPdf(entryId: string): Promise<Blob> {
     const res = await http.get<Blob>(`/finance/receipts/${entryId}.pdf`, { responseType: 'blob' })

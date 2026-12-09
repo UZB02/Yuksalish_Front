@@ -10,6 +10,9 @@ export const FINANCE_KEYS = [
   'twoPersonThreshold',
   'cashDayClosing',
   'fiscal',
+  'reminders',
+  'contractFields',
+  'contract',
 ] as const
 export type FinanceKey = (typeof FINANCE_KEYS)[number]
 export type FinanceFormErrors = Partial<Record<FinanceKey, string>>
@@ -31,7 +34,27 @@ export const DEFAULT_FINANCE_FORM: FinanceSettings = {
   twoPersonThreshold: 1_000_000,
   cashDayClosing: true,
   fiscal: { mode: 'off', ikpu: '', packageCode: '', vatPercent: 0, tin: '' },
+  reminders: {
+    enabled: true,
+    beforeDays: 3,
+    afterDue: true,
+    paymentNotify: true,
+    sendTime: '10:00',
+  },
+  contractFields: { pinfl: false, passport: false },
+  contract: { termsText: '', bankName: '', account: '', mfo: '', directorName: '', tin: '' },
 }
+
+/** Backend zod chegaralari (finance.settings.ts) */
+export const CONTRACT_LIMITS = {
+  termsText: 8000,
+  bankName: 200,
+  account: 50,
+  mfo: 20,
+  directorName: 200,
+  tin: 20,
+} as const
+export const SEND_TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/
 
 type T = (key: string, p?: Record<string, unknown>) => string
 const isInt = (n: unknown): n is number => typeof n === 'number' && Number.isInteger(n)
@@ -69,6 +92,22 @@ export function validateFinanceSettings(v: FinanceSettings, t: T): FinanceFormEr
     else if ((f.ikpu ?? '').trim().length > 50 || (f.packageCode ?? '').trim().length > 50)
       e.fiscal = t('settingsFinance.errors.codeLen')
     else if ((f.tin ?? '').trim().length > 20) e.fiscal = t('settingsFinance.errors.tinLen')
+  }
+  const rm = v.reminders
+  if (rm) {
+    if (!inRange(rm.beforeDays, 1, 10)) e.reminders = t('settingsFinance.errors.beforeDays')
+    else if (!SEND_TIME_RE.test(rm.sendTime ?? ''))
+      e.reminders = t('settingsFinance.errors.sendTime')
+  }
+  const c = v.contract
+  if (c) {
+    const over = (Object.keys(CONTRACT_LIMITS) as (keyof typeof CONTRACT_LIMITS)[]).find(
+      (k) => k !== 'termsText' && (c[k] ?? '').trim().length > CONTRACT_LIMITS[k],
+    )
+    if ((c.termsText ?? '').length > CONTRACT_LIMITS.termsText)
+      e.contract = t('settingsFinance.errors.termsLen')
+    else if (over)
+      e.contract = t('settingsFinance.errors.contractLen', { n: CONTRACT_LIMITS[over] })
   }
   return e
 }
@@ -132,6 +171,23 @@ export function formatFinanceValue(t: T, key: string, value: unknown): string | 
     return f.mode === 'off'
       ? t('settingsFinance.options.fiscalMode.off')
       : t('settingsFinance.fiscalSummary', { vat: f.vatPercent })
+  }
+  if (key === 'reminders' && value && typeof value === 'object') {
+    const r = value as FinanceSettings['reminders']
+    return r.enabled
+      ? t('settingsFinance.remindersSummary', { n: r.beforeDays, time: r.sendTime })
+      : t('settings.no')
+  }
+  if (key === 'contractFields' && value && typeof value === 'object') {
+    const f = value as FinanceSettings['contractFields']
+    const on = [f.pinfl && 'PINFL', f.passport && t('settingsFinance.passport')].filter(Boolean)
+    return on.length ? on.join(', ') : t('settings.no')
+  }
+  if (key === 'contract' && value && typeof value === 'object') {
+    const c = value as FinanceSettings['contract']
+    return c.termsText || c.bankName || c.account
+      ? t('settingsFinance.contractFilled')
+      : t('settings.notSet')
   }
   return null
 }

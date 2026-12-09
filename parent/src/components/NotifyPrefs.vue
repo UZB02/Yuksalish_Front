@@ -43,7 +43,14 @@ async function patch(apply: (p: NotifyPrefs, v: boolean) => void, value: boolean
   }
 }
 
-const kinds = computed(() => NOTIFY_KINDS.filter((k) => prefs.value?.available?.[k] !== false))
+/** Eski server `finance` ni qaytarmasa (boolean emas) bu tur ko'rsatilmaydi */
+const kinds = computed(() =>
+  NOTIFY_KINDS.filter(
+    (k) =>
+      prefs.value?.available?.[k] !== false &&
+      (k !== 'finance' || typeof prefs.value?.[k] === 'boolean'),
+  ),
+)
 const childKinds = (c: NotifyPrefs['children'][number]) =>
   kinds.value.filter((k) => c.available?.[k] !== false)
 const visibleChildren = computed(() =>
@@ -106,6 +113,13 @@ function toggleChild(linkId: string, kind: NotifyKind) {
           <div class="min-w-0 flex-1">
             <p :id="`notify-all-label-${k}`" class="font-semibold">{{ t(`notify.${k}`) }}</p>
             <p class="text-xs text-fg-soft">{{ t(`notify.${k}Help`) }}</p>
+            <p
+              v-if="k === 'finance'"
+              class="text-xs text-fg-soft"
+              data-testid="notify-finance-note"
+            >
+              {{ t('notify.financeNote') }}
+            </p>
           </div>
           <button
             type="button"

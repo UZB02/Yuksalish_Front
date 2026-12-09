@@ -3,10 +3,12 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { FinanceSettings, MidMonthMode } from '@/api/types'
 import MoneyInput from '@/components/finance/MoneyInput.vue'
+import BaseCheckbox from '@/components/ui/BaseCheckbox.vue'
 import BaseInput from '@/components/ui/BaseInput.vue'
 import BaseSelect from '@/components/ui/BaseSelect.vue'
 import BaseSwitch from '@/components/ui/BaseSwitch.vue'
 import {
+  CONTRACT_LIMITS,
   FINANCE_KEYS,
   FISCAL_MODES,
   MAX_SOM,
@@ -68,6 +70,12 @@ const fiscalModeOptions = computed(() =>
 )
 const setMid = (patch: Partial<FinanceSettings['midMonthRule']>) =>
   set('midMonthRule', { ...v.value.midMonthRule, ...patch })
+const setReminders = (patch: Partial<FinanceSettings['reminders']>) =>
+  set('reminders', { ...v.value.reminders, ...patch })
+const setContractFields = (patch: Partial<FinanceSettings['contractFields']>) =>
+  set('contractFields', { ...v.value.contractFields, ...patch })
+const setContract = (patch: Partial<FinanceSettings['contract']>) =>
+  set('contract', { ...v.value.contract, ...patch })
 const setFiscal = (patch: Partial<FinanceSettings['fiscal']>) =>
   set('fiscal', { ...v.value.fiscal, ...patch })
 </script>
@@ -260,6 +268,141 @@ const setFiscal = (patch: Partial<FinanceSettings['fiscal']>) =>
           </div>
         </template>
         <p v-if="errors.fiscal" class="text-xs text-danger" role="alert">{{ errors.fiscal }}</p>
+      </div>
+      <div v-else-if="k === 'reminders'" class="space-y-2">
+        <BaseSwitch
+          :model-value="v.reminders.enabled"
+          :disabled="!editable(k)"
+          :label="t('settingsFinance.remindersEnabled')"
+          data-testid="finance-reminders-enabled"
+          @update:model-value="setReminders({ enabled: $event })"
+        />
+        <template v-if="v.reminders.enabled">
+          <div class="grid grid-cols-2 gap-2">
+            <BaseInput
+              :model-value="shown(v.reminders.beforeDays)"
+              type="number"
+              inputmode="numeric"
+              min="1"
+              max="10"
+              :disabled="!editable(k)"
+              :label="t('settingsFinance.beforeDays')"
+              data-testid="finance-reminders-before"
+              @update:model-value="setReminders({ beforeDays: num($event) })"
+            />
+            <BaseInput
+              :model-value="v.reminders.sendTime"
+              type="time"
+              :disabled="!editable(k)"
+              :label="t('settingsFinance.sendTime')"
+              data-testid="finance-reminders-time"
+              @update:model-value="setReminders({ sendTime: $event })"
+            />
+          </div>
+          <BaseSwitch
+            :model-value="v.reminders.afterDue"
+            :disabled="!editable(k)"
+            :label="t('settingsFinance.afterDue')"
+            data-testid="finance-reminders-after"
+            @update:model-value="setReminders({ afterDue: $event })"
+          />
+          <BaseSwitch
+            :model-value="v.reminders.paymentNotify"
+            :disabled="!editable(k)"
+            :label="t('settingsFinance.paymentNotify')"
+            data-testid="finance-reminders-payment"
+            @update:model-value="setReminders({ paymentNotify: $event })"
+          />
+        </template>
+        <p v-if="errors.reminders" class="text-xs text-danger" role="alert">
+          {{ errors.reminders }}
+        </p>
+      </div>
+      <div
+        v-else-if="k === 'contractFields'"
+        role="group"
+        :aria-label="t('settingsFinance.fields.contractFields.label')"
+        class="space-y-2"
+      >
+        <BaseCheckbox
+          :model-value="v.contractFields.pinfl"
+          :disabled="!editable(k)"
+          label="PINFL"
+          data-testid="finance-cf-pinfl"
+          @update:model-value="setContractFields({ pinfl: $event })"
+        />
+        <BaseCheckbox
+          :model-value="v.contractFields.passport"
+          :disabled="!editable(k)"
+          :label="t('settingsFinance.passport')"
+          data-testid="finance-cf-passport"
+          @update:model-value="setContractFields({ passport: $event })"
+        />
+      </div>
+      <div v-else-if="k === 'contract'" class="space-y-2">
+        <label class="block text-sm font-medium text-fg" :for="`finance-contract-terms`">
+          {{ t('settingsFinance.termsText') }}
+        </label>
+        <textarea
+          id="finance-contract-terms"
+          :value="v.contract.termsText"
+          :disabled="!editable(k)"
+          rows="6"
+          :maxlength="CONTRACT_LIMITS.termsText"
+          class="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-fg transition-colors focus:border-primary-500 disabled:cursor-not-allowed disabled:bg-surface-muted disabled:opacity-70"
+          data-testid="finance-contract-terms"
+          @input="setContract({ termsText: ($event.target as HTMLTextAreaElement).value })"
+        />
+        <p class="text-xs text-fg-muted">
+          {{ v.contract.termsText.length }} / {{ CONTRACT_LIMITS.termsText }}
+        </p>
+        <BaseInput
+          :model-value="v.contract.bankName"
+          :disabled="!editable(k)"
+          :label="t('settingsFinance.bankName')"
+          :maxlength="CONTRACT_LIMITS.bankName"
+          data-testid="finance-contract-bank"
+          @update:model-value="setContract({ bankName: $event })"
+        />
+        <div class="grid grid-cols-2 gap-2">
+          <BaseInput
+            :model-value="v.contract.account"
+            :disabled="!editable(k)"
+            :label="t('settingsFinance.account')"
+            :maxlength="CONTRACT_LIMITS.account"
+            inputmode="numeric"
+            data-testid="finance-contract-account"
+            @update:model-value="setContract({ account: $event })"
+          />
+          <BaseInput
+            :model-value="v.contract.mfo"
+            :disabled="!editable(k)"
+            :label="t('settingsFinance.mfo')"
+            :maxlength="CONTRACT_LIMITS.mfo"
+            data-testid="finance-contract-mfo"
+            @update:model-value="setContract({ mfo: $event })"
+          />
+        </div>
+        <BaseInput
+          :model-value="v.contract.directorName"
+          :disabled="!editable(k)"
+          :label="t('settingsFinance.directorName')"
+          :maxlength="CONTRACT_LIMITS.directorName"
+          data-testid="finance-contract-director"
+          @update:model-value="setContract({ directorName: $event })"
+        />
+        <BaseInput
+          :model-value="v.contract.tin"
+          :disabled="!editable(k)"
+          :label="t('settingsFinance.tin')"
+          :hint="t('settingsFinance.contractTinHint')"
+          :maxlength="CONTRACT_LIMITS.tin"
+          data-testid="finance-contract-tin"
+          @update:model-value="setContract({ tin: $event })"
+        />
+        <p v-if="errors.contract" class="text-xs text-danger" role="alert">
+          {{ errors.contract }}
+        </p>
       </div>
       <BaseSwitch
         v-else

@@ -43,6 +43,8 @@ const ACTIONS = [
   'finance.contract.cancel',
   'finance.contract.bulk_create',
   'finance.contract.create',
+  'finance.contract.payerdoc',
+  'finance.contract.pdf',
   'finance.contract.terminate',
   'finance.discount.create',
   'finance.discount.revoke',

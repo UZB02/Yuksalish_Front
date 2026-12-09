@@ -578,6 +578,20 @@
       "notApplied": "qo'llanmagan",
       "monthsNote": "Hisoblanmagan oylar jurnalga tushgunga qadar summa 0 ko'rinadi."
     },
+    "payerDoc": {
+      "title": "To'lovchi hujjati",
+      "pdf": "PDF",
+      "change": "O'zgartirish",
+      "pinfl": "PINFL",
+      "passport": "Pasport",
+      "empty": "kiritilmagan",
+      "current": "Hozirgi: {v}",
+      "clear": "O'chirish",
+      "pinflRule": "PINFL aynan 14 ta raqam bo'lishi kerak",
+      "passportRule": "Pasport 2 ta lotin harfi va 7 ta raqam (AA1234567)",
+      "note": "To'liq qiymat ekranda ko'rsatilmaydi; faqat shartnoma PDF ida chiqadi. Bo'sh qoldirilgan maydon o'zgarmaydi.",
+      "saved": "To'lovchi hujjati saqlandi"
+    },
     "contract": {
       "activate": "Faollashtirish",
       "activateTitle": "Shartnomani faollashtirish",
@@ -2678,6 +2692,20 @@
     "packageCode": "Qadoq kodi",
     "vat": "QQS (%)",
     "tin": "STIR",
+    "passport": "Pasport",
+    "remindersSummary": "Muddatdan {n} kun oldin, soat {time}",
+    "contractFilled": "To'ldirilgan",
+    "remindersEnabled": "Eslatmalar yoqilgan",
+    "beforeDays": "Muddatdan necha kun oldin",
+    "sendTime": "Yuborish vaqti",
+    "afterDue": "Muddat o'tgach ham eslatish",
+    "paymentNotify": "To'lov qabul qilinganda xabar berish",
+    "termsText": "Shartnoma shartlari matni",
+    "bankName": "Bank nomi",
+    "account": "Hisob raqami",
+    "mfo": "MFO",
+    "directorName": "Direktor F.I.O.",
+    "contractTinHint": "Bo'sh qolsa, fiskal STIR ishlatiladi.",
     "fields": {
       "enabled": {
         "label": "Moliya moduli yoqilgan",
@@ -2710,6 +2738,18 @@
       "fiscal": {
         "label": "Fiskal cheklar",
         "hint": "Mahalliy rejimda IKPU, qadoq kodi, QQS va STIR kiritiladi."
+      },
+      "reminders": {
+        "label": "Ota-onaga eslatmalar",
+        "hint": "Telegram orqali. Ota-onaga faqat \"Ota-ona kabineti\" sozlamasida moliya ko'rinishi (parents.showFinance) yoqilgan bo'lsa ketadi."
+      },
+      "contractFields": {
+        "label": "Shartnomadagi to'lovchi hujjati",
+        "hint": "Tanlangan maydonlar shartnomada to'lovchi uchun kiritiladi (PDF da to'liq, ekranda niqoblangan)."
+      },
+      "contract": {
+        "label": "Shartnoma (PDF)",
+        "hint": "Shartlar matni va maktab rekvizitlari shartnoma PDF ga chiqadi."
       }
     },
     "options": {
@@ -2744,7 +2784,11 @@
       "threshold": "Chegara manfiy bo'lmagan butun so'm bo'lishi kerak",
       "vat": "QQS 0 dan 100 gacha butun son bo'lishi kerak",
       "codeLen": "IKPU va qadoq kodi 50 belgidan oshmasin",
-      "tinLen": "STIR 20 belgidan oshmasin"
+      "tinLen": "STIR 20 belgidan oshmasin",
+      "beforeDays": "Kunlar soni 1 dan 10 gacha butun son bo'lishi kerak",
+      "sendTime": "Vaqtni SS:DD ko'rinishida kiriting (masalan 10:00)",
+      "termsLen": "Shartlar matni 8000 belgidan oshmasin",
+      "contractLen": "Rekvizit maydoni {n} belgidan oshmasin"
     },
     "enable": {
       "title": "Moliyani yoqish",
@@ -3968,7 +4012,9 @@
           "bulk_create": "Shartnomalarni ommaviy yaratdi",
           "activate": "Shartnomani faollashtirdi",
           "cancel": "Shartnomani bekor qildi",
-          "terminate": "Shartnomani to'xtatdi"
+          "terminate": "Shartnomani to'xtatdi",
+          "payerdoc": "Shartnoma to'lovchi hujjatini o'zgartirdi",
+          "pdf": "Shartnoma PDF sini ochdi"
         },
         "amendment": {
           "create": "Shartnoma summasini o'zgartirdi",

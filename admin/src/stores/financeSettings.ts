@@ -18,6 +18,7 @@ export const useFinanceSettingsStore = defineStore('financeSettings', () => {
   const enabled = ref(false)
   const twoPersonThreshold = ref(DEFAULT_THRESHOLD)
   const cashDayClosing = ref(true)
+  const contractFields = ref({ pinfl: false, passport: false })
   const loadedKey = ref<string | null>(null)
   let pending: Promise<void> | null = null
   let pendingKey: string | null = null
@@ -43,6 +44,7 @@ export const useFinanceSettingsStore = defineStore('financeSettings', () => {
     enabled.value = false
     twoPersonThreshold.value = DEFAULT_THRESHOLD
     cashDayClosing.value = true
+    contractFields.value = { pinfl: false, passport: false }
     loadedKey.value = null
   }
 
@@ -64,6 +66,10 @@ export const useFinanceSettingsStore = defineStore('financeSettings', () => {
         const th = res.effective.twoPersonThreshold
         twoPersonThreshold.value = Number.isFinite(th) && th > 0 ? th : DEFAULT_THRESHOLD
         cashDayClosing.value = res.effective.cashDayClosing !== false
+        contractFields.value = {
+          pinfl: res.effective.contractFields?.pinfl === true,
+          passport: res.effective.contractFields?.passport === true,
+        }
         loadedKey.value = key
       } catch {
         if (contextKey.value === key) clear()
@@ -92,5 +98,14 @@ export const useFinanceSettingsStore = defineStore('financeSettings', () => {
     { immediate: true },
   )
 
-  return { enabled, loaded, twoPersonThreshold, cashDayClosing, load, refresh, clear }
+  return {
+    enabled,
+    loaded,
+    twoPersonThreshold,
+    cashDayClosing,
+    contractFields,
+    load,
+    refresh,
+    clear,
+  }
 })

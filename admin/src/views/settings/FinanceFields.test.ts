@@ -37,18 +37,18 @@ describe('Moliya sozlamalari: maydonlar', () => {
       twoPersonThreshold: 1_000_000,
       cashDayClosing: true,
     })
-    expect(FINANCE_KEYS).toHaveLength(8)
+    expect(FINANCE_KEYS).toHaveLength(11)
   })
 
   it("global qamrovda 'enabled' ko'rinmaydi, izoh bor; maktabda ko'rinadi", () => {
     const g = mountFields(form(), 'global')
-    expect(g.findAll('[data-testid="setting-row"]')).toHaveLength(7)
+    expect(g.findAll('[data-testid="setting-row"]')).toHaveLength(10)
     expect(g.find('[data-testid="finance-switch-enabled"]').exists()).toBe(false)
     expect(g.get('[data-testid="finance-global-note"]').text()).toContain(
       'Moliya faqat maktab bo‘yicha yoqiladi'.replace('‘', "'"),
     )
     const s = mountFields(form(), 'school')
-    expect(s.findAll('[data-testid="setting-row"]')).toHaveLength(8)
+    expect(s.findAll('[data-testid="setting-row"]')).toHaveLength(11)
     expect(s.find('[data-testid="finance-switch-enabled"]').exists()).toBe(true)
     expect(s.find('[data-testid="finance-global-note"]').exists()).toBe(false)
   })
@@ -94,6 +94,66 @@ describe('Moliya sozlamalari: maydonlar', () => {
 
   it("fiskal 'off' bo'lsa qo'shimcha maydonlar yashirin", () => {
     expect(mountFields(form()).find('[data-testid="finance-fiscal-ikpu"]').exists()).toBe(false)
+  })
+})
+
+describe('Moliya sozlamalari: eslatmalar va shartnoma (F4b)', () => {
+  const last = (w: ReturnType<typeof mountFields>) =>
+    w.emitted('update:modelValue')!.at(-1)![0] as FinanceSettings
+  it('standartlar backend bilan bir xil', () => {
+    expect(DEFAULT_FINANCE_FORM.reminders).toEqual({
+      enabled: true,
+      beforeDays: 3,
+      afterDue: true,
+      paymentNotify: true,
+      sendTime: '10:00',
+    })
+    expect(DEFAULT_FINANCE_FORM.contractFields).toEqual({ pinfl: false, passport: false })
+    expect(DEFAULT_FINANCE_FORM.contract.termsText).toBe('')
+  })
+  it("eslatmalar: maydonlar o'zgaradi, o'chiq bo'lsa qo'shimcha maydonlar yo'q", async () => {
+    const w = mountFields(form())
+    await w.get('input[data-testid="finance-reminders-before"]').setValue('5')
+    expect(last(w).reminders).toMatchObject({ beforeDays: 5, sendTime: '10:00' })
+    await w.get('input[data-testid="finance-reminders-time"]').setValue('18:30')
+    expect(last(w).reminders.sendTime).toBe('18:30')
+    const off = mountFields(
+      form({ reminders: { ...DEFAULT_FINANCE_FORM.reminders, enabled: false } }),
+    )
+    expect(off.find('[data-testid="finance-reminders-before"]').exists()).toBe(false)
+    expect(w.text()).toContain('parents.showFinance')
+  })
+  it('hujjat maydonlari va shartnoma matni', async () => {
+    const w = mountFields(form())
+    await w.get('[data-testid="finance-cf-pinfl"] input').setValue(true)
+    expect(last(w).contractFields).toEqual({ pinfl: true, passport: false })
+    await w.get('textarea[data-testid="finance-contract-terms"]').setValue('Shartlar')
+    expect(last(w).contract.termsText).toBe('Shartlar')
+    await w.get('input[data-testid="finance-contract-mfo"]').setValue('00014')
+    expect(last(w).contract.mfo).toBe('00014')
+    expect(w.find('[data-testid="finance-contract-tin"]').exists()).toBe(true)
+  })
+  const v = (p: Partial<FinanceSettings>) => validateFinanceSettings(form(p), tr)
+  it('tekshiruv: beforeDays, sendTime, rekvizit uzunligi', () => {
+    const r = DEFAULT_FINANCE_FORM.reminders
+    expect(v({ reminders: { ...r, beforeDays: 0 } }).reminders).toBeTruthy()
+    expect(v({ reminders: { ...r, beforeDays: 11 } }).reminders).toBeTruthy()
+    expect(v({ reminders: { ...r, sendTime: '24:00' } }).reminders).toBeTruthy()
+    expect(v({ reminders: { ...r, sendTime: '09:05' } }).reminders).toBeUndefined()
+    const c = DEFAULT_FINANCE_FORM.contract
+    expect(v({ contract: { ...c, termsText: 'x'.repeat(8001) } }).contract).toBeTruthy()
+    expect(v({ contract: { ...c, termsText: 'x'.repeat(8000) } }).contract).toBeUndefined()
+    expect(v({ contract: { ...c, bankName: 'x'.repeat(201) } }).contract).toBeTruthy()
+    expect(v({ contract: { ...c, account: 'x'.repeat(51) } }).contract).toBeTruthy()
+    expect(v({ contract: { ...c, mfo: 'x'.repeat(21) } }).contract).toBeTruthy()
+    expect(v({ contract: { ...c, tin: 'x'.repeat(21) } }).contract).toBeTruthy()
+  })
+  it('formatSetting', () => {
+    expect(formatSetting(tr, 'contractFields', { pinfl: true, passport: true })).toBe(
+      'PINFL, Pasport',
+    )
+    expect(formatSetting(tr, 'contractFields', { pinfl: false, passport: false })).toBe("Yo'q")
+    expect(formatSetting(tr, 'reminders', { ...DEFAULT_FINANCE_FORM.reminders })).toContain('10:00')
   })
 })
 

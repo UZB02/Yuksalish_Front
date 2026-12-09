@@ -256,6 +256,46 @@ describe('FinanceView', () => {
     w.unmount()
   })
 
+  it('Shartnoma PDF tugmasi blob yuklaydi (Authorization bilan)', async () => {
+    const created = vi.fn(() => 'blob:c')
+    URL.createObjectURL = created
+    URL.revokeObjectURL = vi.fn()
+    routes['/parent/children/L1/finance/contract.pdf'] = () =>
+      new Response(new Blob(['%PDF']), {
+        status: 200,
+        headers: { 'Content-Type': 'application/pdf' },
+      })
+    const w = mountWith(FinanceView)
+    await flushPromises()
+    await w.get('[data-testid="fin-contract-btn"]').trigger('click')
+    await flushPromises()
+    expect(created).toHaveBeenCalledTimes(1)
+    const call = (fetch as unknown as ReturnType<typeof vi.fn>).mock.calls.find((c) =>
+      String(c[0]).includes('/finance/contract.pdf'),
+    )!
+    expect(JSON.stringify(call[1])).toContain('Bearer t')
+    expect(w.find('[data-testid="fin-contract-msg"]').exists()).toBe(false)
+    w.unmount()
+  })
+
+  it("Shartnoma PDF 404: 'hali tuzilmagan' xabari", async () => {
+    routes['/parent/children/L1/finance/contract.pdf'] = () => notFound()
+    const w = mountWith(FinanceView)
+    await flushPromises()
+    await w.get('[data-testid="fin-contract-btn"]').trigger('click')
+    await flushPromises()
+    expect(w.get('[data-testid="fin-contract-msg"]').text()).toBe('Shartnoma hali tuzilmagan')
+    w.unmount()
+  })
+
+  it("Shartnoma PDF: shartnoma bo'lmasa tugma yo'q", async () => {
+    routes['/parent/children/L1/finance'] = () => ok({ ...fin, contract: null })
+    const w = mountWith(FinanceView)
+    await flushPromises()
+    expect(w.find('[data-testid="fin-contract-btn"]').exists()).toBe(false)
+    w.unmount()
+  })
+
   it("'Yana yuklash' keyingi sahifani qo'shadi", async () => {
     let n = 0
     routes['/parent/children/L1/finance/payments'] = () => {
