@@ -136,16 +136,26 @@ async function loadClosed() {
   await loadResults()
   if (!s.value?.canViewResults || resultsState.value === 'error') await loadAttempts()
 }
-async function refresh() {
+/** `fresh` berilsa (yengil tekshiruvdan) qayta so'ralmaydi */
+async function refresh(fresh?: ExamSession) {
   const sid = id.value
-  try {
-    const x = await examsApi.getSession(sid)
-    if (sid !== id.value) return
-    s.value = x
-  } catch (e) {
-    toast.error(errorMessage(e, t))
-    return
+  let x = fresh
+  if (!x) {
+    try {
+      x = await examsApi.getSession(sid)
+    } catch (e) {
+      toast.error(errorMessage(e, t))
+      return
+    }
   }
+  if (sid !== id.value) return
+  if (s.value && s.value.status !== x.status) {
+    // Holat o'zgardi (qayta ochildi/yopildi): eski natijalar va urinishlar yangi holatga yopishib qolmasin
+    results.value = null
+    resultsState.value = 'idle'
+    attempts.value = null
+  }
+  s.value = x
   void loadClosed()
   live.refreshNow()
   attemptsPoll.refreshNow()
@@ -156,19 +166,60 @@ const liveEnabled = computed(() => !!s.value?.canMonitor)
 const attemptsEnabled = computed(
   () => !!s.value && !s.value.canMonitor && ['scheduled', 'open'].includes(s.value.status),
 )
+/** Jonli ma'lumot yo'q holatlarda (yopilgan; nazoratchi emas) holat/tugash o'zgarishini bilish uchun yengil tekshiruv */
+const watchEnabled = computed(
+  () =>
+    !!s.value &&
+    (s.value.status === 'closed' ||
+      (!s.value.canMonitor && ['scheduled', 'open'].includes(s.value.status))),
+)
+const sameTime = (a?: string, b?: string) => !a || !b || Date.parse(a) === Date.parse(b)
 let reloading = false
-function onLiveStatus(status: string) {
-  if (!s.value || status === s.value.status || reloading) return
+function guardedRefresh(fresh?: ExamSession) {
+  if (reloading) return
   reloading = true
-  void refresh().finally(() => (reloading = false))
+  void refresh(fresh).finally(() => (reloading = false))
+}
+async function checkStatus() {
+  const sid = id.value
+  const cur = s.value
+  if (!cur) return
+  try {
+    const x = await examsApi.getSession(sid)
+    if (sid !== id.value || !s.value) return
+    if (x.status !== s.value.status || !sameTime(x.endsAt, s.value.endsAt)) guardedRefresh(x)
+  } catch {
+    /* keyingi urinishda */
+  }
+}
+/** Oxirgi jonli javobdagi tugash vaqti: doimiy farq (boshqa vaqt rejimi) cheksiz yangilashga olib kelmasin */
+let lastLiveEnds: string | undefined
+/** Bir xil nomuvofiqlik (jonli javob != sessiya) qayta-qayta yangilashga aylanib ketmasin */
+let lastMismatch = ''
+function onLiveStatus(status: string, endsAt?: string) {
+  const cur = s.value
+  if (!cur) return
+  const endsChanged = !!endsAt && lastLiveEnds !== undefined && !sameTime(endsAt, lastLiveEnds)
+  lastLiveEnds = endsAt ?? lastLiveEnds
+  if (status === cur.status && !(endsChanged && !sameTime(endsAt, cur.endsAt))) {
+    lastMismatch = ''
+    return
+  }
+  const key = `${status}|${endsAt}|${cur.status}|${cur.endsAt}`
+  if (key === lastMismatch) return
+  lastMismatch = key
+  guardedRefresh()
 }
 const live = useExamLive(id, liveEnabled, onLiveStatus)
 const attemptsPoll = useVisiblePoll(loadAttempts, 15_000, attemptsEnabled)
+useVisiblePoll(checkStatus, 15_000, watchEnabled)
 
 onMounted(load)
 watch(id, () => {
   // Boshqa imtihonga o'tilganda eski holat (panel, tanlov, filtr, qidiruv, kodlar) qolmasin
   s.value = null
+  lastLiveEnds = undefined
+  lastMismatch = ''
   openKey.value = null
   resultKey.value = null
   shownCodes.value = {}

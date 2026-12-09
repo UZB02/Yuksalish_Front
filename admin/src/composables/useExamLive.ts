@@ -10,6 +10,7 @@ export function useVisiblePoll(fn: () => Promise<void>, ms: number, enabled: Ref
   const hidden = ref(typeof document !== 'undefined' ? document.hidden : false)
   let timer: ReturnType<typeof setTimeout> | null = null
   let inFlight = false
+  let again = false
   let alive = true
 
   const clear = () => {
@@ -22,13 +23,21 @@ export function useVisiblePoll(fn: () => Promise<void>, ms: number, enabled: Ref
     timer = setTimeout(() => void run(), ms)
   }
   async function run() {
-    if (inFlight || !alive || !enabled.value || document.hidden) return
+    if (!alive || !enabled.value || document.hidden) return
+    if (inFlight) {
+      // So'rov davomida refreshNow: u harakatdan oldin boshlangan bo'lishi mumkin, tugagach yana bir marta
+      again = true
+      return
+    }
     inFlight = true
     try {
       await fn()
     } finally {
       inFlight = false
-      schedule()
+      if (again) {
+        again = false
+        void run()
+      } else schedule()
     }
   }
   function onVisibility() {
@@ -68,7 +77,7 @@ export const LIVE_POLL_MS = 5000
 export function useExamLive(
   sessionId: Ref<string>,
   enabled: Ref<boolean>,
-  onStatus?: (status: ExamSessionStatus) => void,
+  onStatus?: (status: ExamSessionStatus, endsAt?: string) => void,
 ) {
   const data = ref<ExamLiveResponse | null>(null)
   const loadError = ref(false)
@@ -90,7 +99,7 @@ export function useExamLive(
       lastLeaves.set(it.key, it.leaves)
     }
     data.value = r
-    onStatus?.(r.session.status)
+    onStatus?.(r.session.status, r.session.endsAt)
   }
 
   const { hidden, refreshNow } = useVisiblePoll(

@@ -440,6 +440,78 @@ describe('Ma`lumot oqimi: so`rovlar', () => {
   })
 })
 
+describe('Holat o`zgarishini kuzatish (qayta ochish / yopish)', () => {
+  const fake = () => vi.useFakeTimers({ toFake: ['setTimeout', 'setInterval', 'Date'] })
+  const closedSession = (over: Partial<ExamSession> = {}) =>
+    session({
+      status: 'closed',
+      canMonitor: false,
+      canViewResults: true,
+      canIntervene: false,
+      ...over,
+    })
+
+  it('yopilgan: 15 s dan keyin getSession "open" qaytarsa ochiq holatga o`tadi, natijalar tozalanadi', async () => {
+    fake()
+    api.getSession.mockResolvedValue(closedSession())
+    const { w } = await mountView()
+    expect(w.find('[data-testid="results-error"]').exists()).toBe(true)
+    expect(api.sessionLive).not.toHaveBeenCalled()
+    api.getSession.mockResolvedValue(session({ endsAt: '2099-12-02T05:40:00.000Z' }))
+    await vi.advanceTimersByTimeAsync(15_000)
+    await flushPromises()
+    expect(w.find('[data-testid="results-error"]').exists()).toBe(false)
+    expect(api.sessionLive).toHaveBeenCalled()
+  })
+
+  it('nazoratchi emas, ochiq: getSession "closed" qaytarsa natijalar yuklanadi', async () => {
+    fake()
+    api.getSession.mockResolvedValue(session({ canMonitor: false }))
+    await mountView()
+    expect(api.sessionResults).not.toHaveBeenCalled()
+    api.getSession.mockResolvedValue(closedSession())
+    await vi.advanceTimersByTimeAsync(15_000)
+    await flushPromises()
+    expect(api.sessionResults).toHaveBeenCalledTimes(1)
+  })
+
+  it('holat va tugash bir xil bo`lsa ortiqcha yangilash yo`q', async () => {
+    fake()
+    api.getSession.mockResolvedValue(closedSession())
+    await mountView()
+    await vi.advanceTimersByTimeAsync(45_000)
+    expect(api.getSession.mock.calls.length).toBe(5) // 1 yuklash + darhol 1 + 3 ta 15 s li tekshiruv
+    expect(api.sessionResults).toHaveBeenCalledTimes(1)
+  })
+
+  it('jonli javobdagi endsAt o`zgarsa yangilanadi; bir xil bo`lsa yo`q', async () => {
+    fake()
+    let ends = '2099-12-01T05:40:00.000Z'
+    api.sessionLive.mockImplementation(async () =>
+      liveResp([liveItem('k1')], { session: { id: 'e1', status: 'open', endsAt: ends } }),
+    )
+    await mountView()
+    await vi.advanceTimersByTimeAsync(10_000)
+    expect(api.getSession).toHaveBeenCalledTimes(1)
+    ends = '2099-12-01T06:00:00.000Z'
+    await vi.advanceTimersByTimeAsync(5000)
+    expect(api.getSession.mock.calls.length).toBeGreaterThan(1)
+  })
+
+  it('yashirin sahifada yengil so`rov yo`q', async () => {
+    fake()
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => true })
+    try {
+      api.getSession.mockResolvedValue(closedSession())
+      await mountView()
+      await vi.advanceTimersByTimeAsync(45_000)
+      expect(api.getSession).toHaveBeenCalledTimes(1)
+    } finally {
+      delete (document as unknown as Record<string, unknown>).hidden
+    }
+  })
+})
+
 describe('Keyin bosqichi va varaqlar', () => {
   const resultsResp = () => ({
     session: { passPercent: 50, resultsMode: 'after_publish', resultsPublished: false },

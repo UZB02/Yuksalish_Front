@@ -5023,6 +5023,7 @@
       "reasonRequired": "Sababni kiriting",
       "newEndRequired": "Yangi tugash vaqtini kiriting",
       "newEndPast": "Yangi tugash vaqti kelajakda bo'lishi kerak",
+      "newEndTooFar": "Yangi tugash hozirdan 24 soatdan oshmasligi kerak",
       "minutesRange": "1 dan 180 gacha butun son kiriting"
     },
     "participants": {
@@ -5128,7 +5129,7 @@
       "extend": "Hammaga vaqt qo'shish",
       "timeUp": "Vaqti tugagan",
       "reopenTitle": "Imtihonni qayta ochish",
-      "reopenHint": "Topshirganlar qayta topshira olmaydi. Boshlamaganlar va jarayondagilar yangi tugash vaqtigacha kira oladi.",
+      "reopenHint": "Topshirganlar avtomatik qayta kira olmaydi (kerak bo'lsa ishtirokchiga alohida qayta topshirish ruxsatini bering). Boshlamaganlar va jarayondagilar yangi tugash vaqtigacha kira oladi. Yangi tugash hozirdan 24 soat ichida bo'lishi kerak.",
       "reopenReason": "Sabab (majburiy)",
       "reopenEnd": "Yangi tugash vaqti (Toshkent)",
       "reopenedCode": "Imtihon qayta ochildi. Yangi kod: {code}",

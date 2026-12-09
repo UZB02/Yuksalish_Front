@@ -8,6 +8,7 @@ import type { ExamSession, ExamSessionMeta, User } from '@/api/types'
 import { useAuthStore } from '@/stores/auth'
 import { useConfirm } from '@/composables/useConfirm'
 import { useToast } from '@/composables/useToast'
+import { localToIso, nowLocal } from '@/utils/examSessions'
 
 const api = {
   sessionMeta: vi.fn(),
@@ -767,9 +768,14 @@ describe('SessionDetailView (imtihon sahifasi)', () => {
     expect(api.reopenSession).not.toHaveBeenCalled()
     await setIn('reopen-end', '2099-01-01T10:00')
     await click($('reopen-confirm'))
+    expect(document.body.textContent).toContain(uz.examSessions.errors.newEndTooFar)
+    expect(api.reopenSession).not.toHaveBeenCalled()
+    const near = nowLocal(120)
+    await setIn('reopen-end', near)
+    await click($('reopen-confirm'))
     expect(api.reopenSession).toHaveBeenCalledWith('e1', {
       reason: 'Internet uzilgan',
-      newEnd: '2099-01-01T10:00:00+05:00',
+      newEnd: localToIso(near),
     })
     expect(JSON.stringify(useToast().toasts)).toContain('654321')
   })

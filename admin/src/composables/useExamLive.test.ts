@@ -133,10 +133,10 @@ describe('useExamLive: polling', () => {
   it('imtihon holati o`zgarsa onStatus chaqiriladi', async () => {
     mk()
     await tick()
-    expect(onStatus).toHaveBeenLastCalledWith('open')
+    expect(onStatus).toHaveBeenLastCalledWith('open', undefined)
     api.sessionLive.mockResolvedValue(resp([row()], { session: { status: 'closed' } } as never))
     await tick(5000)
-    expect(onStatus).toHaveBeenLastCalledWith('closed')
+    expect(onStatus).toHaveBeenLastCalledWith('closed', undefined)
   })
 })
 

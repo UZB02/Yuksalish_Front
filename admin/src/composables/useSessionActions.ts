@@ -114,6 +114,8 @@ export function useSessionActions(o: {
     if (!reopenEnd.value) reopenError.value.end = t('examSessions.errors.newEndRequired')
     else if (new Date(localToIso(reopenEnd.value)).getTime() <= Date.now()) {
       reopenError.value.end = t('examSessions.errors.newEndPast')
+    } else if (new Date(localToIso(reopenEnd.value)).getTime() > Date.now() + 24 * 3_600_000) {
+      reopenError.value.end = t('examSessions.errors.newEndTooFar')
     }
     if (Object.keys(reopenError.value).length) return
     busy.value = true
