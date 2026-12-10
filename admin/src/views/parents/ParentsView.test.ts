@@ -4,6 +4,8 @@ import { ref } from 'vue'
 import { createPinia, setActivePinia } from 'pinia'
 import { createI18n } from 'vue-i18n'
 import uz from '@/locales/uz.json'
+import type { Role } from '@/api/types'
+import { useAuthStore } from '@/stores/auth'
 import ParentsView from './ParentsView.vue'
 
 const needsSchool = ref(false)
@@ -18,15 +20,21 @@ const mountView = () =>
       stubs: {
         ParentsPanel: { template: '<div data-testid="links-panel" />' },
         ParentsCoveragePanel: { template: '<div data-testid="coverage-panel" />' },
+        ParentAnnouncementsPanel: { template: '<div data-testid="announce-panel" />' },
         NeedsSchool: { template: '<div data-testid="needs-school" />' },
       },
     },
   })
 
+function loginAs(role: Role, permissions: string[] = []) {
+  useAuthStore().user = { id: 'u1', role, permissions } as never
+}
+
 describe('ParentsView', () => {
   beforeEach(() => {
     setActivePinia(createPinia())
     needsSchool.value = false
+    loginAs('superadmin')
   })
 
   it("maktab tanlangan: standart 'Bog'lanishlar' paneli ko'rinadi (regressiya: v-if zanjiri)", () => {
@@ -55,5 +63,37 @@ describe('ParentsView', () => {
     expect(w.find('[data-testid="open-excel-import"]').exists()).toBe(true)
     await w.find('[data-testid="parents-tab-coverage"]').trigger('click')
     expect(w.find('[data-testid="open-excel-import"]').exists()).toBe(false)
+  })
+
+  it("E'lonlar yorlig'i: superadmin ko'radi va ochadi", async () => {
+    const w = mountView()
+    await w.find('[data-testid="parents-tab-announcements"]').trigger('click')
+    expect(w.find('[data-testid="announce-panel"]').exists()).toBe(true)
+    expect(w.find('[data-testid="links-panel"]').exists()).toBe(false)
+    expect(w.find('[data-testid="open-excel-import"]').exists()).toBe(false)
+  })
+
+  it("faqat parents.manage: E'lonlar yorlig'i yo'q", () => {
+    loginAs('school_admin', ['parents.manage'])
+    const w = mountView()
+    expect(w.find('[data-testid="parents-tab-links"]').exists()).toBe(true)
+    expect(w.find('[data-testid="parents-tab-announcements"]').exists()).toBe(false)
+  })
+
+  it("parents.announce bilan (manage'siz): faqat E'lonlar yorlig'i, boshqa panellar yo'q", () => {
+    loginAs('school_admin', ['parents.announce'])
+    const w = mountView()
+    expect(w.find('[data-testid="parents-tab-announcements"]').exists()).toBe(true)
+    expect(w.find('[data-testid="parents-tab-links"]').exists()).toBe(false)
+    expect(w.find('[data-testid="parents-tab-coverage"]').exists()).toBe(false)
+    expect(w.find('[data-testid="announce-panel"]').exists()).toBe(true)
+    expect(w.find('[data-testid="links-panel"]').exists()).toBe(false)
+  })
+
+  it("sinf rahbari (parents.announce.class): faqat E'lonlar yorlig'i", () => {
+    loginAs('teacher', ['parents.announce.class'])
+    const w = mountView()
+    expect(w.findAll('[role="tab"]')).toHaveLength(1)
+    expect(w.find('[data-testid="announce-panel"]').exists()).toBe(true)
   })
 })

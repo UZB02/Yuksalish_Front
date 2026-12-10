@@ -7,6 +7,7 @@ import {
   setToken,
   type ParentSelf,
 } from '@/lib/http'
+import { resetAnnouncements } from './announcements'
 import { resetKids } from './children'
 
 export const session = reactive({ parent: null as ParentSelf | null, ready: false })
@@ -86,6 +87,7 @@ export function clearSession() {
   setToken(null)
   session.parent = null
   resetKids()
+  resetAnnouncements()
 }
 
 export async function logout() {

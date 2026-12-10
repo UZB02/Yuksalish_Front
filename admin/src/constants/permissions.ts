@@ -26,6 +26,8 @@ export const PERMISSIONS = {
   EXAMS_GRADE: 'exams.grade',
   EXAMS_RESULTS: 'exams.results',
   PARENTS_MANAGE: 'parents.manage',
+  PARENTS_ANNOUNCE: 'parents.announce',
+  PARENTS_ANNOUNCE_CLASS: 'parents.announce.class',
   FINANCE_VIEW: 'finance.view',
   FINANCE_CASH: 'finance.cash',
   FINANCE_MANAGE: 'finance.manage',
@@ -155,6 +157,18 @@ export const FALLBACK_PERMISSIONS: PermissionMeta[] = [
     roles: ['school_admin', 'teacher'],
   },
   { key: 'parents.manage', group: 'parents', label: 'parents.manage', roles: ['school_admin'] },
+  {
+    key: 'parents.announce',
+    group: 'parents',
+    label: 'parents.announce',
+    roles: ['school_admin'],
+  },
+  {
+    key: 'parents.announce.class',
+    group: 'parents',
+    label: 'parents.announce.class',
+    roles: ['teacher'],
+  },
   ...FINANCE_PERMISSIONS.map((key) => ({
     key,
     group: 'finance',

@@ -205,6 +205,42 @@
     "thisWeek": "Бу ҳафта",
     "changeTag": "Ўзгариш"
   },
+  "ann": {
+    "title": "Элонлар",
+    "one": "Элон",
+    "filters": "Филтрлар",
+    "filter": {
+      "all": "Ҳаммаси",
+      "unread": "Ўқилмаган",
+      "important": "Муҳим"
+    },
+    "group": {
+      "today": "Бугун",
+      "week": "Шу ҳафта",
+      "earlier": "Аввалроқ"
+    },
+    "important": "Муҳим",
+    "newTitle": "Янги эълон",
+    "newCount": "Янги эълон · {n} та ўқилмаган",
+    "open": "Очиш",
+    "all": "Барча эълонлар",
+    "more": "Яна кўрсатиш",
+    "empty": "Элонлар ҳали йўқ.",
+    "emptyUnread": "Ўқилмаган эълон йўқ.",
+    "emptyImportant": "Муҳим эълон йўқ.",
+    "unreadDot": "Ўқилмаган",
+    "notFound": "Элон топилмади ёки қайтариб олинган.",
+    "authorAdmin": "Мактаб маъмурияти",
+    "authorHomeroom": "Синф раҳбари",
+    "wholeSchool": "Бутун мактаб",
+    "forChildren": "{names} учун",
+    "expired": "Муддати тугаган",
+    "validUntil": "Амал қилади: {date}гача",
+    "validUntilShort": "{date}гача амал қилган",
+    "ack": "Танишдим",
+    "acked": "Танишилди",
+    "bellUnread": "Элонлар: {n} та ўқилмаган"
+  },
   "menu": {
     "timetable": "Дарс жадвали",
     "exams": "Имтиҳонлар",
@@ -308,7 +344,11 @@
     "finance": "Тўлов эслатмалари",
     "financeHelp": "Тўлов муддати яқинлашганда ёки ўтиб кетганда Телеграмга эслатма келади.",
     "financeNote": "Тўлов қабул қилинганлик хабари ўчмайди.",
-    "financeShort": "Тўлов эслатмалари"
+    "financeShort": "Тўлов эслатмалари",
+    "announcements": "Элонлар",
+    "announcementsHelp": "Мактаб ва синф раҳбари эълонлари Телеграмга келади.",
+    "announcementsShort": "Элонлар",
+    "announcementsNote": "Муҳим эълонлар ўчириб қўйилса ҳам барибир келади."
   },
   "profile": {
     "language": "Тил",

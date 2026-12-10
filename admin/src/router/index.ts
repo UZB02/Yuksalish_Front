@@ -569,7 +569,14 @@ const router = createRouter({
           path: 'parents',
           name: 'parents',
           component: () => import('@/views/parents/ParentsView.vue'),
-          meta: { permission: PERMISSIONS.PARENTS_MANAGE, titleKey: 'nav.parents' },
+          meta: {
+            anyPermission: [
+              PERMISSIONS.PARENTS_MANAGE,
+              PERMISSIONS.PARENTS_ANNOUNCE,
+              PERMISSIONS.PARENTS_ANNOUNCE_CLASS,
+            ],
+            titleKey: 'nav.parents',
+          },
         },
         {
           path: 'teachers',

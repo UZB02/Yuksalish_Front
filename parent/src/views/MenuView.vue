@@ -8,6 +8,7 @@ import PageHead from '@/components/PageHead.vue'
 import { useInstall } from '@/lib/install'
 import { menuItems } from '@/lib/nav'
 import { showPhone } from '@/lib/phone'
+import { ann } from '@/stores/announcements'
 import { kids, probeSections, sectionOn } from '@/stores/children'
 import { session } from '@/stores/session'
 
@@ -77,6 +78,21 @@ watch(
             ><Icon name="user"
           /></span>
           <span class="flex-1 font-semibold">{{ t('menu.homeroom') }}</span>
+          <Icon name="chevron" class="text-fg-soft" />
+        </RouterLink>
+      </li>
+      <li>
+        <RouterLink to="/announcements" class="row" data-testid="menu-announcements">
+          <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-muted text-brand"
+            ><Icon name="bell"
+          /></span>
+          <span class="flex-1 font-semibold">{{ t('ann.title') }}</span>
+          <span
+            v-if="ann.unread > 0"
+            class="rounded-full bg-bad px-2 py-0.5 text-xs font-bold text-brand-fg"
+            data-testid="menu-announcements-badge"
+            >{{ ann.unread }}</span
+          >
           <Icon name="chevron" class="text-fg-soft" />
         </RouterLink>
       </li>

@@ -205,6 +205,42 @@
     "thisWeek": "Bu hafta",
     "changeTag": "O'zgarish"
   },
+  "ann": {
+    "title": "E'lonlar",
+    "one": "E'lon",
+    "filters": "Filtrlar",
+    "filter": {
+      "all": "Hammasi",
+      "unread": "O'qilmagan",
+      "important": "Muhim"
+    },
+    "group": {
+      "today": "Bugun",
+      "week": "Shu hafta",
+      "earlier": "Avvalroq"
+    },
+    "important": "Muhim",
+    "newTitle": "Yangi e'lon",
+    "newCount": "Yangi e'lon · {n} ta o'qilmagan",
+    "open": "Ochish",
+    "all": "Barcha e'lonlar",
+    "more": "Yana ko'rsatish",
+    "empty": "E'lonlar hali yo'q.",
+    "emptyUnread": "O'qilmagan e'lon yo'q.",
+    "emptyImportant": "Muhim e'lon yo'q.",
+    "unreadDot": "O'qilmagan",
+    "notFound": "E'lon topilmadi yoki qaytarib olingan.",
+    "authorAdmin": "Maktab ma'muriyati",
+    "authorHomeroom": "Sinf rahbari",
+    "wholeSchool": "Butun maktab",
+    "forChildren": "{names} uchun",
+    "expired": "Muddati tugagan",
+    "validUntil": "Amal qiladi: {date}gacha",
+    "validUntilShort": "{date}gacha amal qilgan",
+    "ack": "Tanishdim",
+    "acked": "Tanishildi",
+    "bellUnread": "E'lonlar: {n} ta o'qilmagan"
+  },
   "menu": {
     "timetable": "Dars jadvali",
     "exams": "Imtihonlar",
@@ -308,7 +344,11 @@
     "finance": "To'lov eslatmalari",
     "financeHelp": "To'lov muddati yaqinlashganda yoki o'tib ketganda Telegramga eslatma keladi.",
     "financeNote": "To'lov qabul qilinganlik xabari o'chmaydi.",
-    "financeShort": "To'lov eslatmalari"
+    "financeShort": "To'lov eslatmalari",
+    "announcements": "E'lonlar",
+    "announcementsHelp": "Maktab va sinf rahbari e'lonlari Telegramga keladi.",
+    "announcementsShort": "E'lonlar",
+    "announcementsNote": "Muhim e'lonlar o'chirib qo'yilsa ham baribir keladi."
   },
   "profile": {
     "language": "Til",

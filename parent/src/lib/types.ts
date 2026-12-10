@@ -207,7 +207,14 @@ export interface Homeroom {
 }
 
 /** Xabar turlari (ota-ona kabineti Telegram bildirishnomalari) */
-export const NOTIFY_KINDS = ['attendance', 'grades', 'digest', 'exams', 'finance'] as const
+export const NOTIFY_KINDS = [
+  'attendance',
+  'grades',
+  'digest',
+  'exams',
+  'finance',
+  'announcements',
+] as const
 export type NotifyKind = (typeof NOTIFY_KINDS)[number]
 export type NotifyFlags = Record<NotifyKind, boolean>
 
@@ -222,4 +229,35 @@ export interface NotifyPrefs extends NotifyFlags {
     schoolName: string
     available?: Partial<NotifyFlags>
   } & NotifyFlags)[]
+}
+
+/** Ota-onaga e'lon (GET /parent/announcements[/:id]). Ro'yxatda `excerpt`, tafsilotda `body` */
+export interface Announcement {
+  id: string
+  title: string
+  body?: string
+  excerpt?: string
+  importance: 'normal' | 'important'
+  schoolName: string | null
+  audience: {
+    type: 'school' | 'classes' | 'students'
+    classNames: string[]
+    children: string[]
+  }
+  /** homeroom = sinf rahbari, administration = maktab ma'muriyati */
+  author: 'homeroom' | 'administration'
+  createdAt: string
+  expiresAt: string | null
+  expired: boolean
+  read: boolean
+  readAt: string | null
+  acknowledged: boolean
+  ackAt: string | null
+}
+export type AnnouncementFilter = 'all' | 'unread' | 'important'
+export interface PageMeta {
+  page: number
+  limit: number
+  total: number
+  totalPages: number
 }

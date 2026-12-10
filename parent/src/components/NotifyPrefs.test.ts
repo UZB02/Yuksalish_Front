@@ -167,4 +167,43 @@ describe('NotifyPrefs', () => {
     await flushPromises()
     expect(w.text()).toContain(uzLatn.common.retry)
   })
+
+  describe("E'lonlar kaliti", () => {
+    const withAnn = (over: Record<string, unknown> = {}) =>
+      prefs({
+        announcements: true,
+        available: { ...ALL, announcements: true },
+        children: [
+          kid('l1', 'Maktab 1', {
+            announcements: true,
+            available: { ...ALL, announcements: true },
+          }),
+        ],
+        ...over,
+      })
+
+    it('server `announcements` bersa kalit chiqadi, izoh: muhimlari baribir keladi', async () => {
+      const w = await open(withAnn())
+      expect(w.get('[data-testid="notify-all-announcements"]').attributes('aria-checked')).toBe(
+        'true',
+      )
+      expect(w.get('[data-testid="notify-announcements-note"]').text()).toContain('Muhim')
+      expect(w.find('[data-testid="notify-child-l1-announcements"]').exists()).toBe(true)
+    })
+
+    it("o'chirish PATCH { announcements: false } yuboradi", async () => {
+      const w = await open(withAnn())
+      fetchMock.mockResolvedValueOnce(json(200, { data: withAnn({ announcements: false }) }))
+      await w.get('[data-testid="notify-all-announcements"]').trigger('click')
+      await flushPromises()
+      expect(JSON.parse((patchCall()![1] as RequestInit).body as string)).toEqual({
+        announcements: false,
+      })
+    })
+
+    it("eski server (announcements yo'q): kalit ko'rinmaydi", async () => {
+      const w = await open(prefs())
+      expect(w.find('[data-testid="notify-all-announcements"]').exists()).toBe(false)
+    })
+  })
 })

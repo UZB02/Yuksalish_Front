@@ -48,7 +48,7 @@ const kinds = computed(() =>
   NOTIFY_KINDS.filter(
     (k) =>
       prefs.value?.available?.[k] !== false &&
-      (k !== 'finance' || typeof prefs.value?.[k] === 'boolean'),
+      ((k !== 'finance' && k !== 'announcements') || typeof prefs.value?.[k] === 'boolean'),
   ),
 )
 const childKinds = (c: NotifyPrefs['children'][number]) =>
@@ -119,6 +119,13 @@ function toggleChild(linkId: string, kind: NotifyKind) {
               data-testid="notify-finance-note"
             >
               {{ t('notify.financeNote') }}
+            </p>
+            <p
+              v-if="k === 'announcements'"
+              class="text-xs text-fg-soft"
+              data-testid="notify-announcements-note"
+            >
+              {{ t('notify.announcementsNote') }}
             </p>
           </div>
           <button

@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { currentChild } from '@/stores/children'
+import AnnouncementBell from './AnnouncementBell.vue'
 import ChildSheet from './ChildSheet.vue'
 import Icon from './Icon.vue'
 
@@ -10,7 +11,7 @@ import Icon from './Icon.vue'
  * Sahifa sarlavhasi (C dizayn): [orqaga] · farzand qatori · katta sarlavha · o'ng slot.
  * `sub` berilsa farzand qatori o'rniga oddiy matn chiqadi (masalan, Profil).
  */
-const props = defineProps<{ title: string; back?: boolean; sub?: string }>()
+const props = defineProps<{ title: string; back?: boolean; sub?: string; noBell?: boolean }>()
 const { t } = useI18n()
 const router = useRouter()
 const sheet = ref(false)
@@ -48,7 +49,10 @@ function goBack() {
       </button>
       <h1 class="text-2xl font-bold leading-tight [overflow-wrap:anywhere]">{{ title }}</h1>
     </div>
-    <div class="shrink-0"><slot :open-sheet="() => (sheet = true)" /></div>
+    <div class="flex shrink-0 items-center gap-2">
+      <slot :open-sheet="() => (sheet = true)" />
+      <AnnouncementBell v-if="!noBell" />
+    </div>
     <ChildSheet :open="sheet" @close="sheet = false" />
   </header>
 </template>

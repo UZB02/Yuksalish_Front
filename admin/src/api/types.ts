@@ -3013,3 +3013,70 @@ export interface ParentsSettings {
   examNotify: boolean
   absenceNotify: { mode: AbsenceNotifyMode; delayMinutes: number; endOfDayTime?: string }
 }
+
+// ---- Ota-onalarga e'lonlar (/parent-announcements) ----
+export type AnnouncementStatus = 'sending' | 'sent' | 'withdrawn'
+export type AnnouncementImportance = 'normal' | 'important'
+export type AnnouncementAudienceType = 'school' | 'classes' | 'students'
+export type AnnouncementTg = 'queued' | 'sent' | 'failed' | 'none' | 'cancelled'
+
+export interface AnnouncementStats {
+  recipients: number
+  tgQueued: number
+  tgSent: number
+  tgFailed: number
+  noTelegram: number
+  read: number
+  acknowledged: number
+}
+
+export interface Announcement {
+  id: string
+  title: string
+  body: string
+  importance: AnnouncementImportance
+  status: AnnouncementStatus
+  audience: {
+    type: AnnouncementAudienceType
+    classes: { id: string; name: string | null }[]
+    studentCount: number | null
+  }
+  authorRole: 'school_admin' | 'teacher' | 'superadmin'
+  authorName: string | null
+  expiresAt: string | null
+  withdrawnAt: string | null
+  createdAt: string
+  stats: AnnouncementStats
+}
+
+export interface AnnouncementRecipient {
+  parentName: string | null
+  children: { fullName: string; className: string | null }[]
+  tg: AnnouncementTg
+  readAt: string | null
+  ackAt: string | null
+}
+
+export type AnnouncementAudiencePayload =
+  | { type: 'school' }
+  | { type: 'classes'; classIds: string[] }
+  | { type: 'students'; studentIds: string[] }
+
+export interface AnnouncementPayload {
+  title: string
+  body: string
+  importance: AnnouncementImportance
+  /** ISO vaqt (ofset bilan) yoki null = muddatsiz */
+  expiresAt: string | null
+  audience: AnnouncementAudiencePayload
+}
+
+export interface AnnouncementPreview {
+  recipients: number
+  withTelegram: number
+  withoutTelegram: number
+  /** Telegram ko'rinishi uchun maktab nomi */
+  schoolName?: string | null
+}
+
+export type AnnouncementRecipientFilter = 'all' | 'unread' | 'unacknowledged'

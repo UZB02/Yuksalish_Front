@@ -29,6 +29,7 @@ const PATHS: Record<string, string> = {
   addSquare: 'M4 4h16v16H4zM12 8v8M8 12h8',
   download: 'M12 3v12M7 10l5 5 5-5M5 20h14',
   wallet: 'M3 7h18v13H3zM3 7l3-3h12l3 3M16 13.5h2',
+  bell: 'M18 8a6 6 0 00-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 01-3.4 0',
   dots: 'M12 5h.01M12 12h.01M12 19h.01',
 }
 const d = computed(() => PATHS[props.name] ?? '')

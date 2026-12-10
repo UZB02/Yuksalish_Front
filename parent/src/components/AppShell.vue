@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { computed, onMounted } from 'vue'
+import { computed, onBeforeUnmount, onMounted, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink, RouterView, useRoute } from 'vue-router'
 import { bottomNav } from '@/lib/nav'
+import { refreshUnread } from '@/stores/announcements'
 import { kids, loadChildren, sectionOn } from '@/stores/children'
 import Icon from './Icon.vue'
 import StateBox from './StateBox.vue'
@@ -10,15 +11,32 @@ import StateBox from './StateBox.vue'
 const { t } = useI18n()
 const route = useRoute()
 
+// O'qilmagan e'lonlar soni (qo'ng'iroqcha): ochilganda, sahifa almashganda, oyna fokusida. Polling yo'q
+const onVisible = () => {
+  if (document.visibilityState === 'visible') void refreshUnread()
+}
 onMounted(() => {
   if (!kids.loaded && !kids.loading) void loadChildren()
+  void refreshUnread()
+  window.addEventListener('focus', onVisible)
+  document.addEventListener('visibilitychange', onVisible)
 })
+onBeforeUnmount(() => {
+  window.removeEventListener('focus', onVisible)
+  document.removeEventListener('visibilitychange', onVisible)
+})
+watch(
+  () => route.fullPath,
+  () => void refreshUnread(),
+)
 
 const items = computed(() => bottomNav.filter((i) => sectionOn(i.section)))
 const needsChild = computed(() => !['add-child', 'profile', 'menu'].includes(String(route.name)))
 
 function isActive(to: string) {
-  return to === '/' ? route.path === '/' : route.path === to || route.path.startsWith(`${to}/`)
+  // E'lonlar Bosh sahifadan (karta, qo'ng'iroqcha) ochiladi: "Bosh" belgilanadi
+  if (to === '/') return route.path === '/' || route.path.startsWith('/announcements')
+  return route.path === to || route.path.startsWith(`${to}/`)
 }
 // Ichki sahifada ham tegishli yorliq belgilanadi (masalan, /grades/:id -> Baholar)
 const menuActive = computed(() => !items.value.some((i) => i.id !== 'menu' && isActive(i.to)))

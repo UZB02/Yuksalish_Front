@@ -14,7 +14,7 @@ function fallback(): PermissionMeta[] {
   const { t } = i18n.global
   return FALLBACK_PERMISSIONS.map((p) => ({
     ...p,
-    label: t(`permissions.items.${p.key.replace('.', '_')}`),
+    label: t(`permissions.items.${p.key.replace(/\./g, '_')}`),
     group: t(`permissions.groups.${p.group}`),
   }))
 }

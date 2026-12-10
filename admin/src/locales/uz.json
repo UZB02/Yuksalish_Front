@@ -1329,6 +1329,8 @@
       "exams_grade": "Esse javoblarini tekshirish",
       "exams_results": "Imtihon natijalarini ko'rish",
       "parents_manage": "Ota-onalar hisobi va farzandlarga bog'lashni boshqarish",
+      "parents_announce": "Ota-onalarga e'lon yuborish (butun maktab, sinflar, o'quvchilar)",
+      "parents_announce_class": "Ota-onalarga e'lon yuborish (faqat o'zi sinf rahbari bo'lgan sinflar)",
       "finance_view": "Moliya: qoldiq va tarixni ko'rish",
       "finance_cash": "Moliya: to'lov qabul qilish (kassa)",
       "finance_manage": "Moliya: tarif, shartnoma va hisoblashni boshqarish",
@@ -2417,7 +2419,152 @@
     "tabs": {
       "label": "Bo'limlar",
       "links": "Bog'lanishlar",
-      "coverage": "Qamrov"
+      "coverage": "Qamrov",
+      "announcements": "E'lonlar"
+    },
+    "announcements": {
+      "title": "E'lonlar",
+      "new": "Yangi e'lon",
+      "kpiLabel": "E'lonlar ko'rsatkichlari",
+      "kpi": {
+        "sentMonth": "Shu oy yuborildi",
+        "avgRead": "O'rtacha o'qilish",
+        "noTelegram": "Telegram'ga ulanmagan ota-ona"
+      },
+      "kpiNote": "Ko'rsatkichlar yuklangan oxirgi {n} ta e'londan hisoblanadi (qaytarib olinganlari kirmaydi).",
+      "filters": {
+        "label": "Filtrlar",
+        "status": "Holat",
+        "allStatuses": "Barcha holatlar",
+        "audience": "Kimga",
+        "allAudiences": "Kimga: hammasi"
+      },
+      "columns": {
+        "announcement": "E'lon",
+        "audience": "Kimga",
+        "recipients": "Oluvchi",
+        "telegram": "Telegram yetdi",
+        "read": "O'qidi",
+        "ack": "Tanishdi",
+        "status": "Holat",
+        "actions": "Amallar"
+      },
+      "status": {
+        "sending": "Yuborilmoqda",
+        "sent": "Yuborildi",
+        "withdrawn": "Qaytarib olingan"
+      },
+      "importance": {
+        "normal": "Oddiy",
+        "important": "Muhim"
+      },
+      "audienceType": {
+        "school": "Butun maktab",
+        "classes": "Sinflar",
+        "students": "O'quvchilar"
+      },
+      "audienceStudents": "{n} ta o'quvchi",
+      "authorRole": {
+        "school_admin": "Admin",
+        "teacher": "Sinf rahbari",
+        "superadmin": "Superadmin"
+      },
+      "withdrawnAt": "qaytarib olindi {when}",
+      "progress": "{done} / {total}",
+      "menuLabel": "Amallar: {title}",
+      "view": "Ko'rish",
+      "withdraw": "Qaytarib olish",
+      "menuHint": "Qaytarib olish: navbatdagilar bekor qilinadi, ilovadan yashiriladi; Telegram'ga ketganlari qoladi.",
+      "empty": "Hali e'lon yuborilmagan",
+      "emptyText": "Ota-onalarga birinchi e'lonni \"Yangi e'lon\" tugmasi bilan yuboring.",
+      "emptyFiltered": "Tanlangan filtr bo'yicha e'lon yo'q",
+      "loadFailed": "E'lonlarni yuklab bo'lmadi",
+      "compose": {
+        "title": "Yangi e'lon",
+        "to": "Kimga",
+        "classes": "Sinflar",
+        "addClass": "Sinf qo'shish",
+        "classPlaceholder": "Sinfni tanlang",
+        "classHintTeacher": "Sinf rahbari faqat o'z sinfini tanlay oladi.",
+        "noOwnClasses": "Sizda sinf rahbari bo'lgan sinf yo'q: e'lon yuborib bo'lmaydi.",
+        "removeItem": "{name} ni olib tashlash",
+        "students": "O'quvchilar",
+        "studentClass": "Sinf bo'yicha",
+        "studentSearch": "O'quvchi ismini yozing",
+        "studentSearchHint": "Kamida 2 ta harf yozing",
+        "studentNone": "O'quvchi topilmadi",
+        "subject": "Sarlavha",
+        "body": "Matn",
+        "counter": "{n} / {max}",
+        "noTranslate": "Matn tarjima qilinmaydi",
+        "importance": "Muhimlik",
+        "expires": "Amal qiladi (ixtiyoriy)",
+        "expiresHint": "Shu kunning oxirigacha (23:59). Muddat o'tgach e'lon \"Muddati tugagan\" bo'ladi.",
+        "importantHint": "Muhim: dam olish kunida ham yuboriladi, ota-ona o'chira olmaydi, \"Tanishdim\" tugmasi bilan. Tunda (21:00-07:00) baribir ertalabgacha kutadi.",
+        "normalHint": "Oddiy: ota-ona sozlamasida o'chirgan bo'lsa Telegram'ga bormaydi; tunda va dam olish kunida kutadi. Ilovada baribir ko'rinadi.",
+        "tgPreview": "Telegram ko'rinishi",
+        "tgHeadNormal": "E'lon",
+        "tgHeadImportant": "MUHIM E'LON",
+        "tgValidUntil": "Amal qiladi",
+        "tgEmptyBody": "Matn shu yerda ko'rinadi",
+        "recipients": "{n} ota-onaga boradi",
+        "recipientsSplit": "{tg} tasi Telegram'da · {app} tasi faqat ilovada",
+        "recipientsNone": "Bu auditoriyada ota-ona topilmadi",
+        "recipientsLoading": "Oluvchilar soni hisoblanmoqda...",
+        "recipientsFailed": "Oluvchilar sonini aniqlab bo'lmadi",
+        "recipientsIdle": "Oluvchilar sonini ko'rish uchun auditoriyani tanlang",
+        "submit": "Yuborish...",
+        "cancel": "Bekor qilish",
+        "confirmTitle": "{n} ota-onaga yuborilsinmi?",
+        "confirmText": "Yuborilgach tahrirlab bo'lmaydi, faqat qaytarib olish mumkin.",
+        "confirmSend": "Yuborish",
+        "sentToast": "E'lon yuborilmoqda",
+        "errorTitle": "E'lon yuborilmadi",
+        "titleRequired": "Sarlavha kiriting",
+        "bodyRequired": "Matn kiriting",
+        "audienceRequired": "Kimga yuborilishini tanlang",
+        "expiresPast": "Muddat kelajakda bo'lishi kerak"
+      },
+      "detail": {
+        "title": "E'lon",
+        "recipients": "Oluvchilar",
+        "stats": "Statistika",
+        "statRecipients": "Oluvchi",
+        "statTelegram": "Telegram yetdi",
+        "statFailed": "Yetmadi",
+        "statNoTelegram": "Telegramsiz",
+        "statRead": "O'qidi",
+        "statAck": "Tanishdi",
+        "validUntil": "Amal qiladi: {date}",
+        "filter": {
+          "all": "Hammasi",
+          "unread": "O'qimaganlar",
+          "unacknowledged": "Tanishmaganlar"
+        },
+        "colParent": "Ota-ona",
+        "colChildren": "Farzand (sinf)",
+        "colTelegram": "Telegram",
+        "colRead": "O'qidi",
+        "colAck": "Tanishdi",
+        "noRecipients": "Oluvchilar yo'q",
+        "noRecipientsFiltered": "Bu filtr bo'yicha oluvchi yo'q",
+        "loadFailed": "E'lonni yuklab bo'lmadi",
+        "recipientsFailed": "Oluvchilarni yuklab bo'lmadi",
+        "withdraw": "Qaytarib olish"
+      },
+      "tg": {
+        "queued": "Navbatda",
+        "sent": "Yetdi",
+        "failed": "Yetmadi",
+        "none": "Telegramsiz",
+        "cancelled": "Bekor qilingan"
+      },
+      "withdrawConfirm": {
+        "title": "E'lon qaytarib olinsinmi?",
+        "message": "\"{title}\": navbatdagi xabarlar bekor qilinadi va e'lon ota-onalar ilovasidan yashiriladi. Telegram'ga ketib bo'lganlari qoladi.",
+        "confirm": "Qaytarib olish",
+        "done": "E'lon qaytarib olindi"
+      }
     },
     "coverage": {
       "kpiLabel": "Umumiy ko'rsatkichlar",
@@ -3943,6 +4090,7 @@
       "telegram": "Telegram",
       "exam": "Imtihonlar",
       "parent": "Ota-ona kabineti",
+      "parent_announcement": "Ota-onalarga e'lon",
       "finance": "Moliya"
     },
     "entities": {
@@ -3974,6 +4122,7 @@
       "exam_candidate": "Imtihon nomzodi",
       "parent": "Ota-ona",
       "parent_link": "Ota-ona ulanishi",
+      "parent_announcement": "Ota-onalarga e'lon",
       "parent_invite": "Ota-ona taklif kodi",
       "finance": "Moliya",
       "contract": "Shartnoma",
@@ -4035,6 +4184,10 @@
         "report": {
           "export": "Hisobotni Excelga yukladi"
         }
+      },
+      "parent_announcement": {
+        "create": "Ota-onalarga e'lon yubordi",
+        "withdraw": "Ota-onalarga e'lonni qaytarib oldi"
       },
       "parent": {
         "login": "Ota-ona kabinetga kirdi",

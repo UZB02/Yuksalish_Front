@@ -310,7 +310,12 @@ export const NAV_ITEMS: NavItem[] = [
     group: 'academic',
     labelKey: 'nav.parents',
     icon: HeartHandshake,
-    permission: PERMISSIONS.PARENTS_MANAGE,
+    // E'lonlar yorlig'i uchun: faqat e'lon yuboruvchi (masalan sinf rahbari) ham kira oladi
+    anyPermission: [
+      PERMISSIONS.PARENTS_MANAGE,
+      PERMISSIONS.PARENTS_ANNOUNCE,
+      PERMISSIONS.PARENTS_ANNOUNCE_CLASS,
+    ],
   },
   {
     name: 'finance-network',

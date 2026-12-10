@@ -9,18 +9,41 @@ import { useNeedsSchool } from '@/composables/useNeedsSchool'
 import { useSchoolContextStore } from '@/stores/school-context'
 import ParentsPanel from './ParentsPanel.vue'
 import ParentsCoveragePanel from './ParentsCoveragePanel.vue'
-import { ref } from 'vue'
+import ParentAnnouncementsPanel from './ParentAnnouncementsPanel.vue'
+import { computed, ref } from 'vue'
+import { usePermission } from '@/composables/usePermission'
+import { PERMISSIONS } from '@/constants/permissions'
 
 const { t } = useI18n()
 const needsSchool = useNeedsSchool()
 const { schoolId } = storeToRefs(useSchoolContextStore())
 const wizardOpen = ref(false)
 const importOpen = ref(false)
-const tab = ref<'links' | 'coverage'>('links')
-const tabs = [
-  { key: 'links', label: 'parents.tabs.links' },
-  { key: 'coverage', label: 'parents.tabs.coverage' },
-] as const
+type TabKey = 'links' | 'coverage' | 'announcements'
+const { can } = usePermission()
+// Yorliqlar ruxsat bo'yicha: Bog'lanishlar/Qamrov - parents.manage; E'lonlar - parents.announce(.class)
+const canManage = computed(() => can(PERMISSIONS.PARENTS_MANAGE))
+const canAnnounce = computed(
+  () => can(PERMISSIONS.PARENTS_ANNOUNCE) || can(PERMISSIONS.PARENTS_ANNOUNCE_CLASS),
+)
+const tabs = computed(
+  () =>
+    [
+      ...(canManage.value
+        ? [
+            { key: 'links', label: 'parents.tabs.links' },
+            { key: 'coverage', label: 'parents.tabs.coverage' },
+          ]
+        : []),
+      ...(canAnnounce.value ? [{ key: 'announcements', label: 'parents.tabs.announcements' }] : []),
+    ] as { key: TabKey; label: string }[],
+)
+const picked = ref<TabKey | null>(null)
+// Tanlangan yorliq ruxsat bo'lmasa, birinchi mavjudiga tushadi (masalan, faqat e'lon yuboruvchi)
+const tab = computed<TabKey>({
+  get: () => tabs.value.find((x) => x.key === picked.value)?.key ?? tabs.value[0]?.key ?? 'links',
+  set: (v) => (picked.value = v),
+})
 </script>
 
 <template>
@@ -58,7 +81,8 @@ const tabs = [
   </div>
   <!-- Maktab o'zgarganda panel qayta yaratiladi. Alohida shart: yuqoridagi tablar `v-if` zanjiriga qo'shilib ketmasin -->
   <template v-if="!needsSchool">
-    <ParentsCoveragePanel v-if="tab === 'coverage'" :key="`cov-${schoolId ?? 'own'}`" />
+    <ParentAnnouncementsPanel v-if="tab === 'announcements'" :key="`ann-${schoolId ?? 'own'}`" />
+    <ParentsCoveragePanel v-else-if="tab === 'coverage'" :key="`cov-${schoolId ?? 'own'}`" />
     <ParentsPanel
       v-else
       :key="`links-${schoolId ?? 'own'}`"
