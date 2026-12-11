@@ -15,6 +15,9 @@ import type {
   SchoolClass,
   Student,
 } from '@/api/types'
+import AnnouncementImagePicker, {
+  type ReadyImage,
+} from '@/components/parents/AnnouncementImagePicker.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseInput from '@/components/ui/BaseInput.vue'
 import BaseModal from '@/components/ui/BaseModal.vue'
@@ -25,6 +28,7 @@ import { useToast } from '@/composables/useToast'
 import { useAuthStore } from '@/stores/auth'
 import { ANNOUNCE_BODY_MAX, ANNOUNCE_TITLE_MAX, expiresAtFromDate } from '@/utils/announcements'
 import { detailedErrorMessage } from '@/utils/errors'
+import { formatBytes } from '@/utils/importFile'
 import { PERMISSIONS } from '@/constants/permissions'
 
 const props = withDefaults(defineProps<{ open: boolean; previewDelayMs?: number }>(), {
@@ -57,6 +61,12 @@ const expiresDate = ref('')
 const errors = ref<Record<string, string>>({})
 const submitError = ref('')
 const submitting = ref(false)
+
+// --- rasmlar ---
+const picker = ref<InstanceType<typeof AnnouncementImagePicker> | null>(null)
+const images = ref<ReadyImage[]>([])
+const imageState = ref({ busy: false, hasError: false })
+const imagesSize = computed(() => images.value.reduce((sum, i) => sum + i.size, 0))
 
 // --- sinflar ---
 const allClasses = ref<SchoolClass[]>([])
@@ -170,6 +180,7 @@ function buildPayload(audience: AnnouncementAudiencePayload): AnnouncementPayloa
     importance: importance.value,
     expiresAt: expiresAtFromDate(expiresDate.value),
     audience,
+    ...(images.value.length ? { imageIds: images.value.map((i) => i.id) } : {}),
   }
 }
 
@@ -198,6 +209,7 @@ async function runPreview() {
       title: title.value.trim() || '-',
       body: body.value.trim() || '-',
       expiresAt: null,
+      imageIds: undefined,
     })
     if (current === previewSeq) preview.value = { kind: 'ready', data }
   } catch {
@@ -234,6 +246,9 @@ function reset() {
   errors.value = {}
   submitError.value = ''
   preview.value = { kind: 'idle' }
+  images.value = []
+  imageState.value = { busy: false, hasError: false }
+  picker.value?.reset()
 }
 watch(
   () => props.open,
@@ -297,6 +312,8 @@ const canSubmit = computed(
   () =>
     !submitting.value &&
     !noOwnClasses.value &&
+    !imageState.value.busy &&
+    !imageState.value.hasError &&
     recipients.value !== null &&
     recipients.value.recipients > 0,
 )
@@ -316,6 +333,8 @@ async function submit() {
   try {
     await parentAnnouncementsApi.create(buildPayload(audience))
     toast.success(t('parents.announcements.compose.sentToast'))
+    // Rasmlar e'longa bog'landi: serverdagi nusxalar o'chirilmaydi
+    picker.value?.reset()
     emit('created')
   } catch (err) {
     const e = toApiError(err)
@@ -327,6 +346,12 @@ async function submit() {
   } finally {
     submitting.value = false
   }
+}
+
+/** Bekor qilish / yopish: yuklangan, lekin yuborilmagan rasmlar best-effort o'chiriladi */
+function requestClose() {
+  void picker.value?.discard()
+  emit('close')
 }
 
 const inputClass =
@@ -341,7 +366,7 @@ const segBtn =
     :title="t('parents.announcements.compose.title')"
     size="lg"
     persistent
-    @close="emit('close')"
+    @close="requestClose"
   >
     <form class="space-y-4" novalidate data-testid="announce-form" @submit.prevent="submit">
       <!-- Kimga -->
@@ -515,6 +540,9 @@ const segBtn =
         </div>
       </div>
 
+      <!-- Rasmlar -->
+      <AnnouncementImagePicker ref="picker" v-model="images" @state="imageState = $event" />
+
       <!-- Muhimlik va muddat -->
       <div class="grid gap-3 sm:grid-cols-2">
         <div>
@@ -579,6 +607,29 @@ const segBtn =
           {{ tgBody || t('parents.announcements.compose.tgEmptyBody') }}
         </p>
         <p v-if="tgValid" class="mt-1 text-fg-muted">{{ tgValid }}</p>
+        <div
+          v-if="images.length"
+          class="mt-2 flex items-center gap-2 border-t border-border pt-2"
+          data-testid="tg-images"
+        >
+          <div class="grid w-24 shrink-0 grid-cols-2 gap-0.5" aria-hidden="true">
+            <img
+              v-for="(img, i) in images.slice(0, 3)"
+              :key="img.id"
+              :src="img.previewUrl"
+              alt=""
+              class="h-8 w-full rounded object-cover"
+              :class="i === 0 ? 'col-span-2 h-12' : ''"
+            />
+          </div>
+          <p class="text-fg-muted">
+            {{
+              images.length === 1
+                ? t('parents.announcements.compose.images.tgPhoto')
+                : t('parents.announcements.compose.images.tgAlbum', { n: images.length })
+            }}
+          </p>
+        </div>
       </div>
 
       <!-- Oluvchilar soni -->
@@ -610,6 +661,18 @@ const segBtn =
               })
             }}
           </p>
+          <p
+            v-if="preview.data.recipients > 0 && images.length"
+            class="text-xs text-fg-muted"
+            data-testid="recipients-images"
+          >
+            {{
+              t('parents.announcements.compose.images.summary', {
+                n: images.length,
+                size: formatBytes(imagesSize),
+              })
+            }}
+          </p>
         </template>
         <p v-else-if="preview.kind === 'loading'" class="text-fg-muted">
           {{ t('parents.announcements.compose.recipientsLoading') }}
@@ -632,9 +695,16 @@ const segBtn =
         <strong class="block">{{ t('parents.announcements.compose.errorTitle') }}</strong>
         {{ submitError }}
       </p>
+      <p
+        v-if="imageState.busy || imageState.hasError"
+        class="text-right text-xs text-fg-muted"
+        data-testid="images-block-hint"
+      >
+        {{ t('parents.announcements.compose.images.blockHint') }}
+      </p>
     </form>
     <template #footer>
-      <BaseButton variant="secondary" data-testid="announce-cancel" @click="emit('close')">
+      <BaseButton variant="secondary" data-testid="announce-cancel" @click="requestClose">
         {{ t('parents.announcements.compose.cancel') }}
       </BaseButton>
       <BaseButton

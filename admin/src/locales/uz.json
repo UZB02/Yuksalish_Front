@@ -2523,7 +2523,33 @@
         "titleRequired": "Sarlavha kiriting",
         "bodyRequired": "Matn kiriting",
         "audienceRequired": "Kimga yuborilishini tanlang",
-        "expiresPast": "Muddat kelajakda bo'lishi kerak"
+        "expiresPast": "Muddat kelajakda bo'lishi kerak",
+        "images": {
+          "title": "Rasmlar",
+          "counter": "{n} / {max}",
+          "formats": "jpg, png, webp · har biri 10 MB gacha",
+          "hint": "Shu yerga sudrab tashlang yoki tanlang. Tartibni strelkalar bilan o'zgartiring: 1-rasm Telegramda katta chiqadi. Joylashuv (GPS) ma'lumoti avtomatik o'chiriladi.",
+          "add": "Rasm qo'shish",
+          "queued": "Navbatda",
+          "uploading": "Yuklanmoqda {n}%",
+          "remove": "{name} rasmini olib tashlash",
+          "moveLeft": "{n}-rasmni chapga surish",
+          "moveRight": "{n}-rasmni o'ngga surish",
+          "position": "{n}",
+          "blockHint": "Rasm yuklanib bo'lmaguncha yoki xato rasm turganda \"Yuborish\" o'chiq. Xato rasmni ✕ bilan olib tashlang.",
+          "tgPhoto": "Telegram: 1 ta rasm, matn ostida",
+          "tgAlbum": "Telegram: albom, {n} ta rasm, keyin matn",
+          "summary": "Rasmlar: {n} ta, jami {size}",
+          "err": {
+            "type": "{name}: faqat rasm (jpg, png, webp)",
+            "size": "{name}: {max} dan katta",
+            "limit": "Ko'pi bilan {max} ta rasm qo'shish mumkin",
+            "badFile": "Rasm noto'g'ri yoki juda katta (jpg, png, webp, 10 MB gacha)",
+            "quota": "Rasm yuklash limiti tugadi (oylik kvota yoki 30 ta kutilayotgan rasm). Keyinroq urinib ko'ring",
+            "full": "Rasmlar uchun umumiy joy to'lgan. Administratorga xabar bering",
+            "busy": "Server band yoki joy yetarli emas. Birozdan keyin qayta urinib ko'ring"
+          }
+        }
       },
       "detail": {
         "title": "E'lon",
@@ -2550,7 +2576,10 @@
         "noRecipientsFiltered": "Bu filtr bo'yicha oluvchi yo'q",
         "loadFailed": "E'lonni yuklab bo'lmadi",
         "recipientsFailed": "Oluvchilarni yuklab bo'lmadi",
-        "withdraw": "Qaytarib olish"
+        "withdraw": "Qaytarib olish",
+        "images": "Rasmlar",
+        "imageAlt": "E'lon rasmi {n}",
+        "imageFailed": "Rasmni yuklab bo'lmadi"
       },
       "tg": {
         "queued": "Navbatda",

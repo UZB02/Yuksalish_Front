@@ -3030,6 +3030,23 @@ export interface AnnouncementStats {
   acknowledged: number
 }
 
+/** E'longa bog'langan rasm (admin javobi): baytlar faqat autentifikatsiyali so'rov bilan olinadi */
+export interface AnnouncementImage {
+  id: string
+  w: number
+  h: number
+  order: number
+}
+
+/** POST /parent-announcements/images javobi (rasm hali e'longa bog'lanmagan: pending) */
+export interface AnnouncementImageUpload {
+  id: string
+  w: number
+  h: number
+  size: number
+  thumbUrl: string
+}
+
 export interface Announcement {
   id: string
   title: string
@@ -3047,6 +3064,8 @@ export interface Announcement {
   withdrawnAt: string | null
   createdAt: string
   stats: AnnouncementStats
+  /** Tartib bo'yicha; rasmsiz e'lonlarda yo'q yoki bo'sh */
+  images?: AnnouncementImage[]
 }
 
 export interface AnnouncementRecipient {
@@ -3069,6 +3088,8 @@ export interface AnnouncementPayload {
   /** ISO vaqt (ofset bilan) yoki null = muddatsiz */
   expiresAt: string | null
   audience: AnnouncementAudiencePayload
+  /** Yuklangan (pending) rasm id lari: tartib = ko'rsatish tartibi, <= 10 */
+  imageIds?: string[]
 }
 
 export interface AnnouncementPreview {

@@ -3,6 +3,7 @@ import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import PageHead from '@/components/PageHead.vue'
+import AnnouncementGallery from '@/components/AnnouncementGallery.vue'
 import StateBox from '@/components/StateBox.vue'
 import { audienceLabel, authorLabel, fullTime, hhmm } from '@/lib/announcements'
 import { dayMonth, toYmd } from '@/lib/dates'
@@ -66,6 +67,22 @@ async function acknowledge() {
   }
 }
 
+/**
+ * Rasm URL lari 10 daqiqa yashaydi: xato bo'lsa e'lon bir marta qayta olinadi (faqat rasmlar
+ * almashtiriladi, o'qildi/tanishdim holati o'zgarmaydi).
+ */
+let imagesRefreshed = false
+async function refreshImages() {
+  if (imagesRefreshed) return
+  imagesRefreshed = true
+  try {
+    const fresh = await api<Announcement>(`/parent/announcements/${id.value}`)
+    if (a.value) a.value = { ...a.value, images: fresh.images }
+  } catch {
+    /* rasm xatosi ko'rsatilaveradi */
+  }
+}
+
 onMounted(load)
 
 const validity = computed(() => {
@@ -108,6 +125,12 @@ const audience = computed(() => (a.value ? audienceLabel(a.value, t) : ''))
             }}<br />{{ fullTime(a.createdAt, t) }}
           </p>
           <hr class="border-line" />
+          <AnnouncementGallery
+            v-if="a.images?.length"
+            :images="a.images"
+            :title="a.title"
+            @expired="refreshImages"
+          />
           <p
             class="whitespace-pre-line leading-relaxed [overflow-wrap:anywhere]"
             data-testid="ann-body"

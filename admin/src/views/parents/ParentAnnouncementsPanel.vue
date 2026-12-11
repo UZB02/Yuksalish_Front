@@ -8,6 +8,7 @@ import type { Announcement, AnnouncementAudienceType, AnnouncementStatus } from 
 import AnnouncementComposeModal from '@/components/parents/AnnouncementComposeModal.vue'
 import AnnouncementDetailModal from '@/components/parents/AnnouncementDetailModal.vue'
 import AnnouncementProgress from '@/components/parents/AnnouncementProgress.vue'
+import AnnouncementAuthImage from '@/components/parents/AnnouncementAuthImage.vue'
 import BaseBadge from '@/components/ui/BaseBadge.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import BasePagination from '@/components/ui/BasePagination.vue'
@@ -255,29 +256,51 @@ async function withdraw(a: Announcement) {
         :caption="t('parents.announcements.title')"
       >
         <template #cell-announcement="{ row }">
-          <div class="flex flex-wrap items-center gap-1.5">
-            <BaseBadge v-if="row.importance === 'important'" tone="danger">
-              {{ t('parents.announcements.importance.important') }}
-            </BaseBadge>
-            <button
-              type="button"
-              class="rounded text-left font-medium hover:text-primary-600 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary-600"
-              :class="row.status === 'withdrawn' ? 'text-fg-muted' : 'text-fg'"
-              data-testid="announce-title"
-              @click="openDetail(row.id)"
+          <div class="flex items-start gap-3">
+            <div
+              v-if="row.images?.length"
+              class="relative h-11 w-11 shrink-0 overflow-hidden rounded-lg border border-border"
+              data-testid="announce-thumb"
             >
-              {{ row.title }}
-            </button>
-          </div>
-          <div class="text-xs text-fg-muted">
-            {{ row.authorName ?? t(`parents.announcements.authorRole.${row.authorRole}`) }}
-            · {{ formatDateTime(row.createdAt) }}
-            <template v-if="row.withdrawnAt">
-              ·
-              {{
-                t('parents.announcements.withdrawnAt', { when: formatDateTime(row.withdrawnAt) })
-              }}
-            </template>
+              <AnnouncementAuthImage
+                :image-id="row.images[0]!.id"
+                :alt="t('parents.announcements.detail.imageAlt', { n: 1 })"
+              />
+              <span
+                v-if="row.images.length > 1"
+                class="absolute bottom-0.5 right-0.5 rounded-full bg-slate-900/80 px-1 text-[9px] font-bold text-white"
+              >
+                +{{ row.images.length - 1 }}
+              </span>
+            </div>
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <BaseBadge v-if="row.importance === 'important'" tone="danger">
+                  {{ t('parents.announcements.importance.important') }}
+                </BaseBadge>
+                <button
+                  type="button"
+                  class="rounded text-left font-medium hover:text-primary-600 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary-600"
+                  :class="row.status === 'withdrawn' ? 'text-fg-muted' : 'text-fg'"
+                  data-testid="announce-title"
+                  @click="openDetail(row.id)"
+                >
+                  {{ row.title }}
+                </button>
+              </div>
+              <div class="text-xs text-fg-muted">
+                {{ row.authorName ?? t(`parents.announcements.authorRole.${row.authorRole}`) }}
+                · {{ formatDateTime(row.createdAt) }}
+                <template v-if="row.withdrawnAt">
+                  ·
+                  {{
+                    t('parents.announcements.withdrawnAt', {
+                      when: formatDateTime(row.withdrawnAt),
+                    })
+                  }}
+                </template>
+              </div>
+            </div>
           </div>
         </template>
         <template #cell-audience="{ row }">{{ audienceLabel(row, t) }}</template>

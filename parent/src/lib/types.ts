@@ -232,6 +232,15 @@ export interface NotifyPrefs extends NotifyFlags {
 }
 
 /** Ota-onaga e'lon (GET /parent/announcements[/:id]). Ro'yxatda `excerpt`, tafsilotda `body` */
+/** E'lon rasmi: url/thumbUrl imzoli, 10 daqiqa amal qiladi (token kerak emas) */
+export interface AnnouncementImage {
+  id: string
+  w: number
+  h: number
+  url: string
+  thumbUrl: string
+}
+
 export interface Announcement {
   id: string
   title: string
@@ -253,6 +262,11 @@ export interface Announcement {
   readAt: string | null
   acknowledged: boolean
   ackAt: string | null
+  /** Ro'yxatda: rasmlar soni va birinchi rasm eskizi */
+  imageCount?: number
+  thumbUrl?: string | null
+  /** Tafsilotda */
+  images?: AnnouncementImage[]
 }
 export type AnnouncementFilter = 'all' | 'unread' | 'important'
 export interface PageMeta {

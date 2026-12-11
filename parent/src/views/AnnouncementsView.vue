@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
 import PageHead from '@/components/PageHead.vue'
 import StateBox from '@/components/StateBox.vue'
+import { resolveImageUrl } from '@/lib/images'
 import { audienceLabel, authorLabel, groupAnnouncements, listTime } from '@/lib/announcements'
 import { dayMonth, toYmd } from '@/lib/dates'
 import { apiPage } from '@/lib/http'
@@ -22,9 +23,9 @@ const more = ref(false)
 const error = ref(false)
 let seq = 0
 
-async function load(page = 1) {
+async function load(page = 1, silent = false) {
   const mine = ++seq
-  if (page === 1) loading.value = true
+  if (page === 1 && !silent) loading.value = true
   else more.value = true
   error.value = false
   try {
@@ -44,6 +45,18 @@ async function load(page = 1) {
       more.value = false
     }
   }
+}
+
+/** Eskiz URL i (10 daqiqa) muddati o'tgan bo'lsa: ro'yxat bir marta jim yangilanadi */
+const brokenThumbs = ref<Record<string, boolean>>({})
+let thumbsRefreshed = false
+function onThumbError(id: string) {
+  brokenThumbs.value = { ...brokenThumbs.value, [id]: true }
+  if (thumbsRefreshed) return
+  thumbsRefreshed = true
+  void load(1, true).then(() => {
+    brokenThumbs.value = {}
+  })
 }
 
 function setFilter(f: AnnouncementFilter) {
@@ -110,7 +123,7 @@ const preview = (a: Announcement) =>
             <li v-for="a in g.items" :key="a.id">
               <RouterLink
                 :to="`/announcements/${a.id}`"
-                class="card block space-y-1"
+                class="card flex gap-3"
                 :class="[
                   a.read ? 'bg-muted/40' : 'border-2 border-brand',
                   a.expired ? 'opacity-70' : '',
@@ -118,37 +131,63 @@ const preview = (a: Announcement) =>
                 :data-testid="`ann-item-${a.id}`"
                 :data-unread="!a.read"
               >
-                <span class="flex items-center gap-2">
-                  <span
-                    v-if="!a.read"
-                    class="h-2 w-2 shrink-0 rounded-full bg-brand"
-                    :aria-label="t('ann.unreadDot')"
-                    role="img"
+                <span
+                  v-if="a.thumbUrl"
+                  class="relative h-[72px] w-[72px] shrink-0 overflow-hidden rounded-[14px] bg-muted"
+                  data-testid="ann-thumb"
+                >
+                  <img
+                    v-if="resolveImageUrl(a.thumbUrl) && !brokenThumbs[a.id]"
+                    :src="resolveImageUrl(a.thumbUrl)"
+                    alt=""
+                    width="72"
+                    height="72"
+                    loading="lazy"
+                    decoding="async"
+                    class="h-full w-full object-cover"
+                    @error="onThumbError(a.id)"
                   />
                   <span
-                    v-if="a.importance === 'important'"
-                    class="rounded-full bg-bad/10 px-2 py-0.5 text-[11px] font-bold uppercase text-bad"
-                    >{{ t('ann.important') }}</span
+                    v-if="(a.imageCount ?? 0) > 1"
+                    class="absolute bottom-1 right-1 rounded-full bg-black/70 px-1.5 text-[10px] font-bold text-white"
+                    :aria-label="t('ann.img.count', { n: a.imageCount })"
+                    data-testid="ann-thumb-more"
+                    >+{{ (a.imageCount ?? 1) - 1 }}</span
                   >
-                  <span
-                    v-else-if="a.audience.type === 'classes' && a.audience.classNames.length"
-                    class="rounded-full bg-muted px-2 py-0.5 text-[11px] font-semibold text-brand"
-                    >{{ a.audience.classNames.join(', ') }}</span
-                  >
-                  <span class="flex-1" />
-                  <span class="text-xs text-fg-soft">{{ listTime(a, t) }}</span>
                 </span>
-                <span
-                  class="block font-bold leading-snug [overflow-wrap:anywhere]"
-                  :class="a.read ? 'text-fg-soft' : ''"
-                  >{{ a.title }}</span
-                >
-                <span class="line-clamp-2 block whitespace-pre-line text-sm text-fg-soft">{{
-                  preview(a)
-                }}</span>
-                <span class="block text-xs font-medium text-brand">
-                  {{ authorLabel(a, t)
-                  }}<template v-if="audienceLabel(a, t)"> · {{ audienceLabel(a, t) }}</template>
+                <span class="block min-w-0 flex-1 space-y-1">
+                  <span class="flex items-center gap-2">
+                    <span
+                      v-if="!a.read"
+                      class="h-2 w-2 shrink-0 rounded-full bg-brand"
+                      :aria-label="t('ann.unreadDot')"
+                      role="img"
+                    />
+                    <span
+                      v-if="a.importance === 'important'"
+                      class="rounded-full bg-bad/10 px-2 py-0.5 text-[11px] font-bold uppercase text-bad"
+                      >{{ t('ann.important') }}</span
+                    >
+                    <span
+                      v-else-if="a.audience.type === 'classes' && a.audience.classNames.length"
+                      class="rounded-full bg-muted px-2 py-0.5 text-[11px] font-semibold text-brand"
+                      >{{ a.audience.classNames.join(', ') }}</span
+                    >
+                    <span class="flex-1" />
+                    <span class="text-xs text-fg-soft">{{ listTime(a, t) }}</span>
+                  </span>
+                  <span
+                    class="block font-bold leading-snug [overflow-wrap:anywhere]"
+                    :class="a.read ? 'text-fg-soft' : ''"
+                    >{{ a.title }}</span
+                  >
+                  <span class="line-clamp-2 block whitespace-pre-line text-sm text-fg-soft">{{
+                    preview(a)
+                  }}</span>
+                  <span class="block text-xs font-medium text-brand">
+                    {{ authorLabel(a, t)
+                    }}<template v-if="audienceLabel(a, t)"> · {{ audienceLabel(a, t) }}</template>
+                  </span>
                 </span>
               </RouterLink>
             </li>

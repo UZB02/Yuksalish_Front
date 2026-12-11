@@ -9,6 +9,7 @@ import type {
   AnnouncementRecipientFilter,
   AnnouncementTg,
 } from '@/api/types'
+import AnnouncementAuthImage from '@/components/parents/AnnouncementAuthImage.vue'
 import BaseBadge from '@/components/ui/BaseBadge.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseModal from '@/components/ui/BaseModal.vue'
@@ -184,6 +185,23 @@ function tgTone(s: AnnouncementTg) {
         <p class="mt-3 whitespace-pre-line text-sm text-fg" data-testid="detail-body">
           {{ item.body }}
         </p>
+        <ul
+          v-if="item.images?.length"
+          class="mt-3 flex flex-wrap gap-2"
+          :aria-label="t('parents.announcements.detail.images')"
+          data-testid="detail-images"
+        >
+          <li
+            v-for="(img, i) in item.images"
+            :key="img.id"
+            class="h-24 w-24 overflow-hidden rounded-lg border border-border"
+          >
+            <AnnouncementAuthImage
+              :image-id="img.id"
+              :alt="t('parents.announcements.detail.imageAlt', { n: i + 1 })"
+            />
+          </li>
+        </ul>
       </div>
 
       <section :aria-label="t('parents.announcements.detail.stats')">

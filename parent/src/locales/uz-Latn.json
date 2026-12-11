@@ -239,7 +239,23 @@
     "validUntilShort": "{date}gacha amal qilgan",
     "ack": "Tanishdim",
     "acked": "Tanishildi",
-    "bellUnread": "E'lonlar: {n} ta o'qilmagan"
+    "bellUnread": "E'lonlar: {n} ta o'qilmagan",
+    "img": {
+      "gallery": "E'lon rasmlari",
+      "alt": "E'lon rasmi {n} / {total}",
+      "open": "{n}-rasmni to'liq ko'rish",
+      "more": "Yana {n} ta rasm",
+      "viewer": "Rasmni ko'rish",
+      "prev": "Oldingi rasm",
+      "next": "Keyingi rasm",
+      "counter": "{n} / {total}",
+      "save": "Saqlash",
+      "saving": "Saqlanmoqda...",
+      "saveFailed": "Rasmni saqlab bo'lmadi. Qayta urinib ko'ring.",
+      "loadFailed": "Rasm yuklanmadi",
+      "hint": "Chapga/o'ngga surish yoki strelkalar",
+      "count": "{n} ta rasm"
+    }
   },
   "menu": {
     "timetable": "Dars jadvali",

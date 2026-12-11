@@ -305,3 +305,88 @@ describe('AnnouncementView', () => {
     expect(w.text()).toContain('Qayta urinish')
   })
 })
+
+describe('E`lon rasmlari (ro`yxat va tafsilot)', () => {
+  const T = (n: number) => `/api/v1/parent/announcements/a1/images/i${n}?v=thumb&sig=x`
+  const IMG = (n: number) => ({
+    id: `i${n}`,
+    w: 1200,
+    h: 800,
+    url: `/api/v1/parent/announcements/a1/images/i${n}?v=full&sig=x`,
+    thumbUrl: T(n),
+  })
+
+  it('ro`yxat: eskiz va +N (imageCount-1); rasmsiz e`londa eskiz yo`q', async () => {
+    fetchMock.mockImplementation(async (u: string) =>
+      String(u).includes('unread-count')
+        ? ok({ count: 0 })
+        : ok(
+            [
+              A({ id: 'a1', imageCount: 5, thumbUrl: T(1) }),
+              A({ id: 'a2', imageCount: 1, thumbUrl: T(1) }),
+              A({ id: 'a3' }),
+            ],
+            meta(3),
+          ),
+    )
+    const { w } = await mountWith(AnnouncementsView, '/announcements')
+    expect(w.findAll('[data-testid="ann-thumb"]')).toHaveLength(2)
+    expect(w.get('[data-testid="ann-item-a1"] [data-testid="ann-thumb-more"]').text()).toBe('+4')
+    expect(w.find('[data-testid="ann-item-a2"] [data-testid="ann-thumb-more"]').exists()).toBe(
+      false,
+    )
+    expect(w.get('[data-testid="ann-item-a1"] img').attributes('src')).toBe(T(1))
+    expect(w.get('[data-testid="ann-item-a1"] img').attributes('loading')).toBe('lazy')
+  })
+
+  it('ro`yxat: eskiz xatosida ro`yxat bir marta jim qayta yuklanadi', async () => {
+    fetchMock.mockImplementation(async (u: string) =>
+      String(u).includes('unread-count')
+        ? ok({ count: 0 })
+        : ok([A({ id: 'a1', imageCount: 2, thumbUrl: T(1) })], meta(1)),
+    )
+    const { w } = await mountWith(AnnouncementsView, '/announcements')
+    const lists = () => urls().filter((u) => u.includes('/parent/announcements?')).length
+    expect(lists()).toBe(1)
+    await w.get('[data-testid="ann-item-a1"] img').trigger('error')
+    await flushPromises()
+    expect(lists()).toBe(2)
+    await w.get('[data-testid="ann-item-a1"] img').trigger('error')
+    await flushPromises()
+    expect(lists()).toBe(2)
+  })
+
+  it('tafsilot: galereya; rasm xatosida e`lon faqat bir marta qayta olinadi', async () => {
+    fetchMock.mockImplementation(async (u: string) => {
+      if (String(u).includes('/read')) return ok(A({ read: true }))
+      if (String(u).includes('unread-count')) return ok({ count: 0 })
+      return ok(A({ read: true, images: [IMG(1), IMG(2), IMG(3), IMG(4)] }))
+    })
+    const { i18n, router } = plugins('/announcements/a1')
+    await router.isReady()
+    const w = mount(AnnouncementView, {
+      global: { plugins: [i18n, router] },
+      attachTo: document.body,
+    })
+    await flushPromises()
+    expect(w.findAll('[data-testid="gallery-tile"]')).toHaveLength(3)
+    expect(w.get('[data-testid="gallery-more"]').text()).toBe('+1')
+    const gets = () => urls().filter((u) => u === 'GET /api/v1/parent/announcements/a1').length
+    expect(gets()).toBe(1)
+    await w.get('[data-testid="gallery"] img').trigger('error')
+    await flushPromises()
+    expect(gets()).toBe(2)
+    await w.get('[data-testid="gallery"] img').trigger('error')
+    await flushPromises()
+    expect(gets()).toBe(2)
+  })
+
+  it('tafsilot: rasmsiz e`londa galereya yo`q', async () => {
+    fetchMock.mockImplementation(async () => ok(A({ read: true })))
+    const { i18n, router } = plugins('/announcements/a1')
+    await router.isReady()
+    const w = mount(AnnouncementView, { global: { plugins: [i18n, router] } })
+    await flushPromises()
+    expect(w.find('[data-testid="gallery"]').exists()).toBe(false)
+  })
+})
