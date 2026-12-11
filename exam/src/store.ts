@@ -339,8 +339,17 @@ export function createStore(opts: StoreOptions = {}) {
     try {
       applyView(await api.start())
     } catch (e) {
-      if (e instanceof ApiError && e.status === 409) await showResult().catch(() => undefined)
-      else state.error = errText(e)
+      if (e instanceof ApiError && e.status === 409) {
+        // Allaqachon topshirilgan bo'lsa natija ochiladi; aks holda (masalan "Guruhingiz belgilanmagan...") sabab matn bilan ko'rsatiladi
+        try {
+          await showResult()
+        } catch {
+          state.error = errText(e)
+        }
+      } else state.error = errText(e)
+      // Shaxsiy kod oqimida (whoami -> avtostart) `pending` allaqachon tozalangan: xato ko'rinishi uchun
+      // "Imtihon varag'i" ekraniga o'tamiz (u xatoni va qayta urinish tugmasini ko'rsatadi)
+      if (state.error && state.screen === 'whoami') state.screen = 'confirm'
     } finally {
       state.busy = false
     }

@@ -7,6 +7,7 @@ import type {
   ExamSessionParticipant,
   ExamSessionStatus,
 } from '@/api/types'
+import { ungroupedTotal } from './examGroups'
 
 /**
  * Imtihon sahifasi ("4B: sinflar yonma-yon") uchun sof funksiyalar: holatlar, filtrlar, tartib, sinf bo'limlari,
@@ -459,13 +460,17 @@ export function statCells(c: StatCtx): StatCell[] {
   ]
 }
 
-/** Tayyorlik foizi: fanlar tasdig'i 60%, ishtirokchilar bor 20%, hammada PIN tayyor 20% */
+/**
+ * Tayyorlik foizi: fanlar tasdig'i 60%, ishtirokchilar bor 20% (guruhli blokda guruhsiz o'quvchi qolsa 0),
+ * hammada PIN tayyor 20%
+ */
 export function readinessPct(s: ExamSession): number {
   const blocks = (s.blocks ?? []).filter((b) => !b.legacy)
   const need = blocks.filter((b) => b.contributors.length > 0)
   const approved = need.filter((b) => b.status === 'ready' && b.readyBy !== 'contributor').length
   const subj = need.length ? approved / need.length : 1
-  const hasP = s.participants.length > 0 ? 1 : 0
+  const hasP =
+    s.participants.length > 0 && ungroupedTotal(blocks, s.participants.length) === 0 ? 1 : 0
   const pins = s.participants.length
     ? s.participants.filter((p) => p.hasPin).length / s.participants.length
     : 0

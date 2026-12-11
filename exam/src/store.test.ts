@@ -710,6 +710,41 @@ describe('shaxsiy kod bilan kirish', () => {
     expect(early.state.error).toBe('Imtihon hali boshlanmagan')
   })
 
+  it('start 409 "Guruhingiz belgilanmagan": natija yo`q bo`lsa sabab matni o`quvchiga ko`rinadi', async () => {
+    const msg = 'Guruhingiz belgilanmagan, nazoratchiga murojaat qiling'
+    const s = mk(
+      mkApi({
+        start: vi.fn().mockRejectedValue(new ApiError(409, 'CONFLICT', msg)),
+        result: vi.fn().mockRejectedValue(new ApiError(409, 'CONFLICT', 'natija yo`q')),
+      }),
+    )
+    await s.start()
+    expect(s.state.error).toBe(msg)
+    expect(s.state.screen).not.toBe('result')
+    // Shaxsiy kod oqimi (whoami -> avtostart): `pending` tozalangan, bo'sh ekran emas, "confirm" da xato ko'rinadi
+    const viaCode = mk(
+      mkApi({
+        start: vi.fn().mockRejectedValue(new ApiError(409, 'CONFLICT', msg)),
+        result: vi.fn().mockRejectedValue(new ApiError(409, 'CONFLICT', 'natija yo`q')),
+      }),
+    )
+    await viaCode.joinCode('7K492MQXA')
+    await viaCode.confirmJoin()
+    expect(viaCode.state.pending).toBeNull()
+    expect(viaCode.state.screen).toBe('confirm')
+    expect(viaCode.state.error).toBe(msg)
+    // allaqachon topshirilgan bo'lsa: natija ochiladi, xato yo'q
+    const done = mk(
+      mkApi({
+        start: vi.fn().mockRejectedValue(new ApiError(409, 'CONFLICT', 'topshirilgan')),
+        result: vi.fn().mockResolvedValue({ status: 'submitted' }),
+      }),
+    )
+    await done.start()
+    expect(done.state.screen).toBe('result')
+    expect(done.state.error).toBe('')
+  })
+
   it('WhoAmIScreen: boshlanmagan va tugagan imtihonda "Ha, boshlash" o`chiq', async () => {
     const early = mk(
       mkApi({

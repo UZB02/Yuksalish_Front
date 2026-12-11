@@ -197,6 +197,14 @@ async function save(q: ExamResultQuestion) {
         <BaseBadge v-if="detail.variant" tone="primary" data-testid="detail-variant">
           {{ t('examResults.detail.variant') }}: {{ detail.variant }}
         </BaseBadge>
+        <BaseBadge
+          v-for="g in detail.groups ?? []"
+          :key="g.blockId + g.groupId"
+          tone="info"
+          data-testid="detail-group"
+        >
+          {{ t('examResults.detail.group') }}: {{ g.name }}
+        </BaseBadge>
         <BaseBadge v-if="summary.essayPending" tone="warning">
           {{ t('examResults.essayN', { n: summary.essayPending }) }}
         </BaseBadge>

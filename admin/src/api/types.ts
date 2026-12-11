@@ -1991,6 +1991,10 @@ export interface ExamBlockInput {
   durationMin?: number | null
   contributorIds: string[]
   items: ExamSectionItem[]
+  /** Blok ichida o'quvchi guruhlari (faqat tuzuvchi); yo'q = mavjud blokda o'zgarmaydi */
+  groupsEnabled?: boolean
+  /** Guruhlarda savollar soni teng bo'lsin (standart: ha) */
+  groupsEqual?: boolean
 }
 export type ExamBlockContent = 'bank' | 'file'
 /** Fayl + kalit blokining qisqa xulosasi (kalitsiz) */
@@ -2030,6 +2034,17 @@ export interface ExamBlock {
     addedBy: string
     addedByName: string | null
     addedAt: string | null
+  }[]
+  groupsEnabled?: boolean
+  groupsEqual?: boolean
+  /** Guruhlar xulosasi (faqat guruhlar yoqilgan blokda) */
+  groups?: {
+    id: string
+    name: string
+    teacherId: string | null
+    teacherName: string | null
+    memberCount: number
+    questionCount: number
   }[]
   /** Tasodifiy tanlash qoidalari (har o'quvchiga boshqacha) */
   contribRules?: {
@@ -2319,6 +2334,9 @@ export interface BlockQuestionRow {
   source: 'composer' | 'contributor'
   addedByName: string | null
   canRemove: boolean
+  /** Guruhli blokda: savol qaysi guruhga tegishli (null = hamma guruhga umumiy) */
+  groupId?: string | null
+  groupName?: string | null
 }
 export interface BlockRuleRow {
   /** null: tuzuvchi bloki elementi (wizarddagi qoida); aks holda tasodifiy tanlash qoidasi id si */
@@ -2335,6 +2353,86 @@ export interface BlockRuleRow {
   canRemove?: boolean
   /** Hozir mos keladigan FAOL savollar soni (har o'quvchi shundan tanlaydi) */
   poolSize?: number
+  groupId?: string | null
+  groupName?: string | null
+}
+
+// ---- Blok guruhlari ----
+export interface BlockGroup {
+  id: string
+  name: string
+  teacherId: string | null
+  teacherName: string | null
+  memberKeys: string[]
+  memberCount: number
+  questionCount: number
+  /** Guruh hozirgi foydalanuvchiniki */
+  mine: boolean
+  canEdit: boolean
+}
+export interface BlockGroupParticipant {
+  key: string
+  kind: string
+  fullName: string
+  className: string | null
+  grade?: number | null
+  groupId: string | null
+  groupName: string | null
+  /** Imtihonni boshlagan: guruhi o'zgarmaydi */
+  started: boolean
+}
+export interface BlockGroupsView {
+  role: 'composer' | 'contributor'
+  exam: { id: string; title: string; status: string }
+  block: {
+    id: string
+    title: string
+    subjectId: string | null
+    targetCount: number
+    content: ExamBlockContent
+    groupsEnabled: boolean
+    groupsEqual: boolean
+  }
+  canConfigure: boolean
+  canAssign: boolean
+  locked: boolean
+  lockReason: BlockLockReason
+  groups: BlockGroup[]
+  participants: BlockGroupParticipant[]
+  ungrouped: number
+  contributors: { id: string; fullName: string }[]
+}
+export interface BlockGroupCreateBody {
+  name: string
+  teacherId?: string | null
+  memberKeys?: string[]
+}
+export interface BlockGroupPatchBody {
+  name?: string
+  teacherId?: string | null
+  memberKeys?: string[]
+}
+/** "Oldingi imtihondan olish" taklifi (hech narsa yozilmaydi) */
+export interface BlockGroupSuggestion {
+  source: { sessionId: string; title: string; blockId: string; scheduledStart: string } | null
+  groups: {
+    name: string
+    teacherId: string | null
+    teacherAvailable: boolean
+    matched: {
+      key: string
+      fullName: string
+      className: string | null
+      currentGroupId: string | null
+    }[]
+    missing: { fullName: string; className: string | null }[]
+  }[]
+}
+/** Ishtirokchi qo'shilgach guruhli bloklarda guruhsiz qolganlar */
+export interface UngroupedInBlock {
+  blockId: string
+  title: string
+  count: number
 }
 
 // ---- Daraja bo'yicha tasodifiy tanlash (E8) ----
@@ -2376,6 +2474,12 @@ export interface MyBlockDetail {
     targetCount: number
     count: number
     status: 'open' | 'ready'
+    /** Blok guruhlarga bo'lingan (eski serverda yo'q = false) */
+    groupsEnabled?: boolean
+    /** Guruhlarda savollar soni teng bo'lishi shart */
+    groupsEqual?: boolean
+    /** O'qituvchining o'z guruhi (bitta bo'lsa) */
+    myGroupId?: string | null
     /** 'file': savollar banki o'rniga fayl testi (PDF/rasm) va javob kaliti tahrirlanadi */
     content?: ExamBlockContent
     fileTest?: FileTestSummary | null
@@ -2618,6 +2722,28 @@ export interface ExamResultRow {
   blocks?: { blockId: string; earned: number; max: number }[]
   /** Fayl + kalit bloklarida berilgan variant ("A" yoki "A/C"); yo'q: null */
   variant?: string | null
+  /** Guruhli bloklar bo'lsa: ishtirokchining guruhlari */
+  groups?: ExamResultRowGroup[]
+}
+export interface ExamResultRowGroup {
+  blockId: string
+  groupId: string
+  name: string
+}
+export interface ExamGroupStat {
+  groupId: string
+  name: string
+  teacherId: string | null
+  teacherName: string | null
+  participants: number
+  submitted: number
+  averageEarned: number | null
+  averageMax: number | null
+  averagePercent: number | null
+}
+export interface ExamBlockGroupStats {
+  blockId: string
+  groups: ExamGroupStat[]
 }
 export interface ExamResultBlockHeader {
   id: string
@@ -2658,6 +2784,8 @@ export interface ExamResultsResponse {
   blocks?: ExamResultBlockHeader[]
   summary: ExamResultSummary
   rows: ExamResultRow[]
+  /** Guruhli bloklar bo'lsa: guruh kesimi (aks holda maydon yo'q) */
+  groupStats?: ExamBlockGroupStats[]
 }
 export interface ExamResultQuestion {
   id: string
@@ -2682,6 +2810,8 @@ export interface ExamResultDetail {
     className: string | null
     kind?: ExamParticipantKind
   }
+  /** Guruhli bloklar bo'lsa: ishtirokchining guruhlari */
+  groups?: ExamResultRowGroup[]
   status: ExamAttemptStatus
   terminated?: { reason: string; at: string; byName: string } | null
   startedAt?: string | null

@@ -74,7 +74,12 @@ const questionId = computed(() =>
  */
 const blockRef = computed(() =>
   !questionId.value && route.query.blockSession && route.query.block
-    ? { sessionId: String(route.query.blockSession), blockId: String(route.query.block) }
+    ? {
+        sessionId: String(route.query.blockSession),
+        blockId: String(route.query.block),
+        /** Guruhli blok: savol shu guruhga qo'shiladi */
+        groupId: route.query.groupId ? String(route.query.groupId) : '',
+      }
     : null,
 )
 const blockMode = computed(() => !!blockRef.value)
@@ -127,6 +132,7 @@ const backTarget = computed(() => {
     return {
       name: 'exam-my-block',
       params: { sessionId: blockRef.value.sessionId, blockId: blockRef.value.blockId },
+      ...(blockRef.value.groupId ? { query: { group: blockRef.value.groupId } } : {}),
     }
   }
   const id = form.value.topicId || String(route.query.topicId ?? '')
@@ -307,7 +313,14 @@ async function save(addAnother = false) {
         ...rest
       } = payload as unknown as Record<string, unknown>
       void [_t, _s, _st, _sh]
-      await examsApi.createInBlock(blockRef.value.sessionId, blockRef.value.blockId, rest)
+      await (blockRef.value.groupId
+        ? examsApi.createInBlock(
+            blockRef.value.sessionId,
+            blockRef.value.blockId,
+            rest,
+            blockRef.value.groupId,
+          )
+        : examsApi.createInBlock(blockRef.value.sessionId, blockRef.value.blockId, rest))
       toast.success(t('exams.toast.created'))
       if (addAnother) {
         resetForNext(entered)

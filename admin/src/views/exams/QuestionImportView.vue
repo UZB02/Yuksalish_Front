@@ -73,7 +73,12 @@ const topicId = computed(() => String(route.query.topicId ?? ''))
  */
 const blockRef = computed(() =>
   route.query.blockSession && route.query.block
-    ? { sessionId: String(route.query.blockSession), blockId: String(route.query.block) }
+    ? {
+        sessionId: String(route.query.blockSession),
+        blockId: String(route.query.block),
+        /** Guruhli blok: savollar shu guruhga qo'shiladi */
+        groupId: route.query.groupId ? String(route.query.groupId) : '',
+      }
     : null,
 )
 const target = ref<ExamTopic | null>(null)
@@ -292,7 +297,11 @@ async function commit() {
           blockRef.value.sessionId,
           blockRef.value.blockId,
           preview.value.id,
-          { exclude, overrides: buildOverrides(rows.value) },
+          {
+            exclude,
+            overrides: buildOverrides(rows.value),
+            ...(blockRef.value.groupId ? { groupId: blockRef.value.groupId } : {}),
+          },
         )
       : await examsApi.importCommit(preview.value.id, {
           exclude,
@@ -319,6 +328,7 @@ const backTo = computed(() =>
     ? {
         name: 'exam-my-block',
         params: { sessionId: blockRef.value.sessionId, blockId: blockRef.value.blockId },
+        ...(blockRef.value.groupId ? { query: { group: blockRef.value.groupId } } : {}),
       }
     : target.value
       ? { name: 'exam-topic', params: { topicId: target.value.id } }

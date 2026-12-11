@@ -20,10 +20,14 @@ import {
   TriangleAlert,
   TypeOutline,
   Undo2,
+  Users,
 } from 'lucide-vue-next'
 import { examsApi } from '@/api/exams.api'
-import type { MyBlockDetail } from '@/api/types'
+import type { BlockGroup, BlockGroupsView, MyBlockDetail } from '@/api/types'
 import NeedsSchool from '@/components/domain/NeedsSchool.vue'
+import BlockGroupCards from '@/components/exams/groups/BlockGroupCards.vue'
+import BlockGroupFormModal from '@/components/exams/groups/BlockGroupFormModal.vue'
+import BlockGroupMembers from '@/components/exams/groups/BlockGroupMembers.vue'
 import FileTestEditor from '@/components/exams/FileTestEditor.vue'
 import PasteQuestions from '@/components/exams/PasteQuestions.vue'
 import RandomPickModal from '@/components/exams/RandomPickModal.vue'
@@ -32,6 +36,7 @@ import RandomPickModal from '@/components/exams/RandomPickModal.vue'
 const OcrQuestions = defineAsyncComponent(() => import('@/components/exams/OcrQuestions.vue'))
 import BaseBadge from '@/components/ui/BaseBadge.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
+import BaseSwitch from '@/components/ui/BaseSwitch.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import Skeleton from '@/components/ui/Skeleton.vue'
 import { useConfirm } from '@/composables/useConfirm'
@@ -39,6 +44,7 @@ import { useNeedsSchool } from '@/composables/useNeedsSchool'
 import { useToast } from '@/composables/useToast'
 import { useExamAssignmentsStore } from '@/stores/examAssignments'
 import { detailedErrorMessage } from '@/utils/errors'
+import { groupIsFull } from '@/utils/examGroups'
 import { fmtDateTime } from '@/utils/examSessions'
 import { ruleLabel } from '@/utils/examRules'
 import { deadlineLeft, taskStatus } from '@/utils/examTasks'
@@ -77,6 +83,7 @@ async function load() {
   error.value = ''
   try {
     data.value = await examsApi.myBlock(sessionId.value, blockId.value)
+    await loadGroups()
     // Yon menyu nishoni va kartochka yangilansin (savol qo'shildi/olindi, tayyor belgisi o'zgardi)
     void examAssignments.refresh()
   } catch (e) {
@@ -91,15 +98,157 @@ onMounted(load)
 async function refresh() {
   try {
     data.value = await examsApi.myBlock(sessionId.value, blockId.value)
+    await loadGroups()
     void examAssignments.refresh()
   } catch {
     /* eski ko'rinish qoladi */
   }
 }
 
-const progressTone = computed(() =>
-  data.value && data.value.block.count >= data.value.block.targetCount ? 'success' : 'warning',
+// ---- Guruhlar (faqat guruhli blokda; guruhsiz blokda sahifa hozirgidek) ----
+const groupsView = ref<BlockGroupsView | null>(null)
+/** Guruhga bo'lingan blok (fayl + kalit blokida guruh bo'lmaydi) */
+const grouped = computed(
+  () => !!data.value?.block.groupsEnabled && data.value.block.content !== 'file',
 )
+const groupTab = ref<'q' | 'm'>(route.query.tab === 'm' ? 'm' : 'q')
+const selectedGroupId = ref<string | null>(null)
+const groupList = computed<BlockGroup[]>(() => groupsView.value?.groups ?? [])
+const selGroup = computed(() => groupList.value.find((g) => g.id === selectedGroupId.value) ?? null)
+const groupsEqual = computed(() => data.value?.block.groupsEqual !== false)
+async function loadGroups() {
+  if (!grouped.value) {
+    groupsView.value = null
+    return
+  }
+  groupsView.value = await examsApi.blockGroups('my', sessionId.value, blockId.value)
+  const list = groupsView.value.groups
+  if (!list.some((g) => g.id === selectedGroupId.value)) {
+    const wanted = String(route.query.group ?? '')
+    selectedGroupId.value =
+      list.find((g) => g.id === wanted)?.id ??
+      list.find((g) => g.id === data.value?.block.myGroupId)?.id ??
+      list.find((g) => g.mine)?.id ??
+      list[0]?.id ??
+      null
+  }
+}
+/** Qo'shish usullari (savol qo'shish) faqat tahrirlay oladigan guruh uchun */
+const canAddHere = computed(() => !grouped.value || !!selGroup.value?.canEdit)
+const showMethods = computed(() => !!data.value && !data.value.block.locked && canAddHere.value)
+/** Guruh qo'shish: tuzuvchi doim; o'qituvchi faqat o'z guruhi yo'q bo'lsa */
+const canAddGroup = computed(() => {
+  const v = groupsView.value
+  if (!v || v.locked) return false
+  return v.role === 'composer' ? v.canConfigure || v.canAssign : !v.groups.some((g) => g.mine)
+})
+const groupGroupId = computed(() => (grouped.value ? selectedGroupId.value : null))
+const listCount = computed(() =>
+  grouped.value ? (selGroup.value?.questionCount ?? 0) : (data.value?.block.count ?? 0),
+)
+/** Teng rejimda "N/maqsad", aks holda faqat N (guruhli blokda) */
+const showTarget = computed(
+  () => !grouped.value || (groupsEqual.value && !!data.value?.block.targetCount),
+)
+const shownQuestions = computed(() => {
+  const qs = data.value?.questions ?? []
+  return grouped.value ? qs.filter((q) => !q.groupId || q.groupId === selectedGroupId.value) : qs
+})
+const shownRules = computed(() => {
+  const rs = data.value?.rules ?? []
+  return grouped.value ? rs.filter((r) => !r.groupId || r.groupId === selectedGroupId.value) : rs
+})
+const countText = computed(() =>
+  showTarget.value
+    ? `${listCount.value}/${data.value?.block.targetCount ?? 0}`
+    : String(listCount.value),
+)
+const progressTone = computed(() => {
+  if (!data.value) return 'warning'
+  if (grouped.value) {
+    return selGroup.value &&
+      groupIsFull(selGroup.value, groupsEqual.value, data.value.block.targetCount)
+      ? 'success'
+      : 'warning'
+  }
+  return data.value.block.count >= data.value.block.targetCount ? 'success' : 'warning'
+})
+
+// Guruh yaratish / tahrirlash / o'chirish
+const groupModal = ref<{ mode: 'create' } | { mode: 'edit'; id: string } | null>(null)
+const editingGroup = computed(() => {
+  const m = groupModal.value
+  return m && m.mode === 'edit' ? (groupList.value.find((g) => g.id === m.id) ?? null) : null
+})
+async function afterGroupChange(v: BlockGroupsView) {
+  groupsView.value = v
+  if (!v.groups.some((g) => g.id === selectedGroupId.value)) {
+    selectedGroupId.value = v.groups.find((g) => g.mine)?.id ?? v.groups[0]?.id ?? null
+  }
+  await refresh()
+}
+async function saveGroup(body: { name: string; teacherId?: string | null }) {
+  const m = groupModal.value
+  if (!m) return
+  busy.value = true
+  try {
+    if (m.mode === 'create') {
+      const v = await examsApi.createBlockGroup('my', sessionId.value, blockId.value, body)
+      selectedGroupId.value = v.id
+      groupsView.value = v
+      toast.success(t('examBlocks.groups.created'))
+    } else {
+      groupsView.value = await examsApi.updateBlockGroup(
+        'my',
+        sessionId.value,
+        blockId.value,
+        m.id,
+        body,
+      )
+      toast.success(t('examBlocks.groups.updated'))
+    }
+    groupModal.value = null
+    await refresh()
+  } catch (e) {
+    toast.error(detailedErrorMessage(e, t))
+  } finally {
+    busy.value = false
+  }
+}
+async function removeGroup() {
+  const g = editingGroup.value
+  if (!g) return
+  const ok = await confirm({
+    title: t('examBlocks.groups.deleteTitle', { name: g.name }),
+    message: t('examBlocks.groups.deleteText', { q: g.questionCount, n: g.memberCount }),
+    confirmText: t('common.delete'),
+    variant: 'danger',
+  })
+  if (!ok) return
+  busy.value = true
+  try {
+    const v = await examsApi.deleteBlockGroup('my', sessionId.value, blockId.value, g.id)
+    groupModal.value = null
+    toast.success(t('examBlocks.groups.deleted'))
+    await afterGroupChange(v)
+  } catch (e) {
+    toast.error(detailedErrorMessage(e, t))
+  } finally {
+    busy.value = false
+  }
+}
+async function toggleEqual(on: boolean) {
+  busy.value = true
+  try {
+    await examsApi.blockGroupsSettings('my', sessionId.value, blockId.value, { groupsEqual: on })
+    toast.success(t('examBlocks.groups.settingSaved'))
+    await load()
+  } catch (e) {
+    toast.error(detailedErrorMessage(e, t))
+  } finally {
+    busy.value = false
+  }
+}
 const lockText = computed(() =>
   data.value?.block.lockReason ? t(`examTasks.locked.${data.value.block.lockReason}`) : '',
 )
@@ -158,7 +307,9 @@ async function onPicked(ids: string[]) {
   if (!ids.length) return
   busy.value = true
   try {
-    const r = await examsApi.addToBlock(sessionId.value, blockId.value, ids)
+    const r = groupGroupId.value
+      ? await examsApi.addToBlock(sessionId.value, blockId.value, ids, groupGroupId.value)
+      : await examsApi.addToBlock(sessionId.value, blockId.value, ids)
     toast.success(t('examBlocks.myBlock.added', { n: r.added }))
     await load()
   } catch (e) {
@@ -242,7 +393,11 @@ async function toggleReady() {
     busy.value = false
   }
 }
-const query = () => ({ blockSession: sessionId.value, block: blockId.value })
+const query = () => ({
+  blockSession: sessionId.value,
+  block: blockId.value,
+  ...(groupGroupId.value ? { groupId: groupGroupId.value } : {}),
+})
 const writeNew = () => void router.push({ name: 'exam-question-create', query: query() })
 const importInto = (kind: 'word' | 'excel') =>
   void router.push({ name: 'exam-question-import', query: { ...query(), kind } })
@@ -289,8 +444,20 @@ const bankWarnings = computed<Warn[]>(() => {
   const d = data.value
   if (!d) return []
   const w: Warn[] = []
-  const { count, targetCount } = d.block
-  if (count < targetCount)
+  const { targetCount } = d.block
+  const count = listCount.value
+  if (grouped.value) {
+    if (groupsEqual.value && count < targetCount)
+      w.push({
+        tone: 'warn',
+        text: t('examBlocks.myBlock.warnShort', { n: count, target: targetCount }),
+      })
+    if ((groupsView.value?.ungrouped ?? 0) > 0)
+      w.push({
+        tone: 'warn',
+        text: t('examBlocks.groups.ungroupedN', { n: groupsView.value!.ungrouped }),
+      })
+  } else if (count < targetCount)
     w.push({
       tone: 'warn',
       text: t('examBlocks.myBlock.warnShort', { n: count, target: targetCount }),
@@ -322,7 +489,9 @@ const readyLabel = computed(() =>
 )
 const progressPct = computed(() => {
   const b = data.value?.block
-  return b && b.targetCount > 0 ? Math.min(100, Math.round((b.count / b.targetCount) * 100)) : 0
+  return b && b.targetCount > 0
+    ? Math.min(100, Math.round((listCount.value / b.targetCount) * 100))
+    : 0
 })
 function openChecks() {
   showChecks.value = !showChecks.value
@@ -390,7 +559,7 @@ onMounted(() => void loadTopics().catch(() => undefined))
             <span class="text-fg-muted">{{ data.block.subjectName }}</span>
             <span class="inline-flex items-center gap-1">
               <BaseBadge :tone="progressTone" data-testid="myblock-progress">
-                {{ data.block.count }}/{{ data.block.targetCount }}
+                {{ countText }}
               </BaseBadge>
               <span class="text-xs text-fg-muted">{{ t('examBlocks.myBlock.questionsUnit') }}</span>
             </span>
@@ -512,6 +681,75 @@ onMounted(() => void loadTopics().catch(() => undefined))
       <span>{{ lockText }}</span>
     </p>
 
+    <!-- Guruhli blok: guruh kartochkalari va ikki yorliq (Savollar / Guruh tarkibi) -->
+    <section v-if="grouped && groupsView" class="mb-3 space-y-3" data-testid="myblock-groups">
+      <div class="flex flex-wrap items-center gap-2 text-sm">
+        <BaseBadge tone="primary">
+          <Users class="h-3 w-3" aria-hidden="true" />
+          {{ t('examBlocks.groups.countN', { n: groupList.length }) }}
+        </BaseBadge>
+        <BaseBadge tone="neutral" data-testid="groups-equal-badge">
+          {{
+            groupsEqual
+              ? t('examBlocks.groups.equalBadge', { n: data.block.targetCount })
+              : t('examBlocks.groups.freeBadge')
+          }}
+        </BaseBadge>
+        <div v-if="groupsView.canConfigure" class="ml-auto" data-testid="groups-equal-switch">
+          <BaseSwitch
+            :model-value="groupsEqual"
+            :disabled="busy"
+            :label="t('examBlocks.groups.equal')"
+            @update:model-value="toggleEqual"
+          />
+        </div>
+      </div>
+      <p
+        v-if="!groupsEqual"
+        class="rounded-lg bg-warning-soft px-3 py-2 text-xs text-warning"
+        data-testid="groups-free-warning"
+      >
+        {{ t('examBlocks.groups.equalWarn') }}
+      </p>
+      <BlockGroupCards
+        :groups="groupList"
+        :selected-id="selectedGroupId"
+        :equal="groupsEqual"
+        :target="data.block.targetCount"
+        :can-add="canAddGroup"
+        @select="selectedGroupId = $event"
+        @add="groupModal = { mode: 'create' }"
+        @edit="groupModal = { mode: 'edit', id: $event }"
+      />
+      <p v-if="groupList.length === 0" class="text-sm text-fg-muted" data-testid="groups-empty">
+        {{ t(canAddGroup ? 'examBlocks.groups.emptyCreate' : 'examBlocks.groups.emptyWait') }}
+      </p>
+      <div
+        v-if="selGroup"
+        role="tablist"
+        class="flex gap-1 overflow-x-auto border-b border-border"
+        data-testid="groups-tabs"
+      >
+        <button
+          v-for="k in ['q', 'm'] as const"
+          :key="k"
+          type="button"
+          role="tab"
+          :aria-selected="groupTab === k"
+          class="-mb-px whitespace-nowrap border-b-2 px-3 py-2 text-sm font-medium"
+          :class="
+            groupTab === k
+              ? 'border-primary-600 text-primary-700 dark:text-primary-200'
+              : 'border-transparent text-fg-muted hover:text-fg'
+          "
+          :data-testid="`groups-tab-${k}`"
+          @click="groupTab = k"
+        >
+          {{ t(k === 'q' ? 'examBlocks.groups.tabQuestions' : 'examBlocks.groups.tabMembers') }}
+        </button>
+      </div>
+    </section>
+
     <FileTestEditor
       v-if="isFile"
       ref="fileEditor"
@@ -523,10 +761,10 @@ onMounted(() => void loadTopics().catch(() => undefined))
 
     <!-- Bank rejimi: usullar | tanlangan usul paneli | savollar ro'yxati -->
     <div
-      v-else
+      v-else-if="!grouped || !groupsView || !selGroup || groupTab === 'q'"
       class="grid grid-cols-1 gap-3 lg:grid-cols-[220px_minmax(0,1fr)] xl:grid-cols-[220px_minmax(0,1fr)_minmax(0,1fr)]"
     >
-      <template v-if="!data.block.locked">
+      <template v-if="showMethods">
         <nav
           class="card min-w-0 p-2 lg:row-span-2 xl:row-span-1"
           :aria-label="t('examBlocks.myBlock.methodTitle')"
@@ -572,6 +810,7 @@ onMounted(() => void loadTopics().catch(() => undefined))
             :block-id="blockId"
             :topics="taskTopics"
             :exam-title="data.exam.title"
+            :group-id="groupGroupId"
             @committed="onPasted"
           />
           <OcrQuestions
@@ -581,6 +820,7 @@ onMounted(() => void loadTopics().catch(() => undefined))
             :block-id="blockId"
             :topics="taskTopics"
             :exam-title="data.exam.title"
+            :group-id="groupGroupId"
             @committed="onPasted"
           />
           <div v-else class="space-y-3" :data-testid="`tab-panel-${tab}`">
@@ -630,25 +870,21 @@ onMounted(() => void loadTopics().catch(() => undefined))
 
       <section
         class="card min-w-0 p-3"
-        :class="
-          data.block.locked ? 'lg:col-span-2 xl:col-span-3' : 'lg:col-start-2 xl:col-start-auto'
-        "
+        :class="!showMethods ? 'lg:col-span-2 xl:col-span-3' : 'lg:col-start-2 xl:col-start-auto'"
         data-testid="myblock-questions"
       >
         <header class="mb-1 flex flex-wrap items-center gap-2">
           <h2 class="text-sm font-semibold text-fg">
-            {{ t('examTasks.questionsTitle', { n: data.questions.length }) }}
+            {{ t('examTasks.questionsTitle', { n: shownQuestions.length }) }}
           </h2>
-          <BaseBadge :tone="progressTone">
-            {{ data.block.count }}/{{ data.block.targetCount }}
-          </BaseBadge>
+          <BaseBadge :tone="progressTone">{{ countText }}</BaseBadge>
         </header>
         <div
           class="h-2 overflow-hidden rounded-full bg-surface-muted"
           role="progressbar"
           aria-valuemin="0"
           :aria-valuemax="data.block.targetCount"
-          :aria-valuenow="data.block.count"
+          :aria-valuenow="listCount"
         >
           <div
             class="h-full rounded-full"
@@ -656,12 +892,19 @@ onMounted(() => void loadTopics().catch(() => undefined))
             :style="{ width: `${progressPct}%` }"
           />
         </div>
-        <p v-if="data.questions.length === 0" class="mt-3 text-sm text-fg-muted">
+        <p
+          v-if="grouped && selGroup && !selGroup.canEdit && !selGroup.mine && !isComposer"
+          class="mt-3 text-xs text-fg-muted"
+          data-testid="group-others-note"
+        >
+          {{ t('examBlocks.groups.othersNote') }}
+        </p>
+        <p v-if="shownQuestions.length === 0" class="mt-3 text-sm text-fg-muted">
           {{ t('examBlocks.myBlock.empty') }}
         </p>
         <ul v-else class="mt-2 divide-y divide-border text-sm">
           <li
-            v-for="(q, i) in data.questions"
+            v-for="(q, i) in shownQuestions"
             :key="q.id"
             class="flex items-center gap-3 py-2"
             :data-testid="`myblock-q-${i}`"
@@ -673,6 +916,9 @@ onMounted(() => void loadTopics().catch(() => undefined))
             <span v-if="q.type" class="hidden text-xs text-fg-muted sm:inline">
               {{ t(`exams.types.${q.type}`) }}
             </span>
+            <BaseBadge v-if="grouped && !q.groupId" tone="neutral">
+              {{ t('examBlocks.groups.common') }}
+            </BaseBadge>
             <BaseBadge v-if="q.source === 'composer'" tone="primary">
               {{ t('examBlocks.myBlock.byComposer') }}
             </BaseBadge>
@@ -690,9 +936,9 @@ onMounted(() => void loadTopics().catch(() => undefined))
             </BaseButton>
           </li>
         </ul>
-        <ul v-if="data.rules.length" class="mt-2 space-y-2 text-sm" data-testid="myblock-rules">
+        <ul v-if="shownRules.length" class="mt-2 space-y-2 text-sm" data-testid="myblock-rules">
           <li
-            v-for="(r, i) in data.rules"
+            v-for="(r, i) in shownRules"
             :key="r.ruleId ?? `w${i}`"
             class="flex flex-wrap items-center gap-2 rounded-lg border p-3 text-fg-muted"
             :class="
@@ -763,6 +1009,17 @@ onMounted(() => void loadTopics().catch(() => undefined))
       </section>
     </div>
 
+    <section v-else class="card min-w-0" data-testid="myblock-members">
+      <BlockGroupMembers
+        :view="groupsView!"
+        :group="selGroup!"
+        scope="my"
+        :session-id="sessionId"
+        :block-id="blockId"
+        @updated="afterGroupChange"
+      />
+    </section>
+
     <!-- Telefon: pastda yopishqoq qator -->
     <div
       v-if="canEdit && (warnings.length || data.block.canMarkReady)"
@@ -800,8 +1057,20 @@ onMounted(() => void loadTopics().catch(() => undefined))
       :session-id="sessionId"
       :block-id="blockId"
       :topics="taskTopics"
+      :group-id="groupGroupId"
       @close="randomOpen = false"
       @changed="load"
+    />
+    <BlockGroupFormModal
+      :open="!!groupModal"
+      :group="editingGroup"
+      :default-name="t('examBlocks.groups.defaultName', { n: groupList.length + 1 })"
+      :contributors="groupsView?.contributors ?? []"
+      :composer="isComposer"
+      :busy="busy"
+      @close="groupModal = null"
+      @save="saveGroup"
+      @remove="removeGroup"
     />
     <QuestionPickerModal
       :open="pickerOpen"

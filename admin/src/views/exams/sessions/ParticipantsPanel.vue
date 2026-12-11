@@ -1,8 +1,15 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { TriangleAlert } from 'lucide-vue-next'
 import { examsApi } from '@/api/exams.api'
-import type { ExamCandidate, ExamClassOption, ExamSession, ExamSessionMeta } from '@/api/types'
+import type {
+  ExamCandidate,
+  ExamClassOption,
+  ExamSession,
+  ExamSessionMeta,
+  UngroupedInBlock,
+} from '@/api/types'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseCheckbox from '@/components/ui/BaseCheckbox.vue'
 import BaseInput from '@/components/ui/BaseInput.vue'
@@ -21,6 +28,8 @@ const toast = useToast()
 const classes = ref<ExamClassOption[]>([])
 const candidates = ref<ExamCandidate[]>([])
 const busy = ref(false)
+/** Guruhli bloklarda guruhsiz qolgan o'quvchilar (qo'shgandan keyin ogohlantirish) */
+const ungrouped = ref<UngroupedInBlock[]>([])
 const guestName = ref('')
 const guestOrigin = ref('')
 const guestError = ref('')
@@ -52,6 +61,7 @@ async function add(body: Parameters<typeof examsApi.addParticipants>[1]) {
   try {
     const r = await examsApi.addParticipants(props.session.id, body)
     toast.success(t('examSessions.participants.added', { added: r.added, skipped: r.skipped }))
+    ungrouped.value = (r.ungroupedInGroupBlocks ?? []).filter((x) => x.count > 0)
     emit('changed')
     return true
   } catch (e) {
@@ -146,6 +156,30 @@ async function addCandidates() {
 
 <template>
   <div class="space-y-6" data-testid="participants-panel">
+    <div
+      v-if="ungrouped.length"
+      class="flex items-start gap-2 rounded-lg border border-warning bg-warning-soft px-3 py-2 text-sm text-warning"
+      role="status"
+      data-testid="ungrouped-warning"
+    >
+      <TriangleAlert class="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+      <ul class="min-w-0 space-y-1">
+        <li v-for="u in ungrouped" :key="u.blockId">
+          {{ t('examBlocks.groups.ungroupedAfterAdd', { block: u.title, n: u.count }) }}
+          <RouterLink
+            :to="{
+              name: 'exam-my-block',
+              params: { sessionId: session.id, blockId: u.blockId },
+              query: { tab: 'm' },
+            }"
+            class="font-medium underline"
+            :data-testid="`ungrouped-link-${u.blockId}`"
+          >
+            {{ t('examBlocks.groups.putInGroups') }}
+          </RouterLink>
+        </li>
+      </ul>
+    </div>
     <section>
       <h3 class="mb-2 text-sm font-semibold text-fg">
         {{ t('examSessions.participants.classes') }}

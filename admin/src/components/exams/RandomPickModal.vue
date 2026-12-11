@@ -23,6 +23,8 @@ const props = defineProps<{
   sessionId: string
   blockId: string
   topics: { id: string; name: string }[]
+  /** Guruhli blok: tanlangan savollar/qoidalar shu guruhga qo'shiladi */
+  groupId?: string | null
 }>()
 const emit = defineEmits<{ close: []; changed: [] }>()
 
@@ -190,11 +192,10 @@ async function addPicked() {
   busy.value = true
   error.value = ''
   try {
-    const r = await examsApi.addToBlock(
-      props.sessionId,
-      props.blockId,
-      items.value.map((x) => x.id),
-    )
+    const ids = items.value.map((x) => x.id)
+    const r = props.groupId
+      ? await examsApi.addToBlock(props.sessionId, props.blockId, ids, props.groupId)
+      : await examsApi.addToBlock(props.sessionId, props.blockId, ids)
     toast.success(t('randomPick.added', { n: r.added }))
     emit('changed')
     emit('close')
@@ -224,6 +225,7 @@ async function saveRules() {
         ...sel.value,
         difficulty: Number(l),
         count: n(l),
+        ...(props.groupId ? { groupId: props.groupId } : {}),
       })
       if (!r.enough) short = true
     }

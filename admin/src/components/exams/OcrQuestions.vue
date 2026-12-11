@@ -25,6 +25,7 @@ defineProps<{
   topicId?: string
   topics?: { id: string; name: string }[]
   examTitle?: string
+  groupId?: string | null
 }>()
 const emit = defineEmits<{ committed: [result: PasteCommitResult] }>()
 
@@ -390,6 +391,7 @@ onBeforeUnmount(() => {
         :topic-id="topicId"
         :topics="topics"
         :exam-title="examTitle"
+        :group-id="groupId"
         @committed="emit('committed', $event)"
       />
     </section>

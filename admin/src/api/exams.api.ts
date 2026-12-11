@@ -34,7 +34,12 @@ import type {
   ExamDeleteMode,
   ExamResultListItem,
   BlockCounts,
+  BlockGroupCreateBody,
+  BlockGroupPatchBody,
+  BlockGroupsView,
+  BlockGroupSuggestion,
   BlockQuestionList,
+  UngroupedInBlock,
   MyBlockDetail,
   MyBlockItem,
   PasteCommitBody,
@@ -70,6 +75,12 @@ export interface SessionListParams {
   type?: string
 }
 const SID = (id: string) => `/exams/sessions/${id}`
+/** Blok guruhlari: 'my' = /my-blocks (o'qituvchi/ma'muriyat), 'session' = /sessions/:id/blocks (tuzuvchi) */
+export type GroupScope = 'my' | 'session'
+const groupBase = (scope: GroupScope, sessionId: string, blockId: string) =>
+  scope === 'my'
+    ? `/exams/my-blocks/${sessionId}/${blockId}`
+    : `${SID(sessionId)}/blocks/${blockId}`
 
 /** Jonli ekran: ixcham javobni to'liq qatorlarga yoyadi (ro'yxat kechi mijozda saqlanadi, faqat o'zgarganda qayta yuklanadi) */
 const liveRoster = new Map<string, { key: string; roster: ExamLiveRosterEntry[] }>()
@@ -273,11 +284,12 @@ export const examsApi = {
     } = {},
   ): Promise<Paginated<ExamResultListItem>> => getPage('/exams/results', params),
   addParticipants: (id: string, body: ExamParticipantsBody) =>
-    sendData<{ added: number; skipped: number; total: number }>(
-      'post',
-      `${SID(id)}/participants`,
-      body,
-    ),
+    sendData<{
+      added: number
+      skipped: number
+      total: number
+      ungroupedInGroupBlocks?: UngroupedInBlock[]
+    }>('post', `${SID(id)}/participants`, body),
   removeParticipant: (id: string, key: string) =>
     deleteData<{ removed: boolean; total: number }>(`${SID(id)}/participants/${key}`),
   regeneratePin: (id: string, key: string) =>
@@ -315,17 +327,76 @@ export const examsApi = {
   myBlocks: () => getData<MyBlockItem[]>('/exams/my-blocks'),
   myBlock: (sessionId: string, blockId: string) =>
     getData<MyBlockDetail>(`/exams/my-blocks/${sessionId}/${blockId}`),
-  addToBlock: (sessionId: string, blockId: string, questionIds: string[]) =>
+  addToBlock: (sessionId: string, blockId: string, questionIds: string[], groupId?: string) =>
     sendData<BlockCounts & { added: number; skipped: number }>(
       'post',
       `/exams/my-blocks/${sessionId}/${blockId}/questions`,
-      { questionIds },
+      groupId ? { questionIds, groupId } : { questionIds },
     ),
-  createInBlock: (sessionId: string, blockId: string, payload: Record<string, unknown>) =>
+  createInBlock: (
+    sessionId: string,
+    blockId: string,
+    payload: Record<string, unknown>,
+    groupId?: string,
+  ) =>
     sendData<BlockCounts & { question: { id: string } }>(
       'post',
       `/exams/my-blocks/${sessionId}/${blockId}/questions/new`,
-      payload,
+      groupId ? { ...payload, groupId } : payload,
+    ),
+  // ---- Blok guruhlari: 'my' = /my-blocks (o'qituvchi/ma'muriyat), 'session' = /sessions/:id/blocks (tuzuvchi) ----
+  blockGroups: (scope: GroupScope, sessionId: string, blockId: string) =>
+    getData<BlockGroupsView>(`${groupBase(scope, sessionId, blockId)}/groups`),
+  blockGroupsSettings: (
+    scope: GroupScope,
+    sessionId: string,
+    blockId: string,
+    body: { groupsEnabled?: boolean; groupsEqual?: boolean },
+  ) =>
+    sendData<BlockGroupsView>(
+      'patch',
+      `${groupBase(scope, sessionId, blockId)}/groups-settings`,
+      body,
+    ),
+  createBlockGroup: (
+    scope: GroupScope,
+    sessionId: string,
+    blockId: string,
+    body: BlockGroupCreateBody,
+  ) =>
+    sendData<BlockGroupsView & { id: string }>(
+      'post',
+      `${groupBase(scope, sessionId, blockId)}/groups`,
+      body,
+    ),
+  updateBlockGroup: (
+    scope: GroupScope,
+    sessionId: string,
+    blockId: string,
+    groupId: string,
+    body: BlockGroupPatchBody,
+  ) =>
+    sendData<BlockGroupsView>(
+      'patch',
+      `${groupBase(scope, sessionId, blockId)}/groups/${groupId}`,
+      body,
+    ),
+  deleteBlockGroup: (scope: GroupScope, sessionId: string, blockId: string, groupId: string) =>
+    deleteData<
+      BlockGroupsView & { removed: boolean; removedQuestions: number; removedRules: number }
+    >(`${groupBase(scope, sessionId, blockId)}/groups/${groupId}`),
+  assignBlockGroups: (
+    scope: GroupScope,
+    sessionId: string,
+    blockId: string,
+    assignments: { key: string; groupId: string | null }[],
+  ) =>
+    sendData<BlockGroupsView>('put', `${groupBase(scope, sessionId, blockId)}/groups/assign`, {
+      assignments,
+    }),
+  suggestPreviousGroups: (scope: GroupScope, sessionId: string, blockId: string) =>
+    getData<BlockGroupSuggestion>(
+      `${groupBase(scope, sessionId, blockId)}/groups/suggest-previous`,
     ),
   // ---- Fayl + kalit bloki (§22) ----
   fileTest: (sessionId: string, blockId: string) =>
@@ -422,7 +493,7 @@ export const examsApi = {
   addBlockRule: (
     sessionId: string,
     blockId: string,
-    body: RandomSel & { difficulty: number; count: number },
+    body: RandomSel & { difficulty: number; count: number; groupId?: string },
   ) =>
     sendData<{ ruleId: string; poolSize: number; enough: boolean }>(
       'post',
@@ -462,7 +533,7 @@ export const examsApi = {
     sessionId: string,
     blockId: string,
     importId: string,
-    body: { exclude: number[]; overrides: ExamImportOverride[] },
+    body: { exclude: number[]; overrides: ExamImportOverride[]; groupId?: string },
   ) =>
     sendData<ExamImportResult & BlockCounts & { addedToBlock: number }>(
       'post',
@@ -474,7 +545,11 @@ export const examsApi = {
     sendData<PastePreview>('post', `/exams/my-blocks/${sessionId}/${blockId}/paste/preview`, {
       text,
     }),
-  blockPasteCommit: (sessionId: string, blockId: string, body: PasteCommitBody) =>
+  blockPasteCommit: (
+    sessionId: string,
+    blockId: string,
+    body: PasteCommitBody & { groupId?: string },
+  ) =>
     sendData<PasteCommitResult>(
       'post',
       `/exams/my-blocks/${sessionId}/${blockId}/paste/commit`,

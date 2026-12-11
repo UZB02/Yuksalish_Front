@@ -1,4 +1,5 @@
 import type { ExamBlock, ExamSessionStatus } from '@/api/types'
+import { ungroupedTotal } from './examGroups'
 
 /**
  * Imtihon bosqichlari va holat belgisi: DB da yangi holat YO'Q, mavjud ma'lumotdan (status, fanlar, ishtirokchilar)
@@ -17,6 +18,7 @@ export type FlowPill =
   | 'collecting'
   | 'awaiting_approval'
   | 'ready'
+  | 'needs_groups'
   | 'pending_approval'
   | 'scheduled'
   | 'running'
@@ -30,6 +32,7 @@ export const FLOW_PILL_TONE: Record<
   collecting: 'warning',
   awaiting_approval: 'primary',
   ready: 'success',
+  needs_groups: 'warning',
   pending_approval: 'warning',
   scheduled: 'info',
   running: 'success',
@@ -57,7 +60,14 @@ type FlowInput = {
   participantsCount: number
   blocks?: Pick<
     ExamBlock,
-    'status' | 'readyBy' | 'contributors' | 'count' | 'targetCount' | 'legacy'
+    | 'status'
+    | 'readyBy'
+    | 'contributors'
+    | 'count'
+    | 'targetCount'
+    | 'legacy'
+    | 'groupsEnabled'
+    | 'groups'
   >[]
 }
 
@@ -133,8 +143,23 @@ export function examFlow(s: FlowInput): { pill: FlowPill; stages: FlowStage[] } 
     pill = 'pending_approval'
     done = [true, true, false, true, false, false]
   } else {
-    pill = !sum.questionsDone ? 'collecting' : !sum.allApproved ? 'awaiting_approval' : 'ready'
-    done = [true, sum.questionsDone, sum.allApproved, s.participantsCount > 0, false, false]
+    // Guruhli blokda guruhsiz o'quvchi qolsa server rejalashtirishni rad etadi: "tayyor" deb ko'rsatilmaydi
+    const ungrouped = ungroupedTotal(s.blocks, s.participantsCount)
+    pill = !sum.questionsDone
+      ? 'collecting'
+      : !sum.allApproved
+        ? 'awaiting_approval'
+        : ungrouped > 0
+          ? 'needs_groups'
+          : 'ready'
+    done = [
+      true,
+      sum.questionsDone,
+      sum.allApproved,
+      s.participantsCount > 0 && ungrouped === 0,
+      false,
+      false,
+    ]
   }
   void draft
   const first = s.status === 'cancelled' ? -1 : done.findIndex((d) => !d)

@@ -12,6 +12,8 @@ const props = defineProps<{
   rows: ExamResultRow[]
   blockCols: ExamResultBlockHeader[]
   hasVariant: boolean
+  /** Guruhli blok bor imtihon: "Guruh" ustuni */
+  hasGroups?: boolean
   hasPass: boolean
   sortKey: SortKey
   sortDir: 1 | -1
@@ -24,6 +26,8 @@ const blockCell = (r: ExamResultRow, id: string) => {
   const b = r.blocks?.find((x) => x.blockId === id)
   return b ? `${b.earned}/${b.max}` : '—'
 }
+/** Ishtirokchining guruhlari (bir nechta guruhli blokda vergul bilan) */
+const groupText = (r: ExamResultRow) => r.groups?.map((g) => g.name).join(', ') || '—'
 const statusTone = (s: string) =>
   s === 'submitted'
     ? 'success'
@@ -77,6 +81,9 @@ const ariaSort = (k: SortKey) =>
               </button>
             </th>
             <th class="px-3 py-2.5 font-medium">{{ t('examResults.cols.cls') }}</th>
+            <th v-if="hasGroups" class="px-3 py-2.5 font-medium" data-testid="col-group">
+              {{ t('examResults.cols.group') }}
+            </th>
             <th v-if="hasVariant" class="px-3 py-2.5 font-medium" data-testid="col-variant">
               {{ t('examResults.cols.variant') }}
             </th>
@@ -147,6 +154,9 @@ const ariaSort = (k: SortKey) =>
             </td>
             <td class="px-3 py-2 font-medium text-fg" data-testid="cell-name">{{ r.fullName }}</td>
             <td class="px-3 py-2 text-fg-muted">{{ r.className ?? '—' }}</td>
+            <td v-if="hasGroups" class="px-3 py-2 text-fg-muted" data-testid="cell-group">
+              {{ groupText(r) }}
+            </td>
             <td v-if="hasVariant" class="px-3 py-2 font-semibold" data-testid="cell-variant">
               {{ r.variant ?? '—' }}
             </td>
@@ -230,6 +240,7 @@ const ariaSort = (k: SortKey) =>
           <span class="block truncate text-sm font-medium">{{ r.fullName }}</span>
           <span class="block truncate text-xs text-fg-muted"
             >{{ r.className ?? '—' }}{{ r.variant ? ' · ' + r.variant : ''
+            }}{{ hasGroups && groupText(r) !== '—' ? ' · ' + groupText(r) : ''
             }}{{ r.earned !== null ? ` · ${r.earned}/${r.max}` : ''
             }}<span v-if="r.terminated" class="text-danger">
               · {{ t('examResults.terminated', { reason: r.terminated.reason }) }}</span

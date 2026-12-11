@@ -8,6 +8,7 @@ import { examsApi } from '@/api/exams.api'
 import type { ExamAnalysis, ExamResultsResponse } from '@/api/types'
 import AnalysisGrid from '@/components/exams/results/AnalysisGrid.vue'
 import ClassResults from '@/components/exams/results/ClassResults.vue'
+import GroupStatsTable from '@/components/exams/results/GroupStatsTable.vue'
 import ResultsHero from '@/components/exams/results/ResultsHero.vue'
 import ResultsInsights from '@/components/exams/results/ResultsInsights.vue'
 import ResultsStrip from '@/components/exams/results/ResultsStrip.vue'
@@ -30,6 +31,7 @@ import { useNeedsSchool } from '@/composables/useNeedsSchool'
 import { useToast } from '@/composables/useToast'
 import { useSchoolContextStore } from '@/stores/school-context'
 import { errorMessage } from '@/utils/errors'
+import { resultGroupOptions } from '@/utils/examGroups'
 import { fmtDateTime } from '@/utils/examSessions'
 import ParticipantResultModal from './ParticipantResultModal.vue'
 
@@ -67,6 +69,7 @@ const hasPass = computed(() => data.value?.summary.passPercent != null)
 
 const search = ref('')
 const classFilter = ref('')
+const groupFilter = ref('')
 const filter = ref<ResultFilter>('all')
 const absentOpen = ref(false)
 const sortKey = ref<SortKey>('rank')
@@ -118,12 +121,24 @@ const sortOptions = computed(() =>
   })),
 )
 const counts = computed(() => filterCounts(rows.value))
+/** Guruhli bloklar bo'lsa (server `groups` / `groupStats` bergan): ustun, filtr va guruh kesimi; aks holda hech narsa */
+const groupOptions = computed(() => [
+  { value: '', label: t('examResults.filters.allGroups') },
+  ...resultGroupOptions(rows.value).map((g) => ({ value: g.id, label: g.name })),
+])
+const hasGroups = computed(() => groupOptions.value.length > 1)
+const groupStats = computed(() => data.value?.groupStats ?? [])
 
-const matchesText = (r: { fullName: string; className: string | null }) => {
+const matchesText = (r: {
+  fullName: string
+  className: string | null
+  groups?: { groupId: string }[]
+}) => {
   const q = search.value.trim().toLowerCase()
   return (
     (!q || r.fullName.toLowerCase().includes(q)) &&
-    (!classFilter.value || r.className === classFilter.value)
+    (!classFilter.value || r.className === classFilter.value) &&
+    (!groupFilter.value || !!r.groups?.some((g) => g.groupId === groupFilter.value))
   )
 }
 /** Filtr (STRIP) + qidiruv + sinf bo'yicha ko'rinadigan qatorlar */
@@ -306,6 +321,12 @@ const views = [
       @open="openKey = $event"
     />
 
+    <GroupStatsTable
+      v-if="tab === 'results' && groupStats.length"
+      :stats="groupStats"
+      :blocks="data.blocks"
+    />
+
     <!-- Asboblar qatori -->
     <div
       class="mb-3 flex min-h-[44px] flex-wrap items-center gap-2 rounded-xl border border-border bg-surface px-2 py-1"
@@ -364,6 +385,15 @@ const views = [
             <option v-for="o in classOptions" :key="o.value" :value="o.value">{{ o.label }}</option>
           </select>
           <select
+            v-if="hasGroups"
+            v-model="groupFilter"
+            :class="field"
+            :aria-label="t('examResults.filters.group')"
+            data-testid="filter-group"
+          >
+            <option v-for="o in groupOptions" :key="o.value" :value="o.value">{{ o.label }}</option>
+          </select>
+          <select
             :value="sortKey"
             :class="field"
             :aria-label="t('examResults.toolbar.sort')"
@@ -413,6 +443,7 @@ const views = [
         :rows="tableRows"
         :block-cols="blockCols"
         :has-variant="hasVariant"
+        :has-groups="hasGroups"
         :has-pass="hasPass"
         :sort-key="sortKey"
         :sort-dir="sortDir"

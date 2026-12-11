@@ -26,6 +26,8 @@ const props = defineProps<{
   topicId?: string
   topics?: { id: string; name: string }[]
   examTitle?: string
+  /** Guruhli blok: savollar shu guruhga qo'shiladi */
+  groupId?: string | null
 }>()
 const emit = defineEmits<{ committed: [result: PasteCommitResult] }>()
 
@@ -178,6 +180,7 @@ async function commit() {
         : chosenTopic.value
           ? { topicId: chosenTopic.value }
           : {}),
+      ...(props.mode === 'block' && props.groupId ? { groupId: props.groupId } : {}),
     }
     const r =
       props.mode === 'block'

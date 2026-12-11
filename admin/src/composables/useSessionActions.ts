@@ -9,7 +9,7 @@ import { useConfirm } from '@/composables/useConfirm'
 import { useToast } from '@/composables/useToast'
 import { useAuthStore } from '@/stores/auth'
 import { useSchoolContextStore } from '@/stores/school-context'
-import { errorMessage } from '@/utils/errors'
+import { detailedErrorMessage, errorMessage } from '@/utils/errors'
 import { localToIso, nowLocal } from '@/utils/examSessions'
 import { clearDraftById } from '@/utils/examWizardDraft'
 
@@ -32,14 +32,26 @@ export function useSessionActions(o: {
   const { schoolId } = storeToRefs(useSchoolContextStore())
   const busy = ref(false)
 
+  /** Rejalashtirish/ochish 400 xatolari (masalan guruhsiz o'quvchi): to'liq sabablar ro'yxati sahifada turadi */
+  const blockErrors = ref<string[]>([])
   async function run(fn: () => Promise<unknown>, okKey?: string) {
     busy.value = true
+    blockErrors.value = []
     try {
       await fn()
       if (okKey) toast.success(t(okKey))
       await o.refresh()
     } catch (e) {
-      toast.error(errorMessage(e, t))
+      if (
+        isApiError(e) &&
+        e.code === 'VALIDATION_ERROR' &&
+        e.details.some((d) => /^blocks(\.|$)/.test(d.path))
+      ) {
+        blockErrors.value = [...new Set(e.details.map((d) => d.message).filter(Boolean))]
+        toast.error(detailedErrorMessage(e, t))
+      } else {
+        toast.error(errorMessage(e, t))
+      }
       await o.refresh()
     } finally {
       busy.value = false
@@ -356,6 +368,7 @@ export function useSessionActions(o: {
 
   return {
     busy,
+    blockErrors,
     run,
     act,
     submitSession,

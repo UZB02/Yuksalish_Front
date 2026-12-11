@@ -7,6 +7,7 @@ import { examsApi } from '@/api/exams.api'
 import type { BlockQuestionList, ExamBlock, ExamSession, Question } from '@/api/types'
 import BlocksView from '@/components/exams/BlocksView.vue'
 import FileTestEditor from '@/components/exams/FileTestEditor.vue'
+import UngroupedAssign from '@/components/exams/groups/UngroupedAssign.vue'
 import NeedsSchool from '@/components/domain/NeedsSchool.vue'
 import BaseBadge from '@/components/ui/BaseBadge.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
@@ -254,8 +255,39 @@ const stateTone = {
       </div>
     </div>
 
+    <ul
+      v-if="block.groupsEnabled && !isFile && block.groups?.length"
+      class="flex flex-wrap gap-2 text-sm"
+      data-testid="review-groups"
+    >
+      <li
+        v-for="g in block.groups"
+        :key="g.id"
+        class="card flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2"
+      >
+        <span class="font-medium text-fg">{{ g.name }}</span>
+        <span class="text-fg-muted">{{ g.teacherName ?? t('examBlocks.groups.noTeacher') }}</span>
+        <span class="text-xs text-fg-muted">
+          {{ t('examBlocks.groups.studentsN', { n: g.memberCount }) }} ·
+          {{
+            block.groupsEqual !== false
+              ? `${g.questionCount}/${block.targetCount}`
+              : g.questionCount
+          }}
+          {{ t('examBlocks.myBlock.questionsUnit') }}
+        </span>
+      </li>
+    </ul>
+    <UngroupedAssign
+      v-if="block.groupsEnabled && !isFile"
+      :session-id="sessionId"
+      :blocks="[{ id: block.id, title: block.subjectName ?? block.title }]"
+      :version="session.participants.length"
+      @changed="reloadState"
+    />
+
     <p
-      v-if="block.count < block.targetCount"
+      v-if="!block.groupsEnabled && block.count < block.targetCount"
       class="rounded-lg bg-warning-soft px-3 py-2 text-sm text-warning"
       data-testid="review-short"
     >
@@ -298,6 +330,7 @@ const stateTone = {
             <span>{{ t(`exams.types.${questions.get(r.id)!.type}`) }}</span>
             <span>· {{ t('exams.preview.points', { n: questions.get(r.id)!.points }) }}</span>
             <span>· {{ t(`exams.difficulty.${questions.get(r.id)!.difficulty}`) }}</span>
+            <span v-if="block.groupsEnabled && r.groupName">· {{ r.groupName }}</span>
             <span v-if="r.source === 'contributor' && r.addedByName">· {{ r.addedByName }}</span>
             <span v-else-if="r.source === 'composer'"
               >· {{ t('examBlocks.myBlock.byComposer') }}</span

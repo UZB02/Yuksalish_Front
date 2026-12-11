@@ -17,8 +17,9 @@ import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseCheckbox from '@/components/ui/BaseCheckbox.vue'
 import BaseInput from '@/components/ui/BaseInput.vue'
 import BaseSelect from '@/components/ui/BaseSelect.vue'
+import BaseSwitch from '@/components/ui/BaseSwitch.vue'
 import { useToast } from '@/composables/useToast'
-import { errorMessage } from '@/utils/errors'
+import { detailedErrorMessage, errorMessage } from '@/utils/errors'
 import SectionsEditor from './SectionsEditor.vue'
 
 /**
@@ -140,6 +141,36 @@ function toggleContributor(i: number, id: string, on: boolean) {
       ? [...new Set([...blk.contributorIds, id])]
       : blk.contributorIds.filter((x) => x !== id)
   })
+}
+
+// ---- Guruhlarga bo'lish (faqat tuzuvchi): yoqish va "savollar soni teng" ----
+const groupBusy = ref<Record<number, boolean>>({})
+const groupError = ref<Record<number, string>>({})
+const isFileBlock = (i: number) => serverOf(i)?.content === 'file'
+const equalOf = (b: ExamBlockInput) => b.groupsEqual !== false
+/**
+ * Saqlangan blokda sozlama darhol serverga yoziladi (PATCH groups-settings): guruhlar bor bo'lsa o'chirib bo'lmaydi (409),
+ * xabar ko'rsatiladi. Yangi blokda faqat forma qiymati o'zgaradi va blok bilan birga saqlanadi.
+ */
+async function setGroupSetting(i: number, key: 'groupsEnabled' | 'groupsEqual', value: boolean) {
+  const srv = serverOf(i)
+  groupError.value = { ...groupError.value, [i]: '' }
+  if (!srv || !props.sessionId) {
+    patch(i, key === 'groupsEnabled' ? { groupsEnabled: value } : { groupsEqual: value })
+    return
+  }
+  groupBusy.value = { ...groupBusy.value, [i]: true }
+  try {
+    const r = await examsApi.blockGroupsSettings('session', props.sessionId, srv.id, {
+      [key]: value,
+    })
+    patch(i, { groupsEnabled: r.block.groupsEnabled, groupsEqual: r.block.groupsEqual })
+    emit('changed')
+  } catch (e) {
+    groupError.value = { ...groupError.value, [i]: detailedErrorMessage(e, t) }
+  } finally {
+    groupBusy.value = { ...groupBusy.value, [i]: false }
+  }
 }
 
 // ---- Tekshiruv (preview) ----
@@ -366,6 +397,64 @@ async function setReady(blockId: string, ready: boolean) {
             </li>
           </ul>
         </fieldset>
+
+        <div
+          class="space-y-3 rounded-lg border border-border p-3"
+          :data-testid="`block-groups-${i}`"
+        >
+          <div :class="isFileBlock(i) ? 'opacity-60' : ''">
+            <BaseSwitch
+              :model-value="!!b.groupsEnabled"
+              :disabled="isFileBlock(i) || groupBusy[i]"
+              :label="t('examBlocks.groups.enable')"
+              :data-testid="`block-groups-enabled-${i}`"
+              @update:model-value="setGroupSetting(i, 'groupsEnabled', $event)"
+            />
+            <p class="mt-1 text-xs text-fg-muted">
+              {{
+                isFileBlock(i)
+                  ? t('examBlocks.groups.fileOff')
+                  : b.groupsEnabled
+                    ? t('examBlocks.groups.enableHint')
+                    : t('examBlocks.groups.disabledHint')
+              }}
+            </p>
+          </div>
+          <div
+            v-if="b.groupsEnabled && !isFileBlock(i)"
+            class="ml-2 space-y-2 border-l-2 border-border pl-4 sm:ml-6"
+          >
+            <BaseSwitch
+              :model-value="equalOf(b)"
+              :disabled="groupBusy[i]"
+              :label="t('examBlocks.groups.equal')"
+              :data-testid="`block-groups-equal-${i}`"
+              @update:model-value="setGroupSetting(i, 'groupsEqual', $event)"
+            />
+            <p class="text-xs text-fg-muted">
+              {{
+                equalOf(b)
+                  ? t('examBlocks.groups.equalOnHint', { n: b.targetCount })
+                  : t('examBlocks.groups.equalOffHint')
+              }}
+            </p>
+            <p
+              v-if="!equalOf(b)"
+              class="rounded-lg bg-warning-soft px-3 py-2 text-xs text-warning"
+              :data-testid="`block-groups-warn-${i}`"
+            >
+              {{ t('examBlocks.groups.equalWarn') }}
+            </p>
+          </div>
+          <p
+            v-if="groupError[i]"
+            class="whitespace-pre-line rounded-lg bg-danger-soft px-3 py-2 text-xs text-danger"
+            role="alert"
+            :data-testid="`block-groups-error-${i}`"
+          >
+            {{ groupError[i] }}
+          </p>
+        </div>
 
         <div v-if="!simple">
           <p class="mb-2 text-sm font-medium text-fg">{{ t('examBlocks.questions') }}</p>

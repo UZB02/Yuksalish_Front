@@ -25,6 +25,7 @@ import ResultsInsights from '@/components/exams/session/ResultsInsights.vue'
 import SessionActionDialogs from '@/components/exams/session/SessionActionDialogs.vue'
 import StudentDrawer from '@/components/exams/session/StudentDrawer.vue'
 import SubjectCards from '@/components/exams/session/SubjectCards.vue'
+import UngroupedAssign from '@/components/exams/groups/UngroupedAssign.vue'
 import { useConfirm } from '@/composables/useConfirm'
 import { useExamLive, useVisiblePoll } from '@/composables/useExamLive'
 import { useNeedsSchool } from '@/composables/useNeedsSchool'
@@ -136,6 +137,11 @@ async function loadClosed() {
   await loadResults()
   if (!s.value?.canViewResults || resultsState.value === 'error') await loadAttempts()
 }
+/** Guruhsizlar guruhga qo'yildi: oldingi rejalashtirish xatosi eskirdi (keyingi urinish yangisini ko'rsatadi) */
+function onGroupsChanged() {
+  A.blockErrors.value = []
+  void refresh()
+}
 /** `fresh` berilsa (yengil tekshiruvdan) qayta so'ralmaydi */
 async function refresh(fresh?: ExamSession) {
   const sid = id.value
@@ -243,6 +249,12 @@ const A = useSessionActions({ id, s, results, refresh })
 
 const realBlocks = computed(() => (s.value?.blocks ?? []).filter((b) => !b.legacy))
 const hasBlocks = computed(() => realBlocks.value.length > 0)
+/** Guruhga bo'lingan bloklar: guruhsiz o'quvchilarni bir bosishda guruhga qo'yish uchun */
+const groupBlocks = computed(() =>
+  realBlocks.value
+    .filter((b) => b.groupsEnabled && b.content !== 'file')
+    .map((b) => ({ id: b.id, title: b.subjectName ?? b.title })),
+)
 const flow = computed(() => (s.value && hasBlocks.value ? examFlow(s.value) : null))
 const pill = computed(() =>
   !s.value
@@ -598,6 +610,24 @@ const editable = computed(() => !!s.value?.canManageParticipants)
     >
       {{ t('examSessions.detail.pending') }}
     </p>
+    <div
+      v-if="A.blockErrors.value.length"
+      class="mb-3 rounded-lg border border-danger bg-danger-soft px-4 py-3 text-sm text-danger"
+      role="alert"
+      data-testid="block-errors"
+    >
+      <p class="font-medium">{{ t('examBlocks.groups.submitFailed') }}</p>
+      <ul class="mt-1 list-disc space-y-0.5 pl-5">
+        <li v-for="(m, i) in A.blockErrors.value" :key="i">{{ m }}</li>
+      </ul>
+    </div>
+    <UngroupedAssign
+      v-if="editable && groupBlocks.length"
+      :session-id="id"
+      :blocks="groupBlocks"
+      :version="s.participants.length"
+      @changed="onGroupsChanged"
+    />
     <p
       v-if="joinAlert?.alertAt"
       class="mb-3 rounded-lg border border-danger bg-danger-soft px-4 py-2 text-sm text-danger"

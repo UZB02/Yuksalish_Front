@@ -200,6 +200,7 @@ function applySession(s: ExamSession) {
     durationMin: b.durationMin,
     contributorIds: b.contributors.map((c) => c.id),
     items: JSON.parse(JSON.stringify(b.items)),
+    ...(b.groupsEnabled ? { groupsEnabled: true, groupsEqual: b.groupsEqual !== false } : {}),
   }))
   form.scoringMode = s.scoringMode ?? 'points'
   form.timingMode = s.timingMode ?? 'common'
