@@ -1,7 +1,16 @@
 import { describe, expect, it } from 'vitest'
 import { ApiError } from '@/api/errors'
 import type { ActivityTeacherRow } from '@/api/teacherActivity.api'
+import type { HeatmapCell, HeatmapTeacher } from '@/api/teacherActivity.api'
 import {
+  activityGroup,
+  cellPct,
+  groupCounts,
+  groupHeatTeachers,
+  heatBin,
+  lastActivityDaysAgo,
+  trendSign,
+  weekTrend,
   activityErrorMessage,
   activityStatus,
   isStaleError,
@@ -137,5 +146,131 @@ describe('trendRange va formatLastActivity', () => {
     expect(formatLastActivity('2026-12-12T19:00:00Z')).toBe('13.12')
     expect(formatLastActivity('2026-12-13T05:30:00Z')).toBe('13.12 10:30')
     expect(formatLastActivity(null)).toBe('—')
+  })
+})
+
+describe('4 guruhli taqsimot', () => {
+  const g = (planned: number, graded: number, extra = {}) =>
+    activityGroup(
+      { planned, graded, gradedPct: planned ? (graded / planned) * 100 : null, ...extra },
+      70,
+    )
+  it('chegaralar: foydalanmayapti / past / o`rtacha / yaxshi', () => {
+    expect(g(10, 0)).toBe('unused')
+    expect(g(100, 1)).toBe('low') // 1%
+    expect(g(100, 49)).toBe('low')
+    expect(g(100, 50)).toBe('mid')
+    expect(g(100, 69)).toBe('mid')
+    expect(g(100, 70)).toBe('good')
+    expect(g(10, 10)).toBe('good')
+  })
+  it('chiziqdan tashqari: jadvalsiz, kam ma`lumot (ular ustun)', () => {
+    expect(g(0, 0)).toBe('nott')
+    expect(g(10, 0, { noTimetable: true })).toBe('nott')
+    expect(g(3, 0, { lowData: true })).toBe('lowData')
+    expect(g(3, 3, { lowData: true })).toBe('lowData')
+  })
+  it('chegara 50 dan kichik bo`lsa o`rtacha guruh bo`sh qoladi', () => {
+    const f = (graded: number) => activityGroup({ planned: 100, graded, gradedPct: graded }, 40)
+    expect(f(30)).toBe('low')
+    expect(f(45)).toBe('good')
+  })
+  it('groupCounts hammasini sanaydi', () => {
+    const rows = [
+      { planned: 10, graded: 0, gradedPct: 0 },
+      { planned: 10, graded: 2, gradedPct: 20 },
+      { planned: 10, graded: 6, gradedPct: 60 },
+      { planned: 10, graded: 9, gradedPct: 90 },
+      { planned: 0, graded: 0, gradedPct: null, noTimetable: true },
+      { planned: 2, graded: 1, gradedPct: 50, lowData: true },
+    ]
+    expect(groupCounts(rows, 70)).toEqual({
+      unused: 1,
+      low: 1,
+      mid: 1,
+      good: 1,
+      lowData: 1,
+      nott: 1,
+    })
+  })
+})
+
+describe('oxirgi faollik va saralash', () => {
+  it('kunlar farqi Toshkent kuni bilan', () => {
+    // 2026-12-09T20:00Z = Toshkentda 10-dekabr 01:00
+    expect(lastActivityDaysAgo('2026-12-09T20:00:00Z', '2026-12-10')).toBe(0)
+    expect(lastActivityDaysAgo('2026-12-09T05:00:00Z', '2026-12-10')).toBe(1)
+    expect(lastActivityDaysAgo('2026-12-01T05:00:00Z', '2026-12-10')).toBe(9)
+    expect(lastActivityDaysAgo(null, '2026-12-10')).toBeNull()
+  })
+  it('foiz teng bo`lsa oxirgi faolligi eskisi oldin (hech qachon — eng birinchi)', () => {
+    const rows = [
+      row({ fullName: 'A', gradedPct: 0, lastActivityAt: '2026-12-09T05:00:00Z' }),
+      row({ fullName: 'B', gradedPct: 0, lastActivityAt: '2026-11-01T05:00:00Z' }),
+      row({ fullName: 'C', gradedPct: 0, lastActivityAt: null }),
+      row({ fullName: 'D', gradedPct: 10, lastActivityAt: null }),
+    ]
+    expect(sortTeachers(rows, 'graded', 'asc').map((r) => r.fullName)).toEqual(['C', 'B', 'A', 'D'])
+  })
+})
+
+describe('issiqlik xaritasi', () => {
+  const cell = (planned: number, pct: number | null): HeatmapCell => ({
+    weekStart: '2026-12-07',
+    planned,
+    graded: 0,
+    gradedPct: pct,
+    excludedDays: 0,
+  })
+  const teacher = (id: string, name: string, pcts: (number | null)[], total: number | null) =>
+    ({
+      id,
+      fullName: name,
+      isActive: true,
+      subjects: [],
+      total: {
+        planned: total === null ? 0 : 10,
+        graded: total ? Math.round(total / 10) : 0,
+        gradedPct: total,
+      },
+      weeks: pcts.map((p) => cell(p === null ? 0 : 10, p)),
+    }) as HeatmapTeacher
+  it('planned=0 katak null (dars yo`q)', () => {
+    expect(cellPct(cell(0, null))).toBeNull()
+    expect(cellPct(cell(0, 0))).toBeNull()
+    expect(cellPct(cell(5, 0))).toBe(0)
+    expect(cellPct(undefined)).toBeNull()
+  })
+  it('trend: oxirgi hafta va 4 hafta oldin', () => {
+    const w = [10, 20, 30, 40, 50, 60].map((p) => cell(10, p))
+    expect(weekTrend(w)).toBe(40) // 60 - 20
+    expect(
+      weekTrend([cell(0, null), cell(10, 5), cell(10, 5), cell(10, 5), cell(10, 5)]),
+    ).toBeNull()
+    expect(weekTrend([cell(10, 5)])).toBeNull()
+    expect(trendSign(6)).toBe('up')
+    expect(trendSign(-6)).toBe('down')
+    expect(trendSign(5)).toBe('flat')
+  })
+  it('rang pog`onasi', () => {
+    expect([0, 24, 25, 49, 50, 69, 70, 89, 90, 100].map((v) => heatBin(v, 70))).toEqual([
+      0, 0, 1, 1, 2, 2, 3, 3, 4, 4,
+    ])
+  })
+  it('qatorlar 4 guruhga bo`linadi, bo`sh guruh tushadi, dars yo`qlar oxirida', () => {
+    const ts = [
+      teacher('a', 'Aaa', [0, 0, 0, 0, 0], 0),
+      teacher('b', 'Bbb', [60, 60, 60, 60, 60], 60),
+      teacher('c', 'Ccc', [90, 90, 90, 90, 90], 90),
+      teacher('d', 'Ddd', [80, 80, 80, 80, 40], 80),
+      teacher('e', 'Eee', [null, null, null, null, null], null),
+    ]
+    const groups = groupHeatTeachers(ts, 70, 'last')
+    expect(groups.map((x) => x.group)).toEqual(['unused', 'mid', 'good', 'nott'])
+    // yaxshi guruhda oxirgi hafta o'sish: d (40) c (90) dan oldin
+    expect(groups[2]!.teachers.map((x) => x.id)).toEqual(['d', 'c'])
+    expect(groupHeatTeachers(ts, 70, 'name')[2]!.teachers.map((x) => x.id)).toEqual(['c', 'd'])
+    // trend: d eng ko'p tushgan (40-80=-40) birinchi
+    expect(groupHeatTeachers(ts, 70, 'trend')[2]!.teachers.map((x) => x.id)).toEqual(['d', 'c'])
   })
 })

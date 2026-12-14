@@ -8,6 +8,7 @@ const route = useRoute()
 
 const TABS = [
   { name: 'teacher-activity', labelKey: 'teacherActivity.tabs.overview' },
+  { name: 'teacher-activity-weeks', labelKey: 'teacherActivity.tabs.weeks' },
   { name: 'teacher-activity-warnings', labelKey: 'teacherActivity.tabs.warnings' },
   { name: 'teacher-activity-calendar', labelKey: 'teacherActivity.tabs.calendar' },
 ] as const

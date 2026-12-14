@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRouter } from 'vue-router'
 import {
   teacherActivityApi,
   type ActivityTeacherDetail,
@@ -11,7 +12,7 @@ import BaseButton from '@/components/ui/BaseButton.vue'
 import Skeleton from '@/components/ui/Skeleton.vue'
 import {
   activityErrorMessage,
-  activityStatus,
+  activityGroup,
   formatLastActivity,
   trendRange,
   lateText,
@@ -32,6 +33,7 @@ const props = defineProps<{
 const emit = defineEmits<{ 'add-leave': [teacherId: string, teacherName: string] }>()
 
 const { t } = useI18n()
+const router = useRouter()
 const detail = ref<ActivityTeacherDetail | null>(null)
 const trendWeeks = ref<ActivityTeacherDetail['weeks']>([])
 const warnings = ref<ActivityWarning[]>([])
@@ -72,9 +74,34 @@ watch(() => [props.teacherId, props.range.from, props.range.to], load, { immedia
 defineExpose({ reload: load })
 
 const status = computed(() =>
-  detail.value ? activityStatus(detail.value.summary, props.threshold) : null,
+  detail.value ? activityGroup(detail.value.summary, props.threshold) : null,
 )
-const STATUS_TONE = { bad: 'danger', ok: 'success', low: 'neutral', nott: 'warning' } as const
+const STATUS_TONE = {
+  unused: 'neutral',
+  low: 'danger',
+  mid: 'warning',
+  good: 'success',
+  lowData: 'neutral',
+  nott: 'warning',
+} as const
+
+/** Jurnal: birinchi sinf×fan juftligi (davr va o'qituvchi bilan) */
+const journalTarget = computed(() => {
+  const c = detail.value?.classSubjects[0]
+  return c ? { classId: c.classId, subjectId: c.subjectId } : null
+})
+function openJournal() {
+  if (!journalTarget.value || !detail.value) return
+  void router.push({
+    name: 'journal',
+    query: {
+      ...journalTarget.value,
+      teacherId: detail.value.teacher.id,
+      from: props.range.from,
+      to: props.range.to,
+    },
+  })
+}
 
 const points = computed<TrendPoint[]>(() =>
   trendWeeks.value.map((w) => ({
@@ -118,12 +145,7 @@ const WSTATUS_TONE = { candidate: 'warning', sent: 'primary', dismissed: 'neutra
 </script>
 
 <template>
-  <aside
-    class="space-y-4 rounded-xl border border-border bg-surface p-4 shadow-card lg:sticky lg:top-4"
-    :aria-label="t('teacherActivity.pane.title')"
-    :aria-busy="loading"
-    data-testid="detail-pane"
-  >
+  <div class="space-y-4" :aria-busy="loading" data-testid="detail-pane">
     <div v-if="error" class="space-y-2" role="alert">
       <p class="text-sm text-danger">{{ error }}</p>
       <BaseButton size="sm" variant="secondary" data-testid="pane-retry" @click="load">
@@ -148,7 +170,7 @@ const WSTATUS_TONE = { candidate: 'warning', sent: 'primary', dismissed: 'neutra
           </p>
         </div>
         <BaseBadge v-if="status" :tone="STATUS_TONE[status]">
-          {{ t(`teacherActivity.status.${status}`) }}
+          {{ t(`teacherActivity.group.${status}`) }}
         </BaseBadge>
       </div>
 
@@ -249,16 +271,20 @@ const WSTATUS_TONE = { candidate: 'warning', sent: 'primary', dismissed: 'neutra
         <p v-else class="text-sm text-fg-muted">{{ t('teacherActivity.pane.noWarnings') }}</p>
       </section>
 
-      <BaseButton
-        v-if="canManage"
-        variant="secondary"
-        size="sm"
-        class="w-full"
-        data-testid="pane-add-leave"
-        @click="emit('add-leave', detail.teacher.id, detail.teacher.fullName)"
-      >
-        {{ t('teacherActivity.pane.addLeave') }}
-      </BaseButton>
+      <div class="flex flex-wrap gap-2">
+        <BaseButton v-if="journalTarget" size="sm" data-testid="pane-journal" @click="openJournal">
+          {{ t('teacherActivity.drawer.openJournal') }}
+        </BaseButton>
+        <BaseButton
+          v-if="canManage"
+          variant="secondary"
+          size="sm"
+          data-testid="pane-add-leave"
+          @click="emit('add-leave', detail.teacher.id, detail.teacher.fullName)"
+        >
+          {{ t('teacherActivity.pane.addLeave') }}
+        </BaseButton>
+      </div>
     </template>
-  </aside>
+  </div>
 </template>

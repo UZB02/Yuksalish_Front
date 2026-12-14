@@ -76,6 +76,7 @@ async function mountView(role: Role) {
     routes: [
       { path: '/c', name: 'teacher-activity-calendar', component: CalendarLeavesView },
       { path: '/a', name: 'teacher-activity', component: empty },
+      { path: '/wk', name: 'teacher-activity-weeks', component: { template: '<div />' } },
       { path: '/w', name: 'teacher-activity-warnings', component: empty },
     ],
   })

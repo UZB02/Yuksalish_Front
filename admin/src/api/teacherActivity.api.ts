@@ -13,6 +13,8 @@ export interface ActivityRange {
 export interface ActivityTeachersParams extends ActivityRange {
   subjectId?: string
   classId?: string
+  /** false = nofaol o'qituvchilar yashiriladi (backend standarti: true) */
+  includeInactive?: boolean
 }
 
 export interface LateBuckets {
@@ -61,6 +63,8 @@ export interface ActivityTeacherRow extends ActivitySummary {
   isActive: boolean
   lastActivityAt: string | null
   lastWriteDate: string | null
+  /** fan nomlari (ko'pi bilan 3) */
+  subjects: string[]
 }
 
 export interface ActivityTeachersReport {
@@ -73,6 +77,40 @@ export interface ActivityTeachersReport {
   minWeeklyLessons: number
   teachers: ActivityTeacherRow[]
   lastRun: ActivityLastRun | null
+}
+
+/** Issiqlik xaritasi: `GET /teacher-activity/weeks` */
+export interface HeatmapWeek {
+  weekStart: string
+  weekEnd: string
+  hasPending: boolean
+}
+export interface HeatmapCell {
+  weekStart: string
+  planned: number
+  graded: number
+  gradedPct: number | null
+  excludedDays: number
+}
+export interface HeatmapTeacher {
+  id: string
+  fullName: string
+  isActive: boolean
+  subjects: string[]
+  total: { planned: number; graded: number; gradedPct: number | null }
+  weeks: HeatmapCell[]
+}
+export interface ActivityWeeksReport {
+  weeks: HeatmapWeek[]
+  teachers: HeatmapTeacher[]
+  threshold: number
+}
+export interface ActivityWeeksParams {
+  weeks?: number
+  to?: string
+  subjectId?: string
+  classId?: string
+  includeInactive?: boolean
 }
 
 export interface ActivityWeek {
@@ -279,6 +317,8 @@ export const teacherActivityApi = {
     getData<ActivityNetworkReport>(`${BASE}/network`, params),
   teachers: (params: ActivityTeachersParams = {}) =>
     getData<ActivityTeachersReport>(`${BASE}/teachers`, params),
+  weeks: (params: ActivityWeeksParams = {}) =>
+    getData<ActivityWeeksReport>(`${BASE}/weeks`, params),
   teacher: (id: string, params: ActivityRange = {}) =>
     getData<ActivityTeacherDetail>(`${BASE}/teachers/${id}`, params),
   /** Excel (blob): faylni brauzerga saqlaydi, nomini qaytaradi */

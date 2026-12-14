@@ -54,6 +54,26 @@ describe('teacherActivityApi', () => {
     expect(seen.params).toEqual({ from: '2026-12-01', to: '2026-12-07' })
   })
 
+  it("includeInactive=false va weeks so'rovi serverga ketadi", async () => {
+    let seen = mockAdapter({ success: true, data: { teachers: [] } })
+    await teacherActivityApi.teachers({
+      from: '2026-12-01',
+      to: '2026-12-07',
+      includeInactive: false,
+    })
+    expect(seen.params).toEqual({ from: '2026-12-01', to: '2026-12-07', includeInactive: false })
+
+    seen = mockAdapter({ success: true, data: { weeks: [], teachers: [], threshold: 70 } })
+    await teacherActivityApi.weeks({
+      weeks: 12,
+      subjectId: 's1',
+      includeInactive: true,
+      classId: '',
+    })
+    expect(seen.url).toBe('/teacher-activity/weeks')
+    expect(seen.params).toEqual({ weeks: 12, subjectId: 's1', includeInactive: true })
+  })
+
   it("o'qituvchi tafsiloti va /me", async () => {
     let seen = mockAdapter()
     await teacherActivityApi.teacher('t1', { from: '2026-12-01', to: '2026-12-07' })

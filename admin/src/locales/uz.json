@@ -3633,6 +3633,68 @@
       "hint": "Jadvaldagi darslarning nechtasida kamida 1 ta baho qo'yilgan"
     },
     "export": "Excel",
+    "showInactive": "Nofaol o'qituvchilarni ko'rsatish",
+    "group": {
+      "unused": "Foydalanmayapti",
+      "low": "Past",
+      "mid": "O'rtacha",
+      "good": "Yaxshi",
+      "lowData": "Kam ma'lumot",
+      "nott": "Jadvalsiz"
+    },
+    "groupHint": {
+      "unused": "darsi bor, hali baho qo'ymagan",
+      "low": "1–49%",
+      "mid": "50–{max}%",
+      "good": "{min}% va yuqori",
+      "lowData": "haftada 4 darsdan kam",
+      "nott": "dars jadvali yo'q"
+    },
+    "dist": {
+      "label": "O'qituvchilar taqsimoti",
+      "active": "{n} o'qituvchi",
+      "points": "{n} punkt",
+      "noChange": "oldingi davr bilan bir xil",
+      "vsPrev": "oldingi davrga nisbatan",
+      "outside": "Chiziqdan tashqarida",
+      "filterOn": "Filtr: {name}",
+      "filterClear": "Filtrni bekor qilish",
+      "segment": "{name}: {n} ta o'qituvchi. Jadvalni filtrlash"
+    },
+    "ago": {
+      "today": "bugun",
+      "yesterday": "kecha",
+      "days": "{n} kun oldin"
+    },
+    "shown": "{n} ta o'qituvchi ko'rsatilmoqda",
+    "drawer": {
+      "close": "Tafsilotni yopish",
+      "openJournal": "Jurnalni ochish"
+    },
+    "weeks": {
+      "title": "Haftalar",
+      "count": "Haftalar soni",
+      "n": "{n} hafta",
+      "sort": "Saralash",
+      "sortLast": "Oxirgi hafta (past birinchi)",
+      "sortTrend": "Trend (eng ko'p tushgan)",
+      "sortName": "Ism",
+      "trend": "Trend",
+      "noLessons": "dars yo'q",
+      "pending": "hafta hali yakunlanmagan",
+      "pendingNote": "* hafta hali yakunlanmagan: muddat tugamagan, foiz o'zgarishi mumkin",
+      "hint": "Katakni bosing: o'sha hafta tafsiloti ochiladi. Trend: oxirgi hafta va 4 hafta oldingi farq (punkt).",
+      "legend": "Rang shkalasi",
+      "scaleFrom": "0%",
+      "scaleTo": "100%",
+      "cellAria": "{name}, {week}: {value}",
+      "trendUp": "o'sgan",
+      "trendDown": "pasaygan",
+      "trendFlat": "o'zgarmagan",
+      "groupTitle": "{name} · {n}",
+      "empty": "Bu davr uchun o'qituvchi topilmadi",
+      "caption": "O'qituvchilarning haftalik baho qo'yilgan darslar ulushi"
+    },
     "needSchool": "Maktabni tanlang",
     "needSchoolHint": "Bu bo'lim bitta maktab bo'yicha ishlaydi. Maktabni tanlang yoki \"Barcha maktablar\" sahifasidan kiring.",
     "loadFailed": "Ma'lumotni yuklab bo'lmadi",
@@ -3640,13 +3702,14 @@
     "pendingNote": "{range} hali yakunlanmagan (baho qo'yish muddati)",
     "empty": "O'qituvchilar topilmadi",
     "emptyHint": "Tanlangan davr va filtr bo'yicha ma'lumot yo'q.",
-    "footHint": "O'qituvchini bosing: tafsiloti o'ngda ochiladi. Saralash: ustun nomini bosing.",
+    "footHint": "O'qituvchini bosing: tafsiloti o'ngdan ochiladi. Saralash: ustun nomini bosing.",
     "lastRun": "Oxirgi hisob: {at}",
     "openTeacher": "{name}: tafsilotni ochish",
     "tabs": {
       "label": "Faollik bo'limlari",
       "overview": "Faollik",
       "warnings": "Ogohlantirish nomzodlari",
+      "weeks": "Haftalar",
       "calendar": "Kalendar va ta'tillar"
     },
     "period": {
@@ -3665,13 +3728,6 @@
       "allClasses": "Barcha sinflar",
       "status": "Holat"
     },
-    "chip": {
-      "all": "Hammasi",
-      "bad": "Past",
-      "ok": "Normal",
-      "low": "Kam ma'lumot",
-      "nott": "Jadvalsiz"
-    },
     "status": {
       "bad": "Past",
       "ok": "Normal",
@@ -3679,12 +3735,9 @@
       "nott": "Jadvalsiz"
     },
     "kpi": {
-      "vsPrev": "oldingi davrga nisbatan",
       "attendance": "Davomat olingan darslar",
       "lessonMode": "dars rejimi",
       "dailyMode": "kunlik rejimda o'lchanmaydi",
-      "low": "Faolligi past",
-      "ofTeachers": "{n} o'qituvchidan",
       "noTimetable": "Jadvalsiz o'qituvchilar",
       "noPct": "foiz hisoblanmaydi"
     },
@@ -3728,8 +3781,7 @@
       "excluded": "Dam olish va ta'til kunlari: {n} (hisobga olinmagan)",
       "warnings": "Ogohlantirishlar tarixi",
       "noWarnings": "Ogohlantirish bo'lmagan",
-      "addLeave": "Ta'til qo'shish",
-      "pick": "Tafsilot uchun jadvaldan o'qituvchini tanlang"
+      "addLeave": "Ta'til qo'shish"
     },
     "level": "{n}-daraja",
     "wstatus": {

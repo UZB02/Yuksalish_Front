@@ -90,6 +90,16 @@ watch(
   },
 )
 
+/** Hamma qator 'Kutilmoqda' bo'lsa holat ustuni ortiqcha */
+const showStatusCol = computed(() => list.value.some((w) => w.status !== 'candidate'))
+
+/** Ogohlantirishga sabab bo'lgan ko'rsatkich ajratib ko'rsatiladi */
+function metricClass(w: ActivityWarning, key: string): string {
+  return (w.reasons as string[]).includes(key)
+    ? 'bg-danger/15 text-danger'
+    : 'bg-surface-muted text-fg-muted'
+}
+
 const candidateCount = computed(() => list.value.filter((w) => w.status === 'candidate').length)
 
 const LEVEL_TONE = { 1: 'warning', 2: 'warning', 3: 'danger' } as const
@@ -277,7 +287,7 @@ async function submitEval() {
         :aria-busy="loading"
       >
         <div class="overflow-x-auto">
-          <table class="w-full min-w-[860px] text-left text-sm" data-testid="warnings-table">
+          <table class="w-full min-w-[760px] text-left text-sm" data-testid="warnings-table">
             <caption class="sr-only">
               {{
                 t('teacherActivity.tabs.warnings')
@@ -289,18 +299,12 @@ async function submitEval() {
                   {{ t('teacherActivity.col.teacher') }}
                 </th>
                 <th scope="col" class="px-3 py-2 font-medium">
-                  {{ t('teacherActivity.warnings.week') }}
-                </th>
-                <th scope="col" class="px-3 py-2 font-medium">
                   {{ t('teacherActivity.warnings.levelCol') }}
-                </th>
-                <th scope="col" class="px-3 py-2 font-medium">
-                  {{ t('teacherActivity.warnings.reasons') }}
                 </th>
                 <th scope="col" class="px-3 py-2 font-medium">
                   {{ t('teacherActivity.warnings.numbers') }}
                 </th>
-                <th scope="col" class="px-3 py-2 font-medium">
+                <th v-if="showStatusCol" scope="col" class="px-3 py-2 font-medium">
                   {{ t('teacherActivity.col.status') }}
                 </th>
                 <th scope="col" class="px-3 py-2 text-right font-medium">
@@ -310,39 +314,50 @@ async function submitEval() {
             </thead>
             <tbody class="divide-y divide-border">
               <tr v-for="w in list" :key="w.id" :data-testid="`warning-row-${w.id}`">
-                <td class="px-4 py-2.5 font-medium text-fg">{{ w.teacherName ?? '—' }}</td>
-                <td class="px-3 py-2.5 text-fg">{{ weekLabel(w.weekKey) }}</td>
-                <td class="px-3 py-2.5">
-                  <BaseBadge :tone="LEVEL_TONE[w.level]">{{
+                <td class="px-4 py-3">
+                  <p class="font-medium text-fg">{{ w.teacherName ?? '—' }}</p>
+                  <p class="whitespace-nowrap text-xs text-fg-muted">{{ weekLabel(w.weekKey) }}</p>
+                </td>
+                <td class="px-3 py-3">
+                  <BaseBadge :tone="LEVEL_TONE[w.level]" class="whitespace-nowrap">{{
                     t('teacherActivity.level', { n: w.level })
                   }}</BaseBadge>
                 </td>
-                <td class="px-3 py-2.5">
-                  <div class="flex flex-wrap gap-1">
-                    <BaseBadge v-for="r in w.reasons" :key="r" tone="neutral">
-                      {{ t(`teacherActivity.warnings.reason.${r}`) }}
-                    </BaseBadge>
-                  </div>
+                <td class="px-3 py-3" :title="t('teacherActivity.warnings.frozen')">
+                  <!-- Raqamlar: sabab bo'lgan ko'rsatkich qizil, qolgani neytral -->
+                  <ul class="flex flex-wrap gap-1.5 text-xs tabular-nums">
+                    <li
+                      class="whitespace-nowrap rounded-md px-2 py-1"
+                      :class="metricClass(w, 'graded')"
+                      :data-testid="`wm-graded-${w.id}`"
+                    >
+                      {{ t('teacherActivity.metric.short') }}
+                      <b class="font-semibold">{{ w.metrics.graded }}/{{ w.metrics.planned }}</b>
+                      · {{ pctText(w.metrics.gradedPct) }}
+                    </li>
+                    <li
+                      v-if="w.metrics.attendedPct !== null"
+                      class="whitespace-nowrap rounded-md px-2 py-1"
+                      :class="metricClass(w, 'attendance')"
+                      :data-testid="`wm-attendance-${w.id}`"
+                    >
+                      {{ t('teacherActivity.col.attendance') }}
+                      <b class="font-semibold">{{ pctText(w.metrics.attendedPct) }}</b>
+                    </li>
+                    <li
+                      v-if="w.metrics.avgLateDays !== null"
+                      class="whitespace-nowrap rounded-md px-2 py-1"
+                      :class="metricClass(w, 'late')"
+                      :data-testid="`wm-late-${w.id}`"
+                    >
+                      {{ t('teacherActivity.col.late') }}
+                      <b class="font-semibold">{{
+                        lateText(w.metrics.avgLateDays, t('teacherActivity.unit.day'))
+                      }}</b>
+                    </li>
+                  </ul>
                 </td>
-                <td
-                  class="px-3 py-2.5 text-xs tabular-nums text-fg-muted"
-                  :title="t('teacherActivity.warnings.frozen')"
-                >
-                  <div>
-                    {{ t('teacherActivity.metric.short') }}: {{ w.metrics.graded }}/{{
-                      w.metrics.planned
-                    }}
-                    ({{ pctText(w.metrics.gradedPct) }})
-                  </div>
-                  <div v-if="w.metrics.attendedPct !== null">
-                    {{ t('teacherActivity.col.attendance') }}: {{ pctText(w.metrics.attendedPct) }}
-                  </div>
-                  <div v-if="w.metrics.avgLateDays !== null">
-                    {{ t('teacherActivity.col.late') }}:
-                    {{ lateText(w.metrics.avgLateDays, t('teacherActivity.unit.day')) }}
-                  </div>
-                </td>
-                <td class="px-3 py-2.5">
+                <td v-if="showStatusCol" class="px-3 py-3">
                   <BaseBadge :tone="STATUS_TONE[w.status]">{{
                     t(`teacherActivity.wstatus.${w.status}`)
                   }}</BaseBadge>
@@ -356,10 +371,14 @@ async function submitEval() {
                     {{ formatDayTimeTashkent(w.sentAt) }}
                   </p>
                 </td>
-                <td class="px-3 py-2.5">
-                  <div v-if="w.status === 'candidate'" class="flex justify-end gap-1.5">
+                <td class="px-3 py-3">
+                  <div
+                    v-if="w.status === 'candidate'"
+                    class="flex flex-nowrap justify-end gap-1.5 whitespace-nowrap"
+                  >
                     <BaseButton
                       size="sm"
+                      class="shrink-0 whitespace-nowrap"
                       :loading="busyId === w.id"
                       :disabled="busyId !== null"
                       :aria-label="
@@ -368,11 +387,12 @@ async function submitEval() {
                       :data-testid="`send-${w.id}`"
                       @click="send(w)"
                     >
-                      <Send class="h-3.5 w-3.5" aria-hidden="true" />
+                      <Send class="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                       {{ t('teacherActivity.warnings.send') }}
                     </BaseButton>
                     <BaseButton
                       size="sm"
+                      class="shrink-0 whitespace-nowrap"
                       variant="secondary"
                       :disabled="busyId !== null"
                       :aria-label="
@@ -381,7 +401,7 @@ async function submitEval() {
                       :data-testid="`dismiss-${w.id}`"
                       @click="openDismiss(w)"
                     >
-                      <X class="h-3.5 w-3.5" aria-hidden="true" />
+                      <X class="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                       {{ t('teacherActivity.warnings.dismiss') }}
                     </BaseButton>
                   </div>

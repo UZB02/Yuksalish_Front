@@ -61,6 +61,7 @@ const base = {
   isActive: true,
   lastActivityAt: '2026-12-09T05:00:00Z',
   lastWriteDate: '2026-12-09',
+  subjects: ['Matematika', 'Fizika'],
 }
 const row = (id: string, name: string, planned: number, graded: number, over = {}) => ({
   ...base,
@@ -163,6 +164,8 @@ async function mountView(role: Role = 'school_admin') {
     history: createMemoryHistory(),
     routes: [
       { path: '/a', name: 'teacher-activity', component: ActivityTeachersView },
+      { path: '/j', name: 'journal', component: { template: '<div />' } },
+      { path: '/wk', name: 'teacher-activity-weeks', component: { template: '<div />' } },
       { path: '/w', name: 'teacher-activity-warnings', component: empty },
       { path: '/c', name: 'teacher-activity-calendar', component: empty },
       { path: '/n', name: 'teacher-activity-network', component: empty },
@@ -196,7 +199,7 @@ afterEach(() => {
 })
 
 describe("Maktab: o'qituvchilar faolligi", () => {
-  it("standart davr o'tgan hafta; 4 KPI va 'Baho qo'yilgan darslar' nomi", async () => {
+  it("standart davr o'tgan hafta; umumiy foiz, taqsimot va 'Baho qo'yilgan darslar' nomi", async () => {
     const { w } = await mountView()
     expect(teachers).toHaveBeenCalledWith(
       expect.objectContaining({ from: '2026-11-30', to: '2026-12-06' }),
@@ -206,18 +209,70 @@ describe("Maktab: o'qituvchilar faolligi", () => {
     expect(t).toContain("Jadvaldagi darslarning nechtasida kamida 1 ta baho qo'yilgan")
     expect(t).not.toMatch(/Baholangan/)
     expect(w.find('[data-testid="kpi-graded"]').text()).toBe('75%')
-    expect(w.find('[data-testid="kpi-low"]').text()).toBe('1')
-    expect(w.find('[data-testid="kpi-nott"]').text()).toBe('1')
+    // eski 4 KPI yo'q
+    expect(w.find('[data-testid="kpi-low"]').exists()).toBe(false)
+    expect(w.find('[data-testid="activity-kpis"]').exists()).toBe(false)
+    // chegara 75%: t1 yaxshi, t2 (50%) o'rtacha; kam ma'lumot va jadvalsiz chiziqdan tashqarida
+    expect(w.find('[data-testid="dist-leg-good"]').text()).toContain('Yaxshi 1')
+    expect(w.find('[data-testid="dist-leg-mid"]').text()).toContain('50–74%')
+    expect(w.find('[data-testid="dist-extra-lowData"]').text()).toContain("Kam ma'lumot 1")
+    expect(w.find('[data-testid="dist-extra-nott"]').text()).toContain('Jadvalsiz 1')
   })
 
-  it('holat chiplari sozlamadagi chegara (75%) bilan hisoblanadi va filtrlaydi', async () => {
+  it("bo'lak va legend bosilsa jadval filtrlanadi, qayta bosilsa bekor", async () => {
     const { w } = await mountView()
-    expect(w.find('[data-testid="chip-all"]').text()).toContain('4')
-    expect(w.find('[data-testid="chip-bad"]').text()).toContain('1')
-    await w.find('[data-testid="chip-bad"]').trigger('click')
-    const rows = w.findAll('[data-testid^="activity-row-"]')
+    await w.find('[data-testid="dist-seg-mid"]').trigger('click')
+    let rows = w.findAll('[data-testid^="activity-row-"]')
     expect(rows).toHaveLength(1)
     expect(rows[0]!.text()).toContain('Aliyev Sardor')
+    expect(w.find('[data-testid="dist-seg-mid"]').attributes('aria-pressed')).toBe('true')
+    await w.find('[data-testid="dist-leg-mid"]').trigger('click')
+    expect(w.findAll('[data-testid^="activity-row-"]')).toHaveLength(4)
+    await w.find('[data-testid="dist-extra-nott"]').trigger('click')
+    rows = w.findAll('[data-testid^="activity-row-"]')
+    expect(rows.map((r) => r.text()).join()).toContain('Tursunov')
+    expect(rows).toHaveLength(1)
+    await w.find('[data-testid="filter-clear"]').trigger('click')
+    expect(w.findAll('[data-testid^="activity-row-"]')).toHaveLength(4)
+  })
+
+  it("nofaol o'qituvchilar: standart includeInactive=false, belgilansa true", async () => {
+    const { w } = await mountView()
+    expect(teachers).toHaveBeenCalledWith(expect.objectContaining({ includeInactive: false }))
+    teachers.mockClear()
+    await w.find('[data-testid="show-inactive"] input').setValue(true)
+    await flushPromises()
+    expect(teachers).toHaveBeenCalledWith(expect.objectContaining({ includeInactive: true }))
+  })
+
+  it('davomat ustuni faqat dars rejimida', async () => {
+    const { w } = await mountView()
+    expect(w.find('[data-testid="sort-attended"]').exists()).toBe(true)
+    wrapper?.unmount()
+    teachers.mockResolvedValue({ ...report(), mode: 'daily' })
+    const daily = await mountView()
+    expect(daily.w.find('[data-testid="sort-attended"]').exists()).toBe(false)
+    expect(daily.w.text()).not.toContain('Davomat')
+  })
+
+  it("qatorda fanlar va nisbiy oxirgi faollik (title'da aniq vaqt)", async () => {
+    teachers.mockResolvedValue({
+      ...report(),
+      teachers: [
+        row('t1', 'Karimova Dilnoza', 18, 18, { lastActivityAt: '2026-12-10T05:00:00Z' }),
+        row('t2', 'Aliyev Sardor', 20, 10),
+        row('t3', 'Qodirova Madina', 5, 1, { lastActivityAt: '2026-12-01T05:00:00Z' }),
+      ],
+    })
+    const { w } = await mountView()
+    const r1 = w.find('[data-testid="activity-row-t1"]')
+    expect(r1.find('[data-testid="row-subjects"]').text()).toBe('Matematika · Fizika')
+    expect(r1.find('[data-testid="row-last"]').text()).toBe('bugun')
+    expect(w.find('[data-testid="activity-row-t2"] [data-testid="row-last"]').text()).toBe('kecha')
+    const old = w.find('[data-testid="activity-row-t3"] [data-testid="row-last"]')
+    expect(old.text()).toBe('9 kun oldin')
+    expect(old.classes()).toContain('text-danger')
+    expect(old.attributes('title')).toContain('01.12')
   })
 
   it('jadvalsiz va kam ma`lumotda foiz o`rniga "—"', async () => {
@@ -266,18 +321,55 @@ describe("Maktab: o'qituvchilar faolligi", () => {
     expect(w.find('[data-testid="candidates-banner"]').exists()).toBe(false)
   })
 
-  it('qator bosilsa o`ng panel: trend, chegara chizig`i, sinf×fan, kechikish', async () => {
-    const { w } = await mountView()
+  it("o'ng doimiy panel yo'q; qator bosilsa drawer: trend, chegara, sinf×fan, kechikish, jurnal", async () => {
+    const { w, push } = await mountView()
+    expect(w.find('[data-testid="pane-placeholder"]').exists()).toBe(false)
+    expect(document.querySelector('[data-testid="detail-drawer"]')).toBeNull()
     await w.find('[data-testid="activity-row-t2"]').trigger('click')
     await flushPromises()
     expect(teacher).toHaveBeenCalledWith('t2', { from: '2026-11-30', to: '2026-12-06' })
-    const pane = w.find('[data-testid="detail-pane"]')
-    expect(pane.text()).toContain('Aliyev Sardor')
-    expect(pane.find('[data-testid="trend-threshold"]').exists()).toBe(true)
-    expect(pane.text()).toContain('Chegara: 75%')
-    expect(pane.text()).toContain('7-A · Matematika')
-    expect(pane.find('[data-testid="pane-lateness"]').exists()).toBe(true)
-    expect(pane.find('[data-testid="pane-add-leave"]').exists()).toBe(true)
+    const drawer = document.querySelector('[data-testid="detail-drawer"]') as HTMLElement
+    expect(drawer.getAttribute('role')).toBe('dialog')
+    expect(drawer.getAttribute('aria-modal')).toBe('true')
+    const text = drawer.textContent ?? ''
+    expect(text).toContain('Aliyev Sardor')
+    expect(text).toContain('Chegara: 75%')
+    expect(text).toContain('7-A · Matematika')
+    expect(drawer.querySelector('[data-testid="trend-threshold"]')).not.toBeNull()
+    expect(drawer.querySelector('[data-testid="pane-lateness"]')).not.toBeNull()
+    expect(drawer.querySelector('[data-testid="pane-add-leave"]')).not.toBeNull()
+    ;(drawer.querySelector('[data-testid="pane-journal"]') as HTMLElement).click()
+    expect(push).toHaveBeenCalledWith({
+      name: 'journal',
+      query: expect.objectContaining({ classId: 'c1', subjectId: 'sub1', teacherId: 't2' }),
+    })
+  })
+
+  it('drawer: Esc, fon va yopish tugmasi yopadi', async () => {
+    const { w } = await mountView()
+    const open = async () => {
+      await w.find('[data-testid="activity-row-t2"]').trigger('click')
+      await flushPromises()
+      expect(document.querySelector('[data-testid="detail-drawer"]')).not.toBeNull()
+    }
+    const closed = async () => {
+      await flushPromises()
+      await vi.dynamicImportSettled()
+      expect(document.querySelector('[data-testid="detail-drawer-root"]')).toBeNull()
+    }
+    await open()
+    document
+      .querySelector('[data-testid="detail-drawer-root"]')!
+      .dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    await closed()
+    await open()
+    ;(document.querySelector('[data-testid="drawer-close"]') as HTMLElement).click()
+    await closed()
+    await open()
+    document
+      .querySelector('[data-testid="detail-drawer-root"]')!
+      .dispatchEvent(new MouseEvent('mousedown', { bubbles: true }))
+    await closed()
   })
 
   it('filtr o`zgarsa subjectId bilan qayta so`raydi; Excel shu filtr bilan', async () => {

@@ -59,6 +59,7 @@ async function mountView(role: Role = 'school_admin') {
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [
+      { path: '/wk', name: 'teacher-activity-weeks', component: { template: '<div />' } },
       { path: '/w', name: 'teacher-activity-warnings', component: WarningCandidatesView },
       { path: '/a', name: 'teacher-activity', component: empty },
       { path: '/c', name: 'teacher-activity-calendar', component: empty },
@@ -106,6 +107,14 @@ describe('Ogohlantirish nomzodlari', () => {
     expect(t).toContain('Kechikish')
     // "Baholangan" so'zi ishlatilmaydi
     expect(t).not.toMatch(/Baholangan/)
+  })
+
+  it('sabab bo`lgan ko`rsatkich ajratiladi; hammasi kutilmoqda bo`lsa holat ustuni yo`q', async () => {
+    const w = await mountView()
+    expect(w.get('[data-testid="wm-graded-w1"]').classes()).toContain('text-danger')
+    expect(w.get('[data-testid="wm-late-w1"]').classes()).not.toContain('text-danger')
+    expect(w.get('[data-testid="wm-late-w2"]').classes()).toContain('text-danger')
+    expect(w.findAll('thead th').map((th) => th.text())).not.toContain('Holat')
   })
 
   it('"Yuborish": tasdiq modali, tasdiqlansa API chaqiriladi va ro`yxat yangilanadi', async () => {
@@ -224,6 +233,7 @@ describe('Ogohlantirish nomzodlari', () => {
     const router = createRouter({
       history: createMemoryHistory(),
       routes: [
+        { path: '/wk', name: 'teacher-activity-weeks', component: { template: '<div />' } },
         { path: '/', name: 'teacher-activity-warnings', component: WarningCandidatesView },
         { path: '/a', name: 'teacher-activity', component: { template: '<div />' } },
         { path: '/c', name: 'teacher-activity-calendar', component: { template: '<div />' } },

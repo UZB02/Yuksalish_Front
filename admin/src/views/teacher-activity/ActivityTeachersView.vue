@@ -2,7 +2,7 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
-import { AlertTriangle, ArrowDown, ArrowUp, ChevronRight, FileSpreadsheet } from 'lucide-vue-next'
+import { AlertTriangle, ArrowDown, ArrowUp, FileSpreadsheet, X } from 'lucide-vue-next'
 import { classesApi } from '@/api/classes.api'
 import { subjectsApi } from '@/api/subjects.api'
 import {
@@ -10,12 +10,14 @@ import {
   type ActivityTeacherRow,
   type ActivityTeachersReport,
 } from '@/api/teacherActivity.api'
+import ActivityDistribution from '@/components/teacherActivity/ActivityDistribution.vue'
 import ActivityTabs from '@/components/teacherActivity/ActivityTabs.vue'
 import LeaveModal from '@/components/teacherActivity/LeaveModal.vue'
 import PeriodControls from '@/components/teacherActivity/PeriodControls.vue'
-import TeacherDetailPane from '@/components/teacherActivity/TeacherDetailPane.vue'
+import TeacherDetailDrawer from '@/components/teacherActivity/TeacherDetailDrawer.vue'
 import BaseBadge from '@/components/ui/BaseBadge.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
+import BaseCheckbox from '@/components/ui/BaseCheckbox.vue'
 import BaseSelect from '@/components/ui/BaseSelect.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import PageHeader from '@/components/ui/PageHeader.vue'
@@ -29,17 +31,18 @@ import { useSchoolContextStore } from '@/stores/school-context'
 import { formatDayTimeTashkent } from '@/utils/financeFormat'
 import {
   activityErrorMessage,
-  activityStatus,
+  activityGroup,
+  groupCounts,
+  lastActivityDaysAgo,
   lateText,
-  overallAttendedPct,
   overallGradedPct,
   formatLastActivity,
   pctText,
   previousRange,
   rangeLabel,
   sortTeachers,
-  statusCounts,
-  type ActivityStatus,
+  STALE_DAYS,
+  type ActivityBucket,
   type SortDir,
   type SortKey,
 } from '@/utils/teacherActivity'
@@ -62,14 +65,15 @@ const classOptions = ref<{ value: string; label: string }[]>([])
 const candidates = ref(0)
 const exporting = ref(false)
 const selectedId = ref<string | null>(null)
-const statusFilter = ref<ActivityStatus | 'all'>('all')
+const groupFilter = ref<ActivityBucket | null>(null)
+const showInactive = ref(false)
 const sortKey = ref<SortKey>('graded')
 const sortDir = ref<SortDir>('asc')
 const leave = ref<{ open: boolean; teacher: { id: string; name: string } | null }>({
   open: false,
   teacher: null,
 })
-const detail = ref<InstanceType<typeof TeacherDetailPane> | null>(null)
+const detail = ref<InstanceType<typeof TeacherDetailDrawer> | null>(null)
 let seq = 0
 
 const settings = useActivitySettings()
@@ -85,7 +89,12 @@ async function load() {
   const cur = ++seq
   loading.value = true
   error.value = ''
-  const params = { ...range.value, subjectId: subjectId.value, classId: classId.value }
+  const params = {
+    ...range.value,
+    subjectId: subjectId.value,
+    classId: classId.value,
+    includeInactive: showInactive.value,
+  }
   try {
     const [res, prev] = await Promise.all([
       teacherActivityApi.teachers(params),
@@ -95,6 +104,7 @@ async function load() {
           ...previousRange(range.value),
           subjectId: subjectId.value,
           classId: classId.value,
+          includeInactive: showInactive.value,
         })
         .catch(() => null),
     ])
@@ -138,7 +148,7 @@ async function loadFilters() {
   }
 }
 
-watch([subjectId, classId], () => {
+watch([subjectId, classId, showInactive], () => {
   if (data.value) void load()
 })
 
@@ -166,16 +176,19 @@ watch(
 )
 
 const rows = computed(() => data.value?.teachers ?? [])
-const counts = computed(() => statusCounts(rows.value, threshold.value))
+const counts = computed(() => groupCounts(rows.value, threshold.value))
 const visible = computed(() => {
   const list =
-    statusFilter.value === 'all'
+    groupFilter.value === null
       ? rows.value
-      : rows.value.filter((r) => activityStatus(r, threshold.value) === statusFilter.value)
+      : rows.value.filter((r) => activityGroup(r, threshold.value) === groupFilter.value)
   return sortTeachers(list, sortKey.value, sortDir.value)
 })
+/** Bo'lak/legend/chip: bosilsa filtr, qayta bosilsa bekor */
+function toggleGroup(g: ActivityBucket) {
+  groupFilter.value = groupFilter.value === g ? null : g
+}
 const overall = computed(() => overallGradedPct(rows.value))
-const overallAtt = computed(() => overallAttendedPct(rows.value))
 const delta = computed(() =>
   overall.value !== null && prevPct.value !== null
     ? Math.round((overall.value - prevPct.value) * 10) / 10
@@ -200,22 +213,54 @@ function sortBy(k: SortKey) {
 const ariaSort = (k: SortKey) =>
   sortKey.value === k ? (sortDir.value === 'asc' ? 'ascending' : 'descending') : 'none'
 
-const COLUMNS: { key: SortKey; labelKey: string; align?: 'right' }[] = [
+const COLUMNS = computed<{ key: SortKey; labelKey: string; align?: 'right' }[]>(() => [
   { key: 'name', labelKey: 'teacherActivity.col.teacher' },
   { key: 'lessons', labelKey: 'teacherActivity.col.lessons', align: 'right' },
   { key: 'graded', labelKey: 'teacherActivity.metric.short' },
-  { key: 'attended', labelKey: 'teacherActivity.col.attendance', align: 'right' },
+  // Davomat faqat dars rejimida o'lchanadi
+  ...(lessonMode.value
+    ? [
+        {
+          key: 'attended' as const,
+          labelKey: 'teacherActivity.col.attendance',
+          align: 'right' as const,
+        },
+      ]
+    : []),
   { key: 'late', labelKey: 'teacherActivity.col.late', align: 'right' },
   { key: 'activeDays', labelKey: 'teacherActivity.col.activeDays', align: 'right' },
   { key: 'last', labelKey: 'teacherActivity.col.lastActivity' },
-]
+])
 
-const STATUS_TONE = { bad: 'danger', ok: 'success', low: 'neutral', nott: 'warning' } as const
-const CHIPS: (ActivityStatus | 'all')[] = ['all', 'bad', 'ok', 'low', 'nott']
-const chipCount = (k: ActivityStatus | 'all') => (k === 'all' ? rows.value.length : counts.value[k])
-const barTone = (r: ActivityTeacherRow) => {
-  const s = activityStatus(r, threshold.value)
-  return s === 'bad' ? 'bg-danger' : s === 'ok' ? 'bg-success' : 'bg-border'
+const GROUP_TONE = {
+  unused: 'neutral',
+  low: 'danger',
+  mid: 'warning',
+  good: 'success',
+  lowData: 'neutral',
+  nott: 'warning',
+} as const
+const BAR_TONE = {
+  unused: 'bg-fg-muted',
+  low: 'bg-danger',
+  mid: 'bg-warning',
+  good: 'bg-success',
+  lowData: 'bg-border',
+  nott: 'bg-border',
+} as const
+const barTone = (r: ActivityTeacherRow) => BAR_TONE[activityGroup(r, threshold.value)]
+const groupOf = (r: ActivityTeacherRow) => activityGroup(r, threshold.value)
+const subjectsText = (r: ActivityTeacherRow) => (r.subjects ?? []).join(' · ')
+function agoText(r: ActivityTeacherRow): string {
+  const d = lastActivityDaysAgo(r.lastActivityAt, today)
+  if (d === null) return '—'
+  if (d === 0) return t('teacherActivity.ago.today')
+  if (d === 1) return t('teacherActivity.ago.yesterday')
+  return t('teacherActivity.ago.days', { n: d })
+}
+const isStale = (r: ActivityTeacherRow) => {
+  const d = lastActivityDaysAgo(r.lastActivityAt, today)
+  return d !== null && d >= STALE_DAYS
 }
 const barWidth = (v: number | null) => `${Math.max(0, Math.min(100, v ?? 0))}%`
 const initials = (name: string) =>
@@ -232,6 +277,7 @@ async function exportExcel() {
       ...range.value,
       subjectId: subjectId.value,
       classId: classId.value,
+      includeInactive: showInactive.value,
     })
   } catch (e) {
     toast.error(activityErrorMessage(e, t))
@@ -324,6 +370,12 @@ const rangeText = computed(() => rangeLabel(from.value, to.value))
             data-testid="filter-class"
           />
         </div>
+        <BaseCheckbox
+          v-model="showInactive"
+          class="sm:ml-auto"
+          :label="t('teacherActivity.showInactive')"
+          data-testid="show-inactive"
+        />
       </div>
 
       <p
@@ -340,60 +392,20 @@ const rangeText = computed(() => rangeLabel(from.value, to.value))
 
       <div v-else-if="!data" class="space-y-4" role="status" data-testid="activity-skeleton">
         <span class="sr-only">{{ t('common.loading') }}</span>
-        <div class="grid grid-cols-2 gap-3 xl:grid-cols-4">
-          <Skeleton v-for="i in 4" :key="i" class="h-20" />
-        </div>
+        <Skeleton class="h-32" />
         <Skeleton class="h-72" />
       </div>
 
       <div v-else class="space-y-4" :class="loading ? 'opacity-60' : ''" :aria-busy="loading">
-        <div class="grid grid-cols-2 gap-3 xl:grid-cols-4" data-testid="activity-kpis">
-          <div class="rounded-xl border border-border bg-surface p-4 shadow-card">
-            <p class="text-xs text-fg-muted">{{ t('teacherActivity.metric.name') }}</p>
-            <p class="mt-1 text-2xl font-bold tabular-nums text-fg" data-testid="kpi-graded">
-              {{ pctText(overall) }}
-            </p>
-            <p
-              v-if="delta !== null"
-              class="mt-0.5 text-xs"
-              :class="delta >= 0 ? 'text-success' : 'text-danger'"
-              data-testid="kpi-delta"
-            >
-              {{ delta >= 0 ? '▲' : '▼' }} {{ Math.abs(delta) }}%
-              {{ t('teacherActivity.kpi.vsPrev') }}
-            </p>
-            <p v-else class="mt-0.5 text-xs text-fg-muted">{{ rangeText }}</p>
-          </div>
-          <div class="rounded-xl border border-border bg-surface p-4 shadow-card">
-            <p class="text-xs text-fg-muted">{{ t('teacherActivity.kpi.attendance') }}</p>
-            <p class="mt-1 text-2xl font-bold tabular-nums text-fg" data-testid="kpi-attendance">
-              {{ lessonMode ? pctText(overallAtt) : '—' }}
-            </p>
-            <p class="mt-0.5 text-xs text-fg-muted">
-              {{
-                lessonMode
-                  ? t('teacherActivity.kpi.lessonMode')
-                  : t('teacherActivity.kpi.dailyMode')
-              }}
-            </p>
-          </div>
-          <div class="rounded-xl border border-border bg-surface p-4 shadow-card">
-            <p class="text-xs text-fg-muted">{{ t('teacherActivity.kpi.low') }}</p>
-            <p class="mt-1 text-2xl font-bold tabular-nums text-danger" data-testid="kpi-low">
-              {{ counts.bad }}
-            </p>
-            <p class="mt-0.5 text-xs text-fg-muted">
-              {{ t('teacherActivity.kpi.ofTeachers', { n: rows.length }) }}
-            </p>
-          </div>
-          <div class="rounded-xl border border-border bg-surface p-4 shadow-card">
-            <p class="text-xs text-fg-muted">{{ t('teacherActivity.kpi.noTimetable') }}</p>
-            <p class="mt-1 text-2xl font-bold tabular-nums text-warning" data-testid="kpi-nott">
-              {{ counts.nott }}
-            </p>
-            <p class="mt-0.5 text-xs text-fg-muted">{{ t('teacherActivity.kpi.noPct') }}</p>
-          </div>
-        </div>
+        <ActivityDistribution
+          :overall="overall"
+          :delta="delta"
+          :range-text="rangeText"
+          :counts="counts"
+          :threshold="threshold"
+          :selected="groupFilter"
+          @select="toggleGroup"
+        />
 
         <div
           v-if="candidates > 0"
@@ -423,183 +435,189 @@ const rangeText = computed(() => rangeLabel(from.value, to.value))
           data-testid="activity-empty"
         />
 
-        <div v-else class="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
-          <section class="overflow-hidden rounded-xl border border-border bg-surface shadow-card">
-            <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
-              <div
-                class="flex flex-wrap gap-1.5"
-                role="group"
-                :aria-label="t('teacherActivity.filter.status')"
-              >
-                <button
-                  v-for="k in CHIPS"
-                  :key="k"
-                  type="button"
-                  class="rounded-full border px-3 py-1 text-xs font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary-600"
-                  :class="
-                    statusFilter === k
-                      ? 'border-primary-600 bg-primary-50 text-primary-700'
-                      : 'border-border text-fg-muted hover:bg-surface-muted'
-                  "
-                  :aria-pressed="statusFilter === k"
-                  :data-testid="`chip-${k}`"
-                  @click="statusFilter = k"
-                >
-                  {{ t(`teacherActivity.chip.${k}`) }} {{ chipCount(k) }}
-                </button>
-              </div>
-              <span v-if="pendingText" class="text-xs text-fg-muted" data-testid="pending-note">
-                {{ pendingText }}
-              </span>
-            </div>
-            <div class="overflow-x-auto">
-              <table class="w-full min-w-[760px] text-left text-sm" data-testid="activity-table">
-                <caption class="sr-only">
-                  {{
-                    t('teacherActivity.title')
-                  }}
-                </caption>
-                <thead>
-                  <tr class="border-y border-border text-xs text-fg-muted">
-                    <th
-                      v-for="c in COLUMNS"
-                      :key="c.key"
-                      scope="col"
-                      class="px-3 py-2 font-medium"
-                      :class="c.align === 'right' ? 'text-right' : ''"
-                      :aria-sort="ariaSort(c.key)"
-                    >
-                      <button
-                        type="button"
-                        class="inline-flex items-center gap-1 rounded hover:text-fg focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary-600"
-                        :data-testid="`sort-${c.key}`"
-                        @click="sortBy(c.key)"
-                      >
-                        {{ t(c.labelKey) }}
-                        <component
-                          :is="sortDir === 'asc' ? ArrowUp : ArrowDown"
-                          v-if="sortKey === c.key"
-                          class="h-3 w-3"
-                          aria-hidden="true"
-                        />
-                      </button>
-                    </th>
-                    <th scope="col" class="px-3 py-2 font-medium">
-                      {{ t('teacherActivity.col.status') }}
-                    </th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-border">
-                  <tr
-                    v-for="r in visible"
-                    :key="r.teacherId"
-                    class="cursor-pointer hover:bg-surface-muted/50"
-                    :class="selectedId === r.teacherId ? 'bg-primary-50/60' : ''"
-                    :data-testid="`activity-row-${r.teacherId}`"
-                    @click="selectedId = r.teacherId"
+        <section
+          v-else
+          class="overflow-hidden rounded-xl border border-border bg-surface shadow-card"
+        >
+          <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
+            <p class="text-sm text-fg-muted" data-testid="shown-count">
+              {{ t('teacherActivity.shown', { n: visible.length }) }}
+            </p>
+            <button
+              v-if="groupFilter"
+              type="button"
+              class="inline-flex items-center gap-1.5 rounded-full border border-primary-600 bg-primary-50 px-3 py-1 text-xs font-medium text-primary-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary-600"
+              :aria-label="t('teacherActivity.dist.filterClear')"
+              data-testid="filter-clear"
+              @click="groupFilter = null"
+            >
+              {{
+                t('teacherActivity.dist.filterOn', {
+                  name: t(`teacherActivity.group.${groupFilter}`),
+                })
+              }}
+              <X class="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+            <span v-if="pendingText" class="text-xs text-fg-muted" data-testid="pending-note">
+              {{ pendingText }}
+            </span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full min-w-[720px] text-left text-sm" data-testid="activity-table">
+              <caption class="sr-only">
+                {{
+                  t('teacherActivity.title')
+                }}
+              </caption>
+              <thead>
+                <tr class="border-y border-border text-xs text-fg-muted">
+                  <th
+                    v-for="c in COLUMNS"
+                    :key="c.key"
+                    scope="col"
+                    class="px-3 py-2 font-medium"
+                    :class="c.align === 'right' ? 'text-right' : ''"
+                    :aria-sort="ariaSort(c.key)"
                   >
-                    <td class="px-3 py-2.5">
-                      <button
-                        type="button"
-                        class="flex items-center gap-2 rounded text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary-600"
-                        :aria-pressed="selectedId === r.teacherId"
-                        :aria-label="t('teacherActivity.openTeacher', { name: r.fullName })"
-                        @click.stop="selectedId = r.teacherId"
+                    <button
+                      type="button"
+                      class="inline-flex items-center gap-1 rounded hover:text-fg focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary-600"
+                      :data-testid="`sort-${c.key}`"
+                      @click="sortBy(c.key)"
+                    >
+                      {{ t(c.labelKey) }}
+                      <component
+                        :is="sortDir === 'asc' ? ArrowUp : ArrowDown"
+                        v-if="sortKey === c.key"
+                        class="h-3 w-3"
+                        aria-hidden="true"
+                      />
+                    </button>
+                  </th>
+                  <th scope="col" class="px-3 py-2 font-medium">
+                    {{ t('teacherActivity.col.status') }}
+                  </th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-border">
+                <tr
+                  v-for="r in visible"
+                  :key="r.teacherId"
+                  class="cursor-pointer hover:bg-surface-muted/50"
+                  :class="selectedId === r.teacherId ? 'bg-primary-50/60' : ''"
+                  :data-testid="`activity-row-${r.teacherId}`"
+                  @click="selectedId = r.teacherId"
+                >
+                  <td class="px-3 py-2.5">
+                    <button
+                      type="button"
+                      class="flex items-center gap-2.5 rounded text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary-600"
+                      :aria-label="t('teacherActivity.openTeacher', { name: r.fullName })"
+                      aria-haspopup="dialog"
+                      @click.stop="selectedId = r.teacherId"
+                    >
+                      <span
+                        class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary-100 text-xs font-semibold text-primary-700"
+                        aria-hidden="true"
+                        >{{ initials(r.fullName) }}</span
                       >
+                      <span class="min-w-0">
+                        <span class="flex items-center gap-2">
+                          <span class="font-medium text-fg">{{ r.fullName }}</span>
+                          <BaseBadge v-if="!r.isActive">{{ t('common.inactive') }}</BaseBadge>
+                        </span>
                         <span
-                          class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary-100 text-xs font-semibold text-primary-700"
-                          aria-hidden="true"
-                          >{{ initials(r.fullName) }}</span
+                          v-if="subjectsText(r)"
+                          class="block max-w-64 truncate text-xs text-fg-muted"
+                          data-testid="row-subjects"
+                          >{{ subjectsText(r) }}</span
                         >
-                        <span class="font-medium text-fg">{{ r.fullName }}</span>
-                        <BaseBadge v-if="!r.isActive">{{ t('common.inactive') }}</BaseBadge>
-                      </button>
-                    </td>
-                    <td class="px-3 py-2.5 text-right tabular-nums">
-                      <template v-if="r.noTimetable">—</template>
-                      <template v-else>{{ r.graded }} / {{ r.planned }}</template>
-                    </td>
-                    <td class="px-3 py-2.5">
+                      </span>
+                    </button>
+                  </td>
+                  <td class="px-3 py-2.5 text-right tabular-nums">
+                    <template v-if="r.noTimetable">—</template>
+                    <template v-else>{{ r.graded }} / {{ r.planned }}</template>
+                  </td>
+                  <td class="px-3 py-2.5">
+                    <div
+                      v-if="r.gradedPct !== null && !r.noTimetable"
+                      class="flex items-center gap-2"
+                    >
                       <div
-                        v-if="r.gradedPct !== null && !r.noTimetable"
-                        class="flex items-center gap-2"
+                        class="h-1.5 w-14 overflow-hidden rounded-full bg-surface-muted"
+                        aria-hidden="true"
                       >
                         <div
-                          class="h-1.5 w-14 overflow-hidden rounded-full bg-surface-muted"
-                          aria-hidden="true"
-                        >
-                          <div
-                            class="h-full rounded-full"
-                            :class="barTone(r)"
-                            :style="{ width: barWidth(r.gradedPct) }"
-                          />
-                        </div>
-                        <span class="w-10 tabular-nums">{{ pctText(r.gradedPct) }}</span>
+                          class="h-full rounded-full"
+                          :class="barTone(r)"
+                          :style="{ width: barWidth(r.gradedPct) }"
+                        />
                       </div>
-                      <span v-else class="text-fg-muted">—</span>
-                    </td>
-                    <td class="px-3 py-2.5 text-right tabular-nums">
-                      {{ lessonMode && !r.noTimetable ? pctText(r.attendedPct) : '—' }}
-                    </td>
-                    <td class="px-3 py-2.5 text-right tabular-nums">
-                      {{ lateText(r.avgLateDays, t('teacherActivity.unit.day')) }}
-                    </td>
-                    <td class="px-3 py-2.5 text-right tabular-nums">{{ r.activeDays }}</td>
-                    <td class="px-3 py-2.5 text-fg-muted">
-                      {{ formatLastActivity(r.lastActivityAt) }}
-                    </td>
-                    <td class="px-3 py-2.5">
-                      <BaseBadge :tone="STATUS_TONE[activityStatus(r, threshold)]">
-                        {{ t(`teacherActivity.status.${activityStatus(r, threshold)}`) }}
-                      </BaseBadge>
-                    </td>
-                  </tr>
-                  <tr v-if="visible.length === 0">
-                    <td
-                      colspan="8"
-                      class="px-3 py-8 text-center text-sm text-fg-muted"
-                      data-testid="activity-no-match"
-                    >
-                      {{ t('common.noResults') }}
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-            <p
-              class="flex flex-wrap items-center justify-between gap-2 border-t border-border px-4 py-2 text-xs text-fg-muted"
-            >
-              <span>{{ t('teacherActivity.footHint') }}</span>
-              <span v-if="data.lastRun?.finishedAt" data-testid="last-run">
-                {{
-                  t('teacherActivity.lastRun', {
-                    at: formatDayTimeTashkent(data.lastRun.finishedAt),
-                  })
-                }}
-              </span>
-            </p>
-          </section>
-
-          <TeacherDetailPane
-            v-if="selectedId"
-            ref="detail"
-            :teacher-id="selectedId"
-            :range="range"
-            :threshold="threshold"
-            :can-manage="true"
-            @add-leave="openLeave"
-          />
-          <aside
-            v-else
-            class="flex items-center gap-2 rounded-xl border border-dashed border-border bg-surface p-6 text-sm text-fg-muted"
-            data-testid="pane-placeholder"
+                      <span class="w-10 tabular-nums">{{ pctText(r.gradedPct) }}</span>
+                    </div>
+                    <span v-else class="text-fg-muted">—</span>
+                  </td>
+                  <td v-if="lessonMode" class="px-3 py-2.5 text-right tabular-nums">
+                    {{ !r.noTimetable ? pctText(r.attendedPct) : '—' }}
+                  </td>
+                  <td class="px-3 py-2.5 text-right tabular-nums">
+                    {{ lateText(r.avgLateDays, t('teacherActivity.unit.day')) }}
+                  </td>
+                  <td class="px-3 py-2.5 text-right tabular-nums">{{ r.activeDays }}</td>
+                  <td
+                    class="whitespace-nowrap px-3 py-2.5"
+                    :class="isStale(r) ? 'font-medium text-danger' : 'text-fg-muted'"
+                    :title="formatLastActivity(r.lastActivityAt)"
+                    data-testid="row-last"
+                  >
+                    {{ agoText(r) }}
+                  </td>
+                  <td class="px-3 py-2.5">
+                    <BaseBadge :tone="GROUP_TONE[groupOf(r)]">
+                      {{ t(`teacherActivity.group.${groupOf(r)}`) }}
+                    </BaseBadge>
+                  </td>
+                </tr>
+                <tr v-if="visible.length === 0">
+                  <td
+                    :colspan="COLUMNS.length + 1"
+                    class="px-3 py-8 text-center text-sm text-fg-muted"
+                    data-testid="activity-no-match"
+                  >
+                    {{ t('common.noResults') }}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p
+            class="flex flex-wrap items-center justify-between gap-2 border-t border-border px-4 py-2 text-xs text-fg-muted"
           >
-            <ChevronRight class="h-4 w-4 shrink-0" aria-hidden="true" />
-            {{ t('teacherActivity.pane.pick') }}
-          </aside>
-        </div>
+            <span>
+              {{ t('teacherActivity.footHint') }}
+              <template v-if="!lessonMode"> · {{ t('teacherActivity.kpi.dailyMode') }}</template>
+            </span>
+            <span v-if="data.lastRun?.finishedAt" data-testid="last-run">
+              {{
+                t('teacherActivity.lastRun', {
+                  at: formatDayTimeTashkent(data.lastRun.finishedAt),
+                })
+              }}
+            </span>
+          </p>
+        </section>
       </div>
     </template>
+
+    <TeacherDetailDrawer
+      ref="detail"
+      :teacher-id="selectedId"
+      :range="range"
+      :threshold="threshold"
+      @close="selectedId = null"
+      @add-leave="openLeave"
+    />
 
     <LeaveModal
       :open="leave.open"

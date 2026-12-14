@@ -101,6 +101,24 @@ const router = createRouter({
           meta: { roles: ['superadmin'], titleKey: 'teacherActivity.network.title' },
         },
         {
+          path: 'teacher-activity/weeks',
+          name: 'teacher-activity-weeks',
+          component: () => import('@/views/teacher-activity/ActivityWeeksView.vue'),
+          // Maktab tanlanmagan superadmin -> Barcha maktablar (asosiy sahifa bilan bir xil)
+          beforeEnter: () => {
+            const auth = useAuthStore()
+            if (auth.isSuperadmin && !useSchoolContextStore().schoolId) {
+              return { name: 'teacher-activity-network' }
+            }
+            return true
+          },
+          meta: {
+            roles: ['superadmin', 'school_admin'],
+            permission: PERMISSIONS.TEACHERS_ACTIVITY,
+            titleKey: 'teacherActivity.tabs.weeks',
+          },
+        },
+        {
           path: 'teacher-activity/warnings',
           name: 'teacher-activity-warnings',
           component: () => import('@/views/teacher-activity/WarningCandidatesView.vue'),
