@@ -7,6 +7,7 @@ import { useUiStore } from '@/stores/ui'
 import AppHeader from '@/components/layout/AppHeader.vue'
 import AppSidebar from '@/components/layout/AppSidebar.vue'
 import InstallBanner from '@/components/pwa/InstallBanner.vue'
+import TeacherWarningBanner from '@/components/teacherActivity/TeacherWarningBanner.vue'
 
 const ui = useUiStore()
 const route = useRoute()
@@ -38,6 +39,7 @@ const online = useOnline()
         data-testid="main"
       >
         <InstallBanner />
+        <TeacherWarningBanner />
         <RouterView />
       </main>
     </div>

@@ -37,6 +37,7 @@ import {
   FileText,
   Tags,
   Network,
+  Activity,
 } from 'lucide-vue-next'
 import type { Role } from '@/api/types'
 import type { FeatureKey } from '@/stores/features'
@@ -380,6 +381,29 @@ export const NAV_ITEMS: NavItem[] = [
     financeModule: true,
   },
   {
+    name: 'my-activity',
+    group: 'myWork',
+    labelKey: 'nav.myActivity',
+    icon: Activity,
+    roles: ['teacher'],
+  },
+  {
+    name: 'teacher-activity-network',
+    group: 'academic',
+    labelKey: 'nav.teacherActivityNetwork',
+    icon: Network,
+    roles: ['superadmin'],
+  },
+  {
+    name: 'teacher-activity',
+    group: 'academic',
+    labelKey: 'nav.teacherActivity',
+    icon: Activity,
+    roles: ['superadmin', 'school_admin'],
+    permission: PERMISSIONS.TEACHERS_ACTIVITY,
+    activePrefixes: ['/teacher-activity'],
+  },
+  {
     name: 'superadmins',
     group: 'system',
     labelKey: 'nav.superadmins',
@@ -397,12 +421,15 @@ export const NAV_DISPLAY_ORDER: string[] = [
   'my-classes',
   'my-timetable',
   'my-scores',
+  'my-activity',
   'classes',
   'timetable',
   'substitutions',
   'students',
   'parents',
   'teachers',
+  'teacher-activity-network',
+  'teacher-activity',
   'academic-years',
   'scoring',
   'grading',

@@ -77,6 +77,56 @@ const router = createRouter({
           meta: { roles: ['superadmin'], titleKey: 'nav.schoolAdmins' },
         },
         {
+          path: 'teacher-activity',
+          name: 'teacher-activity',
+          component: () => import('@/views/teacher-activity/ActivityTeachersView.vue'),
+          // Superadmin maktab tanlamagan bo'lsa -> Barcha maktablar (`beforeEnter`: sabab finance bilan bir xil)
+          beforeEnter: () => {
+            const auth = useAuthStore()
+            if (auth.isSuperadmin && !useSchoolContextStore().schoolId) {
+              return { name: 'teacher-activity-network' }
+            }
+            return true
+          },
+          meta: {
+            roles: ['superadmin', 'school_admin'],
+            permission: PERMISSIONS.TEACHERS_ACTIVITY,
+            titleKey: 'teacherActivity.title',
+          },
+        },
+        {
+          path: 'teacher-activity/network',
+          name: 'teacher-activity-network',
+          component: () => import('@/views/teacher-activity/ActivityNetworkView.vue'),
+          meta: { roles: ['superadmin'], titleKey: 'teacherActivity.network.title' },
+        },
+        {
+          path: 'teacher-activity/warnings',
+          name: 'teacher-activity-warnings',
+          component: () => import('@/views/teacher-activity/WarningCandidatesView.vue'),
+          meta: {
+            roles: ['superadmin', 'school_admin'],
+            permission: PERMISSIONS.TEACHERS_ACTIVITY,
+            titleKey: 'teacherActivity.tabs.warnings',
+          },
+        },
+        {
+          path: 'teacher-activity/calendar',
+          name: 'teacher-activity-calendar',
+          component: () => import('@/views/teacher-activity/CalendarLeavesView.vue'),
+          meta: {
+            roles: ['superadmin', 'school_admin'],
+            permission: PERMISSIONS.TEACHERS_ACTIVITY,
+            titleKey: 'teacherActivity.tabs.calendar',
+          },
+        },
+        {
+          path: 'my-activity',
+          name: 'my-activity',
+          component: () => import('@/views/teacher-activity/MyActivityView.vue'),
+          meta: { roles: ['teacher'], titleKey: 'teacherActivity.mine.title' },
+        },
+        {
           path: 'finance',
           // finance.view -> Umumiy; cash/approve -> Kassa; faqat reports -> Hisobotlar
           // superadmin maktab tanlamagan bo'lsa -> Barcha maktablar

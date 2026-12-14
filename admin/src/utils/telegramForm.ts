@@ -21,6 +21,7 @@ export const NOTIFY_KEYS: readonly (keyof TelegramNotifyToggles)[] = [
   'ratingResults',
   'examResults',
   'examReminders',
+  'teacherActivity',
 ]
 
 export const WEEKDAYS = [1, 2, 3, 4, 5, 6, 7] as const
@@ -40,6 +41,7 @@ export const DEFAULT_TELEGRAM_FORM: TelegramMessageSettings = {
     ratingResults: true,
     examResults: true,
     examReminders: true,
+    teacherActivity: true,
   },
   dailyReportAbsentNames: true,
 }

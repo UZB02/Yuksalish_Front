@@ -24,11 +24,12 @@ describe('dars jadvali (P1) marshrutlari va menyusi', () => {
     expect(names(ctx('school_admin', ['timetable.manage']))).toEqual(['timetable'])
     expect(names(ctx('school_admin', ['classes.manage']))).not.toContain('timetable')
     expect(names(ctx('school_admin', ['timetable.manage']))).not.toContain('my-timetable')
-    expect(names(ctx('teacher'))).toEqual(['my-classes', 'my-timetable'])
+    expect(names(ctx('teacher'))).toEqual(['my-classes', 'my-timetable', 'my-activity'])
     expect(names(ctx('teacher', ['timetable.view']))).toEqual([
       'my-classes',
       'timetable',
       'my-timetable',
+      'my-activity',
     ])
     expect(names(ctx('superadmin'))).toContain('timetable')
     expect(names(ctx('superadmin'))).not.toContain('my-timetable')

@@ -6,6 +6,7 @@ export const PERMISSIONS = {
   STUDENTS_VIEW: 'students.view',
   STUDENTS_MANAGE: 'students.manage',
   TEACHERS_MANAGE: 'teachers.manage',
+  TEACHERS_ACTIVITY: 'teachers.activity',
   SCORES_CREATE: 'scores.create',
   SCORES_EDIT: 'scores.edit',
   GRADES_CREATE: 'grades.create',
@@ -67,6 +68,12 @@ export const FALLBACK_PERMISSIONS: PermissionMeta[] = [
   },
   { key: 'students.manage', group: 'students', label: 'students.manage', roles: ['school_admin'] },
   { key: 'teachers.manage', group: 'teachers', label: 'teachers.manage', roles: ['school_admin'] },
+  {
+    key: 'teachers.activity',
+    group: 'teachers',
+    label: 'teachers.activity',
+    roles: ['school_admin'],
+  },
   {
     key: 'scores.create',
     group: 'scores',

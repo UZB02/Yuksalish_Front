@@ -48,6 +48,7 @@ describe('visibleSettingsTabs', () => {
       'telegram',
       'parents',
       'finance',
+      'teacherActivity',
     ])
   })
   it("attendance.settings maktab admini faqat Davomat, Dars jadvali va Telegram tablarini ko'radi", () => {

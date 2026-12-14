@@ -49,6 +49,9 @@ const PATHS: Record<string, string> = {
   timetable: '/timetable',
   'my-timetable': '/my-timetable',
   substitutions: '/substitutions',
+  'my-activity': '/my-activity',
+  'teacher-activity-network': '/teacher-activity/network',
+  'teacher-activity': '/teacher-activity',
 }
 
 const SCHOOL_ADMIN_PERMS = [
@@ -210,7 +213,7 @@ describe('AppSidebar guruhlash', () => {
     const { w } = await setup({ role: 'superadmin' })
     expect(structure(w)).toEqual([
       T.dashboard,
-      `${label('academic')}: ${T.classes}, ${T.timetable}, ${T.substitutions}, ${T.students}, ${T.parents}, ${T.teachers}, ${T.academicYears}`,
+      `${label('academic')}: ${T.classes}, ${T.timetable}, ${T.substitutions}, ${T.students}, ${T.parents}, ${T.teachers}, ${T.teacherActivityNetwork}, ${T.teacherActivity}, ${T.academicYears}`,
       `${label('grading')}: ${T.scoring}, ${T.grading}, ${T.journal}, ${T.scoresHistory}`,
       `${label('attendance')}: ${T.attendance}, ${T.attendanceHistory}`,
       `${label('finance')}: ${T.financeNetwork}, ${T.financeOverview}, ${T.financeCash}, ${T.financeDebtors}, ${T.financeReports}, ${T.financeContracts}, ${T.financeFeePlans}`,
@@ -237,7 +240,7 @@ describe('AppSidebar guruhlash', () => {
     const { w } = await setup({ role: 'teacher', permissions: TEACHER_PERMS })
     expect(structure(w)).toEqual([
       T.dashboard,
-      `${label('myWork')}: ${T.myClasses}, ${T.myTimetable}, ${T.myScores}`,
+      `${label('myWork')}: ${T.myClasses}, ${T.myTimetable}, ${T.myScores}, ${T.myActivity}`,
       T.students,
       `${label('grading')}: ${T.grading}, ${T.journal}`,
       `${label('attendance')}: ${T.attendance}, ${T.attendanceHistory}`,
@@ -380,6 +383,8 @@ describe('AppSidebar ixcham (rail) rejim', () => {
       T.students,
       T.parents,
       T.teachers,
+      T.teacherActivityNetwork,
+      T.teacherActivity,
       T.academicYears,
       T.scoring,
       T.grading,
@@ -418,6 +423,7 @@ describe('AppSidebar ixcham (rail) rejim', () => {
       T.myClasses,
       T.myTimetable,
       T.myScores,
+      T.myActivity,
       T.students,
       T.grading,
       T.journal,

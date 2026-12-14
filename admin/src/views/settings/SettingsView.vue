@@ -3,6 +3,7 @@ import { computed, type Component } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import {
+  Activity,
   CalendarCheck,
   CalendarDays,
   ClipboardCheck,
@@ -31,6 +32,7 @@ import TimetableSettingsTab from './TimetableSettingsTab.vue'
 import TelegramSettingsTab from './TelegramSettingsTab.vue'
 import ParentsSettingsTab from './ParentsSettingsTab.vue'
 import FinanceSettingsTab from './FinanceSettingsTab.vue'
+import TeacherActivitySettingsTab from './TeacherActivitySettingsTab.vue'
 
 interface SettingsTab {
   key: SettingsTabKey
@@ -96,6 +98,12 @@ const ALL: SettingsTab[] = [
     icon: Wallet,
     component: FinanceSettingsTab,
   },
+  {
+    key: 'teacherActivity',
+    labelKey: 'settings.tabs.teacherActivity',
+    icon: Activity,
+    component: TeacherActivitySettingsTab,
+  },
 ]
 
 /** Yon menyu guruhlari (bo'sh guruhlar rolga qarab yashiriladi) */
@@ -107,6 +115,7 @@ const GROUPS: { key: string; tabs: SettingsTabKey[] }[] = [
   { key: 'integrations', tabs: ['telegram'] },
   { key: 'parentsCabinet', tabs: ['parents'] },
   { key: 'finance', tabs: ['finance'] },
+  { key: 'teacherActivity', tabs: ['teacherActivity'] },
 ]
 
 const { t } = useI18n()

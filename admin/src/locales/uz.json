@@ -126,7 +126,10 @@
     "financeCash": "Kassa",
     "financeContracts": "Shartnomalar",
     "financeFeePlans": "Tariflar",
-    "financeReports": "Hisobotlar"
+    "financeReports": "Hisobotlar",
+    "teacherActivity": "O'qituvchilar faolligi",
+    "teacherActivityNetwork": "Faollik: barcha maktablar",
+    "myActivity": "Mening faolligim"
   },
   "finance": {
     "title": "Moliya",
@@ -1309,6 +1312,7 @@
       "students_view": "O'quvchilarni ko'rish",
       "students_manage": "O'quvchilarni boshqarish",
       "teachers_manage": "O'qituvchilarni boshqarish",
+      "teachers_activity": "O'qituvchilar faolligi: ko'rish, kalendar va ta'tillarni yuritish",
       "scores_create": "Ball qo'yish",
       "scores_edit": "Ballni tahrirlash",
       "reports_view": "Hisobotlarni ko'rish",
@@ -1920,7 +1924,8 @@
       "schoolLogo": "Maktab logosi",
       "telegram": "Telegram bot",
       "parents": "Ota-ona kabineti",
-      "finance": "Moliya"
+      "finance": "Moliya",
+      "teacherActivity": "O'qituvchilar faolligi"
     },
     "navLabel": "Sozlamalar bo'limlari",
     "groups": {
@@ -1930,7 +1935,8 @@
       "appearance": "Ko'rinish",
       "integrations": "Integratsiyalar",
       "parentsCabinet": "Ota-onalar",
-      "finance": "Moliya"
+      "finance": "Moliya",
+      "teacherActivity": "O'qituvchilar faolligi"
     },
     "sections": {
       "scoring": "Ball chegaralari, izoh talabi va bahoni tahrirlash qoidalari.",
@@ -1943,7 +1949,8 @@
       "schoolLogo": "Maktabingiz logosi hujjatlar va ochiq sahifada ko'rinadi.",
       "telegram": "Bot ulanishi va xabarlar jadvali.",
       "parents": "Ota-ona kabineti: yoqish, ko'rinadigan bo'limlar, ketgan o'quvchilar va davomat xabari.",
-      "finance": "Moliya moduli: hisoblanadigan oylar, to'lov muddati, yaxlitlash va oy o'rtasi qoidalari."
+      "finance": "Moliya moduli: hisoblanadigan oylar, to'lov muddati, yaxlitlash va oy o'rtasi qoidalari.",
+      "teacherActivity": "Baho qo'yilgan darslar chegarasi, haftalik baholash va ogohlantirish rejimi (faqat superadmin)."
     },
     "scope": {
       "label": "Qamrov",
@@ -3618,6 +3625,325 @@
     "copied": "Nusxalandi",
     "notConfigured": "Avval bot tokenini kiriting"
   },
+  "teacherActivity": {
+    "title": "O'qituvchilar faolligi",
+    "metric": {
+      "name": "Baho qo'yilgan darslar",
+      "short": "Baho qo'yilgan",
+      "hint": "Jadvaldagi darslarning nechtasida kamida 1 ta baho qo'yilgan"
+    },
+    "export": "Excel",
+    "needSchool": "Maktabni tanlang",
+    "needSchoolHint": "Bu bo'lim bitta maktab bo'yicha ishlaydi. Maktabni tanlang yoki \"Barcha maktablar\" sahifasidan kiring.",
+    "loadFailed": "Ma'lumotni yuklab bo'lmadi",
+    "disabledNote": "Bu maktabda faollik o'lchovi yoqilmagan: nomzod va ogohlantirishlar yaratilmaydi. Yoqish: Sozlamalar > O'qituvchilar faolligi (avval \"Tasdiq bilan\" rejimida).",
+    "pendingNote": "{range} hali yakunlanmagan (baho qo'yish muddati)",
+    "empty": "O'qituvchilar topilmadi",
+    "emptyHint": "Tanlangan davr va filtr bo'yicha ma'lumot yo'q.",
+    "footHint": "O'qituvchini bosing: tafsiloti o'ngda ochiladi. Saralash: ustun nomini bosing.",
+    "lastRun": "Oxirgi hisob: {at}",
+    "openTeacher": "{name}: tafsilotni ochish",
+    "tabs": {
+      "label": "Faollik bo'limlari",
+      "overview": "Faollik",
+      "warnings": "Ogohlantirish nomzodlari",
+      "calendar": "Kalendar va ta'tillar"
+    },
+    "period": {
+      "label": "Davr",
+      "thisWeek": "Shu hafta",
+      "lastWeek": "O'tgan hafta",
+      "month": "Oy",
+      "custom": "Oraliq...",
+      "from": "Boshlanish sanasi",
+      "to": "Tugash sanasi"
+    },
+    "filter": {
+      "subject": "Fan",
+      "class": "Sinf",
+      "allSubjects": "Barcha fanlar",
+      "allClasses": "Barcha sinflar",
+      "status": "Holat"
+    },
+    "chip": {
+      "all": "Hammasi",
+      "bad": "Past",
+      "ok": "Normal",
+      "low": "Kam ma'lumot",
+      "nott": "Jadvalsiz"
+    },
+    "status": {
+      "bad": "Past",
+      "ok": "Normal",
+      "low": "Kam ma'lumot",
+      "nott": "Jadvalsiz"
+    },
+    "kpi": {
+      "vsPrev": "oldingi davrga nisbatan",
+      "attendance": "Davomat olingan darslar",
+      "lessonMode": "dars rejimi",
+      "dailyMode": "kunlik rejimda o'lchanmaydi",
+      "low": "Faolligi past",
+      "ofTeachers": "{n} o'qituvchidan",
+      "noTimetable": "Jadvalsiz o'qituvchilar",
+      "noPct": "foiz hisoblanmaydi"
+    },
+    "col": {
+      "teacher": "O'qituvchi",
+      "lessons": "Darslar",
+      "attendance": "Davomat",
+      "late": "Kechikish",
+      "activeDays": "Faol kun",
+      "lastActivity": "Oxirgi faollik",
+      "status": "Holat"
+    },
+    "unit": {
+      "day": "kun"
+    },
+    "banner": {
+      "title": "{n} ta ogohlantirish nomzodi",
+      "text": "tasdiqlashni kutmoqda.",
+      "review": "Ko'rib chiqish"
+    },
+    "pane": {
+      "title": "O'qituvchi tafsiloti",
+      "lastActivity": "Oxirgi faollik",
+      "trend": "Haftalik trend",
+      "trendAria": "{name}: haftalik baho qo'yilgan darslar ulushi. {values}",
+      "threshold": "Chegara: {n}%",
+      "noWeeks": "Haftalik ma'lumot yo'q",
+      "pendingWeek": "hafta hali yakunlanmagan",
+      "classSubject": "Sinf va fan bo'yicha",
+      "noClassSubject": "Sinf va fan kesimi yo'q",
+      "lateness": "Baho kiritishdagi kechikish",
+      "avg": "o'rtacha",
+      "avgLateLine": "baho o'rtacha {value} kechikib qo'yilgan",
+      "bucket": {
+        "d0": "Shu kun",
+        "d1": "1 kun",
+        "d23": "2–3 kun",
+        "d4p": "4+ kun"
+      },
+      "noGrades": "Davrda baho yo'q",
+      "excluded": "Dam olish va ta'til kunlari: {n} (hisobga olinmagan)",
+      "warnings": "Ogohlantirishlar tarixi",
+      "noWarnings": "Ogohlantirish bo'lmagan",
+      "addLeave": "Ta'til qo'shish",
+      "pick": "Tafsilot uchun jadvaldan o'qituvchini tanlang"
+    },
+    "level": "{n}-daraja",
+    "wstatus": {
+      "candidate": "Kutilmoqda",
+      "sent": "Yuborilgan",
+      "dismissed": "Rad etilgan"
+    },
+    "network": {
+      "title": "Barcha maktablar faolligi",
+      "subtitle": "Faqat ko'rish. Maktabni bosing: o'qituvchilar ro'yxati ochiladi.",
+      "empty": "Maktablar topilmadi",
+      "kpiSchools": "Maktablar",
+      "kpiTeachers": "{n} ta o'qituvchi",
+      "kpiLowSchools": "Faolligi past maktablar",
+      "kpiBelow": "{n}% dan past",
+      "colSchool": "Maktab",
+      "colTeachers": "O'qituvchilar",
+      "colComputed": "Oxirgi hisob",
+      "openRow": "{school}: o'qituvchilar faolligini ochish",
+      "note": "Faqat yakunlangan kunlar hisobga olinadi. Davomat faqat dars rejimidagi maktablarda o'lchanadi."
+    },
+    "warnings": {
+      "subtitle": "Haftalik baholash nomzodlari: yuborish yoki sabab bilan rad etish.",
+      "week": "Hafta",
+      "allWeeks": "Barcha haftalar",
+      "levelCol": "Daraja",
+      "reasons": "Sabablar",
+      "numbers": "Raqamlar (muzlatilgan)",
+      "frozen": "Hisoblangan paytdagi raqamlar: keyingi qayta hisoblar o'zgartirmaydi",
+      "frozenNote": "Raqamlar ogohlantirish yaratilgan paytda muzlatilgan va keyin o'zgarmaydi.",
+      "empty": "Ogohlantirish yo'q",
+      "emptyHint": "Tanlangan holat va hafta bo'yicha yozuv topilmadi.",
+      "send": "Yuborish",
+      "sendFor": "{name}ga ogohlantirishni yuborish",
+      "sendTitle": "Ogohlantirishni yuborasizmi?",
+      "sendText": "{name}: {week}. O'qituvchiga ilovada va (ulangan bo'lsa) Telegramda yuboriladi. Qayta yuborib bo'lmaydi.",
+      "sent": "Ogohlantirish yuborildi",
+      "dismiss": "Rad etish",
+      "dismissFor": "{name} ogohlantirishini rad etish",
+      "dismissTitle": "Nomzodni rad etish",
+      "dismissed": "Nomzod rad etildi",
+      "reasonRequired": "Rad etish sababini kiriting",
+      "reason": {
+        "label": "Rad etish sababi",
+        "graded": "Baho qo'yilgan darslar",
+        "attendance": "Davomat",
+        "late": "Kechikish"
+      },
+      "evaluate": "Haftani qayta baholash",
+      "evaluateHint": "Tanlangan maktab uchun hafta qayta hisoblanadi va yangi nomzodlar yaratiladi. Mavjud yozuvlar o'zgarmaydi.",
+      "skipped": {
+        "disabled": "Bu maktabda faollik o'lchovi yoqilmagan yoki ogohlantirish rejimi o'chiq",
+        "not_finished": "Hafta hali tugamagan",
+        "pending": "Baho qo'yish muddati hali yopilmagan kunlar bor"
+      },
+      "evalDone": "Yangi nomzod: {created}. Jami kutilmoqda: {candidates}, yuborilgan: {sent}"
+    },
+    "calendar": {
+      "title": "Kalendar va ta'tillar",
+      "subtitle": "Bayram, ta'til va o'qituvchi yo'qligi kunlari foizga ta'sir qilmaydi.",
+      "tab": {
+        "calendar": "Kalendar",
+        "leaves": "O'qituvchi ta'tillari"
+      },
+      "add": "Kun qo'shish",
+      "addTitle": "Kalendarga yozuv qo'shish",
+      "editTitle": "Kalendar yozuvini tahrirlash",
+      "titleLabel": "Nomi",
+      "kindLabel": "Turi",
+      "scopeLabel": "Qamrov",
+      "dates": "Sanalar",
+      "kind": {
+        "holiday": "Bayram",
+        "vacation": "Ta'til",
+        "exam_week": "Imtihon haftasi",
+        "other": "Boshqa"
+      },
+      "scope": {
+        "global": "Global",
+        "school": "Maktab"
+      },
+      "readOnly": "Faqat superadmin o'zgartiradi",
+      "empty": "Kalendar bo'sh",
+      "emptyHint": "Bayram va ta'til kunlarini qo'shing: ular o'lchovdan chiqariladi.",
+      "created": "Yozuv qo'shildi",
+      "updated": "Yozuv saqlandi",
+      "deleted": "Yozuv o'chirildi",
+      "deleteTitle": "Yozuvni o'chirasizmi?",
+      "deleteText": "\"{title}\" kalendardan o'chiriladi. Foizlar keyingi hisobda qayta chiqadi."
+    },
+    "leaves": {
+      "title": "O'qituvchi ta'tillari",
+      "add": "Ta'til qo'shish",
+      "addTitle": "O'qituvchi ta'tili",
+      "editTitle": "Ta'tilni tahrirlash",
+      "hint": "Bu kunlar o'qituvchining foiziga kirmaydi.",
+      "teacher": "O'qituvchi",
+      "reason": "Sabab (ixtiyoriy)",
+      "empty": "Ta'tillar yo'q",
+      "emptyHint": "Kasallik yoki xizmat safari kunlarini kiriting.",
+      "needSchoolHint": "O'qituvchi ta'tillari maktab bo'yicha yuritiladi. Avval maktabni tanlang.",
+      "created": "Ta'til qo'shildi",
+      "updated": "Ta'til saqlandi",
+      "deleted": "Ta'til o'chirildi",
+      "deleteTitle": "Ta'tilni o'chirasizmi?",
+      "deleteText": "{name} ta'tili o'chiriladi."
+    },
+    "form": {
+      "from": "Boshlanish",
+      "to": "Tugash",
+      "orderError": "Tugash sanasi boshlanishdan oldin bo'lmasin",
+      "reasonTooLong": "Ko'pi bilan {n} ta belgi",
+      "titleTooLong": "Ko'pi bilan {n} ta belgi"
+    },
+    "errors": {
+      "conflict": "Bu ogohlantirish allaqachon hal qilingan. Ro'yxat yangilandi.",
+      "notFound": "Yozuv topilmadi. Ro'yxat yangilandi.",
+      "forbidden": "Bu amal uchun ruxsat yo'q"
+    },
+    "mine": {
+      "title": "Mening faolligim",
+      "banner": "Sizga {n} ta yangi ogohlantirish yuborilgan.",
+      "open": "Ko'rish",
+      "noTimetable": "Sizga dars jadvali kiritilmagan: foiz hisoblanmaydi.",
+      "ofLessons": "{planned} ta darsdan {graded} tasiga",
+      "trend": "So'nggi haftalar",
+      "trendAria": "Haftalik baho qo'yilgan darslar ulushi. {values}",
+      "ungraded": "Baho qo'yilmagan darslar",
+      "ungradedHint": "Kunni bosing: jurnal shu kun bilan ochiladi.",
+      "dayGap": "{planned} ta darsdan {missing} tasida baho yo'q",
+      "openJournal": "Jurnalni ochish",
+      "allGraded": "Hamma darslarga baho qo'yilgan.",
+      "warnings": "Ogohlantirishlar",
+      "noWarnings": "Ogohlantirishlar yo'q.",
+      "new": "Yangi",
+      "warningText": "O'tgan hafta {planned} ta darsdan {graded} tasiga baho qo'yilgan."
+    }
+  },
+  "settingsTeacherActivity": {
+    "fields": {
+      "enabled": {
+        "label": "O'lchovni yoqish",
+        "hint": "Yoqilmagan maktabda baholash va ogohlantirish yo'q."
+      },
+      "warnMode": {
+        "label": "Ogohlantirish rejimi",
+        "hint": "Tasdiq bilan: nomzodlarni rahbariyat ko'rib chiqadi. Avtomatik: tasdiqsiz yuboriladi. O'chiq: ogohlantirish yo'q."
+      },
+      "minGradedPct": {
+        "label": "Baho qo'yilgan darslar chegarasi (%)",
+        "hint": "Shundan past bo'lsa o'qituvchi nomzod bo'ladi."
+      },
+      "minAttendancePct": {
+        "label": "Davomat chegarasi (%)",
+        "hint": "Faqat dars rejimidagi davomatda."
+      },
+      "maxAvgLateDays": {
+        "label": "Baho kiritishda o'rtacha kechikish (kun)",
+        "hint": "Shundan oshsa nomzod bo'ladi."
+      },
+      "minPlannedLessons": {
+        "label": "Haftada eng kam dars",
+        "hint": "Undan kam darsda hafta baholanmaydi (kam ma'lumot)."
+      },
+      "evaluateWeekday": {
+        "label": "Baholash kuni",
+        "hint": "O'tgan hafta shu kuni baholanadi."
+      },
+      "evaluateTime": {
+        "label": "Baholash vaqti",
+        "hint": "Toshkent vaqti bilan."
+      },
+      "consecutiveWeeksToEscalate": {
+        "label": "3-darajagacha ketma-ket hafta",
+        "hint": "Shuncha hafta ketma-ket past bo'lsa daraja 3 va rahbariyatga belgi."
+      },
+      "notifyTeacher": {
+        "label": "O'qituvchiga xabar",
+        "hint": "Yuborilgan ogohlantirish ilovada va Telegramda."
+      },
+      "notifyAdmins": {
+        "label": "Rahbariyatga yig'ma",
+        "hint": "Haftalik yig'ma xabar (Telegram sozlamalaridagi o'tkazgich bilan)."
+      }
+    },
+    "options": {
+      "warnMode": {
+        "approve": "Tasdiq bilan",
+        "auto": "Avtomatik",
+        "off": "O'chiq"
+      }
+    },
+    "warnHelp": {
+      "approve": "Tavsiya: nomzodlar ro'yxatini rahbariyat ko'radi va \"Yuborish\" yoki \"Rad etish\" ni tanlaydi.",
+      "auto": "Ogohlantirishlar tasdiqsiz darhol yuboriladi. 2–4 hafta kalibrlashdan keyin yoqing.",
+      "off": "Faqat statistika, ogohlantirish yaratilmaydi."
+    },
+    "enableNote": "Standart holatda o'chiq. Avval \"Tasdiq bilan\" rejimida yoqing va bir necha hafta nomzodlarni kuzating.",
+    "enable": {
+      "title": "Faollik o'lchovini yoqasizmi?",
+      "text": "Haftalik baholash boshlanadi. Tavsiya: avval \"Tasdiq bilan\" rejimida ishlating, chunki nomzodlar o'qituvchiga faqat sizning tasdig'ingiz bilan yuboriladi.",
+      "confirm": "Yoqish"
+    },
+    "auto": {
+      "title": "Avtomatik rejimni yoqasizmi?",
+      "text": "O'qituvchilarga ogohlantirishlar tasdiqsiz yuboriladi. Avval \"Tasdiq bilan\" rejimida 2–4 hafta kuzatishni tavsiya etamiz.",
+      "confirm": "Avtomatik yuborish"
+    },
+    "errors": {
+      "range": "{min} dan {max} gacha son kiriting",
+      "int": "{min} dan {max} gacha butun son kiriting",
+      "time": "Vaqtni SS:DD ko'rinishida kiriting"
+    }
+  },
   "settingsTelegram": {
     "connectionTitle": "Bot ulanishi",
     "botsTitle": "Telegram botlar",
@@ -3704,6 +4030,10 @@
       "examReminders": {
         "label": "Imtihon eslatmasi",
         "hint": "Imtihon boshlanishidan 30 daqiqa oldin nazoratchilarga"
+      },
+      "teacherActivity": {
+        "label": "O'qituvchilar faolligi: haftalik yig'ma",
+        "hint": "Haftalik baholash natijasi maktab ma'muriyatiga va tanlagan superadminlarga"
       }
     },
     "errors": {
@@ -4120,7 +4450,8 @@
       "exam": "Imtihonlar",
       "parent": "Ota-ona kabineti",
       "parent_announcement": "Ota-onalarga e'lon",
-      "finance": "Moliya"
+      "finance": "Moliya",
+      "teacher_activity": "O'qituvchilar faolligi"
     },
     "entities": {
       "academic_year": "O'quv yili",
@@ -4154,6 +4485,9 @@
       "parent_announcement": "Ota-onalarga e'lon",
       "parent_invite": "Ota-ona taklif kodi",
       "finance": "Moliya",
+      "teacher_warning": "Faollik ogohlantirishi",
+      "school_calendar_day": "Kalendar yozuvi",
+      "teacher_leave": "O'qituvchi ta'tili",
       "contract": "Shartnoma",
       "discount": "Chegirma",
       "fee_plan": "Tarif",
@@ -4444,6 +4778,16 @@
         "update": "Fan bahosini o'zgartirdi",
         "delete": "Fan bahosini o'chirdi",
         "bulk": "Fan baholarini ommaviy qo'ydi"
+      },
+      "teacher_activity": {
+        "calendar_created": "Faollik kalendariga yozuv qo'shdi",
+        "calendar_updated": "Faollik kalendari yozuvini o'zgartirdi",
+        "calendar_deleted": "Faollik kalendari yozuvini o'chirdi",
+        "leave_created": "O'qituvchi ta'tilini qo'shdi",
+        "leave_updated": "O'qituvchi ta'tilini o'zgartirdi",
+        "leave_deleted": "O'qituvchi ta'tilini o'chirdi",
+        "warning_sent": "Faollik ogohlantirishini yubordi",
+        "warning_dismissed": "Faollik ogohlantirishini rad etdi"
       },
       "timetable": {
         "version_create": "Dars jadvali versiyasini tuzdi",

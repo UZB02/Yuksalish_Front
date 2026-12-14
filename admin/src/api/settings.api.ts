@@ -12,6 +12,7 @@ import type {
   ScoringSettings,
   ScoringSettingsResponse,
   SettingsResponse,
+  TeacherActivitySettings,
   TelegramMessageSettings,
   TimetableAttendanceSettings,
 } from './types'
@@ -26,6 +27,7 @@ export type SettingsKind =
   | 'exams'
   | 'parents'
   | 'finance'
+  | 'teacherActivity'
 
 interface SettingsMap {
   scoring: ScoringSettings
@@ -37,6 +39,7 @@ interface SettingsMap {
   exams: ExamsSettings
   parents: ParentsSettings
   finance: FinanceSettings
+  teacherActivity: TeacherActivitySettings
 }
 
 export const settingsApi = {

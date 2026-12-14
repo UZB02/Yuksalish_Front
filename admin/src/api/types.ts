@@ -1109,6 +1109,24 @@ export interface AttendanceSettings {
   ratingImpact: RatingImpact
 }
 
+export type TeacherActivityWarnMode = 'approve' | 'auto' | 'off'
+
+/** O'qituvchilar faolligi sozlamasi (`teacherActivity`, TEKIS maydonlar; yozish faqat superadmin) */
+export interface TeacherActivitySettings {
+  enabled: boolean
+  minGradedPct: number
+  minAttendancePct: number
+  maxAvgLateDays: number
+  minPlannedLessons: number
+  /** ISO, 1 = dushanba */
+  evaluateWeekday: number
+  evaluateTime: string
+  warnMode: TeacherActivityWarnMode
+  consecutiveWeeksToEscalate: number
+  notifyTeacher: boolean
+  notifyAdmins: boolean
+}
+
 export type TimetableEnforcement = 'off' | 'suggest' | 'strict'
 
 /** Davomatga jadvalning ta'siri (`timetable` sozlamasi) */
@@ -1702,6 +1720,8 @@ export interface TelegramNotifyToggles {
   ratingResults: boolean
   examResults: boolean
   examReminders: boolean
+  /** O'qituvchilar faolligi: haftalik yig'ma rahbariyatga */
+  teacherActivity: boolean
 }
 
 /** Maktabning bot xabarlari sozlamalari (null = avtomatik) */
