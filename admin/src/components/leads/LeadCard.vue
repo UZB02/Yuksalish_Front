@@ -4,6 +4,8 @@ import { useI18n } from 'vue-i18n'
 import {
   CalendarClock,
   FileText,
+  Hourglass,
+  UserCheck,
   ListChecks,
   TriangleAlert,
   ArrowRight,
@@ -17,11 +19,17 @@ import type { DropdownItem } from '@/components/ui/DropdownMenu.vue'
 import { initials } from '@/utils/format'
 import { dueInfo, hasNoTask } from '@/utils/leads'
 
-const props = defineProps<{ card: BoardCard; canManage: boolean; now: Date }>()
+const props = defineProps<{
+  card: BoardCard
+  canManage: boolean
+  canConvert?: boolean
+  now: Date
+}>()
 const emit = defineEmits<{
   open: [id: string]
   move: [card: BoardCard, to: LeadStage]
   reject: [card: BoardCard]
+  convert: [card: BoardCard]
   'add-task': [card: BoardCard]
 }>()
 
@@ -50,18 +58,29 @@ const tasksDone = computed(() => props.card.tasks.total - props.card.tasks.open)
 
 /** Klaviatura va sensorli ekran uchun sudrashga muqobil: bosqichga o'tkazish va rad etish */
 const menuItems = computed<DropdownItem[]>(() => {
-  const items: DropdownItem[] = LEAD_OPEN_STAGES.filter((s) => s !== props.card.stage).map((s) => ({
-    key: `move:${s}`,
-    label: t('leads.card.moveTo', { stage: t(`leads.stages.${s}`) }),
-    icon: ArrowRight,
-  }))
-  items.push({ key: 'task', label: t('leads.card.addTask'), icon: ListPlus, separator: true })
-  items.push({ key: 'lost', label: t('leads.card.reject'), icon: X, danger: true })
+  const items: DropdownItem[] = []
+  if (props.canManage) {
+    items.push(
+      ...LEAD_OPEN_STAGES.filter((s) => s !== props.card.stage).map((s) => ({
+        key: `move:${s}`,
+        label: t('leads.card.moveTo', { stage: t(`leads.stages.${s}`) }),
+        icon: ArrowRight,
+      })),
+    )
+  }
+  if (props.canConvert) {
+    items.push({ key: 'convert', label: t('leads.card.convert'), icon: UserCheck })
+  }
+  if (props.canManage) {
+    items.push({ key: 'task', label: t('leads.card.addTask'), icon: ListPlus, separator: true })
+    items.push({ key: 'lost', label: t('leads.card.reject'), icon: X, danger: true })
+  }
   return items
 })
 
 function onMenu(key: string) {
   if (key.startsWith('move:')) emit('move', props.card, key.slice(5) as LeadStage)
+  else if (key === 'convert') emit('convert', props.card)
   else if (key === 'task') emit('add-task', props.card)
   else if (key === 'lost') emit('reject', props.card)
 }
@@ -85,7 +104,7 @@ function onMenu(key: string) {
         {{ card.childFullName }}
       </button>
       <DropdownMenu
-        v-if="canManage && !locked"
+        v-if="(canManage || canConvert) && !locked"
         :items="menuItems"
         :label="t('leads.card.menu', { name: card.childFullName })"
         trigger-test-id="card-menu"
@@ -117,7 +136,7 @@ function onMenu(key: string) {
       >
     </div>
     <div
-      v-if="noTask || card.tasks.total > 0 || showDocs"
+      v-if="noTask || card.tasks.total > 0 || showDocs || card.waitlisted"
       class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px]"
     >
       <span
@@ -133,6 +152,14 @@ function onMenu(key: string) {
         :title="t('leads.card.tasksTitle')"
       >
         <ListChecks class="h-3.5 w-3.5" aria-hidden="true" />{{ tasksDone }}/{{ card.tasks.total }}
+      </span>
+      <span
+        v-if="card.waitlisted"
+        class="inline-flex items-center gap-1 text-warning"
+        :title="t('leads.card.waitlistTitle')"
+        data-testid="card-waitlist"
+      >
+        <Hourglass class="h-3.5 w-3.5" aria-hidden="true" />{{ t('leads.card.waitlist') }}
       </span>
       <span
         v-if="showDocs"

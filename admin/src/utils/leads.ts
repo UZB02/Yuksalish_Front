@@ -125,3 +125,52 @@ export function plusDaysDate(now: Date, days: number): string {
   const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + days)
   return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`
 }
+
+// ---------- L2: hujjatlar, suhbat, imtihon natijasi ----------
+
+type DocStatus = 'pending' | 'received' | 'not_needed'
+
+/**
+ * Hujjatlar xulosasi (backend `documentsSummary` bilan bir xil): "kerak emas" belgilanganlar jamidan
+ * chiqariladi; faqat sozlamadagi hujjatlar sanaladi.
+ */
+export function documentsSummary(
+  defs: { key: string }[],
+  docs: { key: string; status: DocStatus }[],
+): { received: number; total: number } {
+  const keys = new Set(defs.map((d) => d.key))
+  const notNeeded = new Set(docs.filter((d) => d.status === 'not_needed').map((d) => d.key))
+  return {
+    received: docs.filter((d) => d.status === 'received' && keys.has(d.key)).length,
+    total: defs.filter((d) => !notNeeded.has(d.key)).length,
+  }
+}
+
+export const statusOfDoc = (docs: { key: string; status: DocStatus }[], key: string): DocStatus =>
+  docs.find((d) => d.key === key)?.status ?? 'pending'
+
+export type InterviewIssue = 'none' | 'incomplete' | 'range'
+
+/**
+ * Suhbat baholari: har mezonga 1..5 butun ball kerak (maket: "22 / 25"). `none` - hech narsa
+ * baholanmagan, `incomplete` - ba'zi mezonlar baholanmagan, `range` - ball 1..5 emas.
+ */
+export function validateInterview(
+  criteria: { key: string }[],
+  scores: Record<string, number | null | undefined>,
+): InterviewIssue | null {
+  const values = criteria.map((c) => scores[c.key])
+  if (values.every((v) => v === null || v === undefined)) return 'none'
+  if (
+    values.some((v) => v !== null && v !== undefined && (!Number.isInteger(v) || v < 1 || v > 5))
+  ) {
+    return 'range'
+  }
+  if (values.some((v) => v === null || v === undefined)) return 'incomplete'
+  return null
+}
+
+/** Imtihon natijasi foizi (butun son); maxScore 0 bo'lsa null */
+export function assessmentPercent(a: { score: number; maxScore: number }): number | null {
+  return a.maxScore > 0 ? Math.round((a.score / a.maxScore) * 100) : null
+}

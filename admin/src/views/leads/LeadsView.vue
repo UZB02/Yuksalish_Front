@@ -5,6 +5,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { CalendarClock, Plus, Search } from 'lucide-vue-next'
 import { leadsApi, LEAD_SOURCES, LEAD_STAGES } from '@/api/leads.api'
 import type { BoardCard, LeadListItem, LeadSource, LeadStage, MyLeadTask } from '@/api/leads.api'
+import LeadConvertModal from '@/components/leads/LeadConvertModal.vue'
 import LeadsKanban from '@/components/leads/LeadsKanban.vue'
 import LostReasonModal from '@/components/leads/LostReasonModal.vue'
 import NewLeadDrawer from '@/components/leads/NewLeadDrawer.vue'
@@ -33,6 +34,7 @@ const auth = useAuthStore()
 const settings = useLeadsSettingsStore()
 
 const canManage = computed(() => auth.hasPermission('leads.manage'))
+const canConvert = computed(() => auth.hasPermission('leads.convert'))
 
 // ---------- Ko'rinish (Voronka / Jadval) ----------
 type View = 'board' | 'table'
@@ -167,9 +169,27 @@ function report(r: DropResult) {
   else if (r === 'error') toast.error(t('leads.board.saveFailed'))
 }
 
+/** Qabul qilish ustasi (kartani "Qabul qilindi" ga tashlash, karta menyusi) */
+const convertCard = ref<BoardCard | null>(null)
+function openConvert(card: BoardCard) {
+  convertCard.value = card
+}
+function findCard(id: string, stage: LeadStage): BoardCard | null {
+  return board.columns.value[stage].cards.find((c) => c.id === id) ?? null
+}
+
 async function onDrop(id: string, from: LeadStage, to: LeadStage) {
-  if (!canManage.value) return
-  report(await board.drop(id, from, to))
+  if (!canManage.value && !(to === 'won' && canConvert.value)) return
+  const r = await board.drop(id, from, to, { canConvert: canConvert.value })
+  if (r === 'convert') {
+    const card = findCard(id, from)
+    if (card) openConvert(card)
+    return
+  }
+  report(r)
+}
+async function onConvertChanged() {
+  await board.load(true)
 }
 
 function onReject(card: BoardCard) {
@@ -398,7 +418,9 @@ onBeforeUnmount(() => {
         :can-manage="canManage"
         :loading="board.loading.value"
         :now="now"
+        :can-convert="canConvert"
         @drop="onDrop"
+        @convert="openConvert"
         @open="openLead"
         @reject="onReject"
         @add-task="(c) => (taskLead = c)"
@@ -527,6 +549,14 @@ onBeforeUnmount(() => {
       :loading="lostSaving"
       @close="board.cancelLost()"
       @confirm="confirmLost"
+    />
+    <LeadConvertModal
+      v-if="canConvert"
+      :open="!!convertCard"
+      :lead="convertCard"
+      @close="convertCard = null"
+      @changed="onConvertChanged"
+      @finished="onConvertChanged"
     />
     <TaskFormModal
       :open="!!taskLead"

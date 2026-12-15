@@ -319,6 +319,8 @@ export interface SchoolClass {
   /** Fan -> o'qituvchi biriktirishlari */
   subjects?: ClassSubjectAssignment[]
   studentsCount: number
+  /** Sig'im (null/yo'q = cheksiz) */
+  capacity?: number | null
   isArchived: boolean
   createdAt: string
 }
@@ -349,6 +351,7 @@ export interface ClassPayload {
   homeroomTeacherId?: string | null
   teacherIds?: string[]
   subjects?: ClassSubjectInput[]
+  capacity?: number | null
 }
 
 export interface ClassTeachersPayload {

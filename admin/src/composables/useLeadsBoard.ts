@@ -11,7 +11,15 @@ export type BoardColumns = Record<
 
 /** `drop()` natijasi: ko'rinish qatlami shunga qarab xabar chiqaradi */
 export type DropResult =
-  'noop' | 'saved' | 'won-blocked' | 'locked' | 'lost-modal' | 'conflict' | 'error'
+  | 'noop'
+  | 'saved'
+  | 'won-blocked'
+  | 'locked'
+  | 'lost-modal'
+  /** "Qabul qilindi" ustuniga tashlandi: qabul qilish ustasi ochiladi (karta ko'chirilmaydi) */
+  | 'convert'
+  | 'conflict'
+  | 'error'
 
 const emptyColumns = (): BoardColumns => ({
   new: { count: 0, hasMore: false, cards: [] },
@@ -33,7 +41,7 @@ function byNextAction(a: BoardCard, b: BoardCard): number {
 
 /**
  * Kanban holati va sudrash mantiqi (docs/LIDLAR_REJA.md §3): kartani avval ekranda ko'chiramiz, server
- * rad etsa joyiga qaytaramiz. "Rad etildi" - sabab oynasi orqali; "Qabul qilindi" - bloklangan (L2).
+ * rad etsa joyiga qaytaramiz. "Rad etildi" - sabab oynasi orqali; "Qabul qilindi" - qabul qilish ustasi (L2).
  */
 export function useLeadsBoard() {
   const columns = ref<BoardColumns>(emptyColumns())
@@ -140,10 +148,15 @@ export function useLeadsBoard() {
   }
 
   /** Sudrash tugadi yoki "⋯" menyusidan tanlandi */
-  async function drop(id: string, from: LeadStage, to: LeadStage): Promise<DropResult> {
+  async function drop(
+    id: string,
+    from: LeadStage,
+    to: LeadStage,
+    opts: { canConvert?: boolean } = {},
+  ): Promise<DropResult> {
     if (from === to) return 'noop'
     if (from === 'won' || from === 'lost') return 'locked'
-    if (to === 'won') return 'won-blocked'
+    if (to === 'won') return opts.canConvert ? 'convert' : 'won-blocked'
     if (to === 'lost') {
       pendingLost.value = { id, from }
       return 'lost-modal'

@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useRoute, useRouter } from 'vue-router'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 import {
   ArrowLeft,
   ArrowRight,
   ClipboardCheck,
   Copy,
+  Hourglass,
   Info,
   MessageSquare,
   Pencil,
@@ -17,8 +18,23 @@ import {
   X,
 } from 'lucide-vue-next'
 import type { Component } from 'vue'
-import type { LeadActivity, LeadCallOutcome, LeadStage, LeadTask } from '@/api/leads.api'
+import type {
+  InterviewPayload,
+  LeadActivity,
+  LeadCallOutcome,
+  LeadDocStatus,
+  LeadStage,
+  LeadTask,
+} from '@/api/leads.api'
 import { LEAD_CALL_OUTCOMES } from '@/api/leads.api'
+import { isApiError } from '@/api/errors'
+import ExamLinkModal from '@/components/leads/ExamLinkModal.vue'
+import InterviewModal from '@/components/leads/InterviewModal.vue'
+import LeadConvertModal from '@/components/leads/LeadConvertModal.vue'
+import LeadDocumentsCard from '@/components/leads/LeadDocumentsCard.vue'
+import LeadExamCard from '@/components/leads/LeadExamCard.vue'
+import LeadInterviewCard from '@/components/leads/LeadInterviewCard.vue'
+import WaitlistModal from '@/components/leads/WaitlistModal.vue'
 import LeadEditModal from '@/components/leads/LeadEditModal.vue'
 import LeadStageBar from '@/components/leads/LeadStageBar.vue'
 import LostReasonModal from '@/components/leads/LostReasonModal.vue'
@@ -46,12 +62,20 @@ const settings = useLeadsSettingsStore()
 const id = computed(() => String(route.params.id))
 const p = useLeadProfile(id)
 const canManage = computed(() => auth.hasPermission('leads.manage'))
+const canConvert = computed(() => auth.hasPermission('leads.convert'))
+const canFinanceView = computed(() => auth.hasPermission('finance.view'))
 
 const editOpen = ref(false)
 const taskOpen = ref(false)
 const lostOpen = ref(false)
 const lostSaving = ref(false)
 const completing = ref<LeadTask | null>(null)
+const convertOpen = ref(false)
+const examOpen = ref(false)
+const interviewOpen = ref(false)
+const waitlistOpen = ref(false)
+const docBusy = ref<string | null>(null)
+const admissionSaving = ref(false)
 
 const now = new Date()
 const words = {
@@ -74,6 +98,15 @@ function reportStage(r: StageResult) {
   else if (r === 'error') toast.error(t('leads.board.saveFailed'))
 }
 async function onStage(stage: LeadStage) {
+  // "Qabul qilindi" faqat usta orqali (leads.convert)
+  if (stage === 'won') {
+    if (canConvert.value && p.lead.value && isOpenStage(p.lead.value.stage)) {
+      convertOpen.value = true
+    } else {
+      reportStage('won-blocked')
+    }
+    return
+  }
   reportStage(await p.setStage(stage))
 }
 async function confirmLost(payload: { lostReason: string; lostNote?: string; remindAt?: string }) {
@@ -85,6 +118,75 @@ async function confirmLost(payload: { lostReason: string; lostNote?: string; rem
     lostSaving.value = false
   }
 }
+
+// ---------- L2: qabul qilish, hujjatlar, imtihon, suhbat, kutish ro'yxati ----------
+function admissionError(e: unknown): string {
+  // 403 da server aniq sabab beradi (masalan "Imtihon moduli yoqilmagan")
+  if (isApiError(e) && e.status === 403 && e.message && !/^Request failed/.test(e.message)) {
+    return e.message
+  }
+  return detailedErrorMessage(e, t)
+}
+async function guarded(fn: () => Promise<void>): Promise<boolean> {
+  admissionSaving.value = true
+  try {
+    await fn()
+    return true
+  } catch (e) {
+    toast.error(admissionError(e))
+    return false
+  } finally {
+    admissionSaving.value = false
+  }
+}
+async function onDoc(key: string, status: LeadDocStatus) {
+  docBusy.value = key
+  try {
+    await p.setDocument(key, status)
+  } catch (e) {
+    toast.error(admissionError(e))
+    await p.refreshLeadOnly()
+  } finally {
+    docBusy.value = null
+  }
+}
+async function onExam(candidateId: string | undefined) {
+  const ok = await guarded(async () => {
+    const created = await p.linkExam(candidateId)
+    toast.success(t(created ? 'leads.exam.created' : 'leads.exam.linked'))
+  })
+  if (ok) examOpen.value = false
+}
+async function onInterview(payload: InterviewPayload) {
+  const ok = await guarded(async () => {
+    await p.saveInterview(payload)
+    toast.success(t('leads.interview.saved'))
+  })
+  if (ok) interviewOpen.value = false
+}
+async function onWaitlistSave(payload: { grade: number; academicYearId: string }) {
+  const ok = await guarded(async () => {
+    await p.saveWaitlist(payload)
+    toast.success(t('leads.waitlist.saved'))
+  })
+  if (ok) waitlistOpen.value = false
+}
+async function onWaitlistRemove() {
+  const ok = await guarded(async () => {
+    await p.removeWaitlist()
+    toast.success(t('leads.waitlist.removed'))
+  })
+  if (ok) waitlistOpen.value = false
+}
+const waitlistText = computed(() => {
+  const w = p.lead.value?.waitlist
+  if (!w) return ''
+  const grade = w.grade === 0 ? t('leads.gradePrep') : t('leads.grade', { n: w.grade })
+  return w.position !== null
+    ? t('leads.waitlist.badgePos', { grade, n: w.position })
+    : t('leads.waitlist.badge', { grade })
+})
+const closedLead = computed(() => !!p.lead.value && !isOpenStage(p.lead.value.stage))
 
 // ---------- Faoliyat ----------
 const noteText = ref('')
@@ -276,6 +378,13 @@ const infoRows = computed(() => {
               class="rounded-full bg-warning-soft px-2.5 py-0.5 font-medium text-warning"
               >{{ t('leads.profile.duplicate') }}</span
             >
+            <span
+              v-if="p.lead.value.waitlist"
+              class="inline-flex items-center gap-1 rounded-full bg-warning-soft px-2.5 py-0.5 font-medium text-warning"
+              data-testid="chip-waitlist"
+            >
+              <Hourglass class="h-3.5 w-3.5" aria-hidden="true" />{{ waitlistText }}
+            </span>
           </div>
         </div>
         <div class="flex flex-wrap gap-2">
@@ -288,10 +397,19 @@ const infoRows = computed(() => {
             <Pencil class="h-4 w-4" aria-hidden="true" />{{ t('leads.profile.edit') }}
           </BaseButton>
           <BaseButton
-            v-if="isOpenStage(p.lead.value.stage)"
-            disabled
-            :title="t('leads.profile.convertSoon')"
+            v-if="canManage && isOpenStage(p.lead.value.stage)"
+            variant="secondary"
+            data-testid="waitlist-open"
+            @click="waitlistOpen = true"
+          >
+            <Hourglass class="h-4 w-4" aria-hidden="true" />{{
+              p.lead.value.waitlist ? t('leads.waitlist.change') : t('leads.waitlist.title')
+            }}
+          </BaseButton>
+          <BaseButton
+            v-if="canConvert && isOpenStage(p.lead.value.stage)"
             data-testid="convert"
+            @click="convertOpen = true"
           >
             {{ t('leads.profile.convert') }}
           </BaseButton>
@@ -300,7 +418,12 @@ const infoRows = computed(() => {
 
       <!-- Bosqichlar chizig'i (sudrashga muqobil) -->
       <div class="mb-4">
-        <LeadStageBar :stage="p.lead.value.stage" :can-manage="canManage" @select="onStage" />
+        <LeadStageBar
+          :stage="p.lead.value.stage"
+          :can-manage="canManage"
+          :can-convert="canConvert"
+          @select="onStage"
+        />
         <div v-if="canManage && isOpenStage(p.lead.value.stage)" class="mt-2 text-right">
           <button
             type="button"
@@ -376,14 +499,41 @@ const infoRows = computed(() => {
                   </button>
                 </dd>
               </div>
+              <div v-if="p.lead.value.studentId" class="flex gap-3" data-testid="row-student">
+                <dt class="w-28 shrink-0 text-[13px] text-fg-muted">
+                  {{ t('leads.profile.rows.student') }}
+                </dt>
+                <dd class="min-w-0 text-fg">
+                  <RouterLink
+                    :to="{ name: 'student-profile', params: { id: p.lead.value.studentId } }"
+                    class="font-medium text-primary-700 hover:underline"
+                    data-testid="link-student"
+                    >{{ t('leads.profile.openStudent') }}</RouterLink
+                  >
+                </dd>
+              </div>
+              <div v-if="p.lead.value.contractId && canFinanceView" class="flex gap-3">
+                <dt class="w-28 shrink-0 text-[13px] text-fg-muted">
+                  {{ t('leads.profile.rows.contract') }}
+                </dt>
+                <dd class="min-w-0 text-fg">
+                  <RouterLink
+                    :to="{ name: 'finance-contract', params: { id: p.lead.value.contractId } }"
+                    class="font-medium text-primary-700 hover:underline"
+                    data-testid="link-contract"
+                    >{{ t('leads.profile.openContract') }}</RouterLink
+                  >
+                </dd>
+              </div>
             </dl>
           </section>
-          <section
-            class="rounded-xl border border-dashed border-border p-4 text-[13px] text-fg-muted"
-          >
-            <h2 class="mb-1 text-sm font-semibold text-fg">{{ t('leads.profile.docs') }}</h2>
-            {{ t('leads.profile.laterStage') }}
-          </section>
+          <LeadDocumentsCard
+            :defs="settings.documents"
+            :docs="p.lead.value.documents ?? []"
+            :can-manage="canManage"
+            :busy-key="docBusy"
+            @set="onDoc"
+          />
         </div>
 
         <!-- 2-ustun: keyingi harakat, vazifalar -->
@@ -471,14 +621,20 @@ const infoRows = computed(() => {
             <p v-else class="text-[13px] text-fg-muted">{{ t('leads.task.none') }}</p>
           </section>
 
-          <section
-            class="rounded-xl border border-dashed border-border p-4 text-[13px] text-fg-muted"
-          >
-            <h2 class="mb-1 text-sm font-semibold text-fg">
-              {{ t('leads.profile.examInterview') }}
-            </h2>
-            {{ t('leads.profile.laterStage') }}
-          </section>
+          <LeadExamCard
+            :candidate-id="p.lead.value.examCandidateId"
+            :assessment="p.lead.value.assessment ?? null"
+            :can-manage="canManage"
+            :closed="closedLead"
+            @enroll="examOpen = true"
+          />
+          <LeadInterviewCard
+            :interview="p.lead.value.interview ?? null"
+            :criteria="settings.interviewCriteria"
+            :can-manage="canManage"
+            :closed="closedLead"
+            @edit="interviewOpen = true"
+          />
         </div>
 
         <!-- 3-ustun: faoliyat tarixi -->
@@ -583,6 +739,41 @@ const infoRows = computed(() => {
         @close="completing = null"
         @done="onTaskDone"
         @already="onTaskDone"
+      />
+      <LeadConvertModal
+        v-if="canConvert"
+        :open="convertOpen"
+        :lead="p.lead.value"
+        @close="convertOpen = false"
+        @changed="p.refresh()"
+        @finished="p.refresh()"
+      />
+      <ExamLinkModal
+        :open="examOpen"
+        :lead-name="p.lead.value.childFullName"
+        :loading="admissionSaving"
+        @close="examOpen = false"
+        @confirm="onExam"
+      />
+      <InterviewModal
+        :open="interviewOpen"
+        :lead-name="p.lead.value.childFullName"
+        :criteria="settings.interviewCriteria"
+        :interview="p.lead.value.interview ?? null"
+        :loading="admissionSaving"
+        @close="interviewOpen = false"
+        @save="onInterview"
+      />
+      <WaitlistModal
+        :open="waitlistOpen"
+        :lead-name="p.lead.value.childFullName"
+        :waitlist="p.lead.value.waitlist ?? null"
+        :default-grade="p.lead.value.targetGrade"
+        :default-year-id="p.lead.value.targetAcademicYearId"
+        :loading="admissionSaving"
+        @close="waitlistOpen = false"
+        @save="onWaitlistSave"
+        @remove="onWaitlistRemove"
       />
       <LostReasonModal
         :open="lostOpen"

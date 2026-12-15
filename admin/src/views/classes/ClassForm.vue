@@ -100,6 +100,19 @@ const subjectsCount = computed(() => form.subjectRows.filter((r) => r.subjectId)
             :disabled="form.isEdit"
             :error="form.errors.academicYearId"
           />
+          <BaseInput
+            v-model="form.capacity"
+            v-bind="form.capacityAttrs"
+            class="sm:col-span-3"
+            type="number"
+            inputmode="numeric"
+            min="1"
+            max="1000"
+            :label="t('classes.capacity')"
+            :hint="t('classes.capacityHint')"
+            :error="form.errors.capacity"
+            data-testid="class-capacity"
+          />
         </div>
       </section>
 

@@ -91,6 +91,16 @@ export function classSchema(t: Translate) {
       .default(''),
     academicYearId: z.string().optional().default(''),
     homeroomTeacherId: z.string().optional().default(''),
+    /** Ixtiyoriy sig'im: bo'sh = cheksiz, aks holda 1..1000 butun son */
+    capacity: z
+      .string()
+      .trim()
+      .optional()
+      .default('')
+      .refine(
+        (v) => v === '' || (/^\d+$/.test(v) && +v >= 1 && +v <= 1000),
+        t('validation.capacity'),
+      ),
   })
 }
 

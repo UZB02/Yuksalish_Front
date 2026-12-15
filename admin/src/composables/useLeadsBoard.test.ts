@@ -97,6 +97,16 @@ describe('useLeadsBoard: sudrash mantiqi', () => {
     expect(b.columns.value.new.cards).toHaveLength(2)
   })
 
+  it('"Qabul qilindi" ga tashlash (leads.convert bor): usta ochiladi, stage o`zgarmaydi', async () => {
+    const b = await loaded()
+    expect(await b.drop('a', 'new', 'won', { canConvert: true })).toBe('convert')
+    expect(changeStage).not.toHaveBeenCalled()
+    expect(b.columns.value.new.cards).toHaveLength(2)
+    expect(b.columns.value.won.cards).toHaveLength(0)
+    // qabul qilingan lid yana ham qulflangan
+    expect(await b.drop('a', 'won', 'new', { canConvert: true })).toBe('locked')
+  })
+
   it('qabul qilingan lidni ko`chirib bo`lmaydi', async () => {
     const b = await loaded()
     expect(await b.drop('a', 'won', 'new')).toBe('locked')

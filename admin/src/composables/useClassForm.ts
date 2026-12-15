@@ -12,7 +12,14 @@ import { hasDuplicatePair } from '@/utils/classSubjects'
 import { applyServerErrors, errorMessage } from '@/utils/errors'
 import { classSchema } from '@/validation/domain'
 
-const FIELDS = ['name', 'grade', 'section', 'academicYearId', 'homeroomTeacherId'] as const
+const FIELDS = [
+  'name',
+  'grade',
+  'section',
+  'academicYearId',
+  'homeroomTeacherId',
+  'capacity',
+] as const
 
 /**
  * Sinf yaratish/tahrirlash formasi: maydonlar, validatsiya (classSchema), fanlar ro'yxati,
@@ -39,6 +46,7 @@ export function useClassForm(schoolClass: Ref<SchoolClass | null>, years: Ref<Ac
         section: '',
         academicYearId: '',
         homeroomTeacherId: '',
+        capacity: '',
       },
     })
   const [name, nameAttrs] = defineField('name')
@@ -46,6 +54,7 @@ export function useClassForm(schoolClass: Ref<SchoolClass | null>, years: Ref<Ac
   const [section, sectionAttrs] = defineField('section')
   const [academicYearId, yearAttrs] = defineField('academicYearId')
   const [homeroomTeacherId, homeroomAttrs] = defineField('homeroomTeacherId')
+  const [capacity, capacityAttrs] = defineField('capacity')
 
   const snapshot = () => JSON.stringify([values, subjectRows.value])
   /** Formadagi qiymatlar boshlang'ich holatdan farq qiladimi */
@@ -72,6 +81,7 @@ export function useClassForm(schoolClass: Ref<SchoolClass | null>, years: Ref<Ac
         section: c?.section ?? '',
         academicYearId: c?.academicYearId ?? years.value.find((y) => y.isActive)?.id ?? '',
         homeroomTeacherId: c?.homeroomTeacherId ?? '',
+        capacity: c?.capacity != null ? String(c.capacity) : '',
       },
     })
     nameTouched.value = !!c
@@ -89,6 +99,12 @@ export function useClassForm(schoolClass: Ref<SchoolClass | null>, years: Ref<Ac
     if (!nameTouched.value) setFieldValue('name', g ? `${g}${s ? `-${s.toUpperCase()}` : ''}` : '')
   })
 
+  function capacityPatch(value: string | undefined): { capacity?: number | null } {
+    const before = schoolClass.value?.capacity ?? null
+    const next = value ? Number(value) : null
+    return next === before ? {} : { capacity: next }
+  }
+
   /** Muvaffaqiyatda saqlangan sinfni, aks holda null qaytaradi. */
   const submit = handleSubmit(async (v): Promise<SchoolClass | null> => {
     rowsSubmitted.value = true
@@ -105,6 +121,8 @@ export function useClassForm(schoolClass: Ref<SchoolClass | null>, years: Ref<Ac
           section: v.section || null,
           homeroomTeacherId: v.homeroomTeacherId || null,
           subjects: subjectRows.value.map((r) => ({ ...r })),
+          // Sig'im faqat o'zgargan bo'lsa yuboriladi (eski xatti-harakat saqlanadi)
+          ...capacityPatch(v.capacity),
         })
       } else {
         const payload: ClassPayload = { name: v.name, grade: Number(v.grade) }
@@ -112,6 +130,7 @@ export function useClassForm(schoolClass: Ref<SchoolClass | null>, years: Ref<Ac
         if (v.academicYearId) payload.academicYearId = v.academicYearId
         if (v.homeroomTeacherId) payload.homeroomTeacherId = v.homeroomTeacherId
         if (subjectRows.value.length) payload.subjects = subjectRows.value.map((r) => ({ ...r }))
+        if (v.capacity) payload.capacity = Number(v.capacity)
         saved = await classesApi.create(payload)
       }
       toast.success(t(isEdit.value ? 'classes.updated' : 'classes.created'))
@@ -140,6 +159,8 @@ export function useClassForm(schoolClass: Ref<SchoolClass | null>, years: Ref<Ac
     yearAttrs,
     homeroomTeacherId,
     homeroomAttrs,
+    capacity,
+    capacityAttrs,
     nameTouched,
     subjectRows,
     subjectList,

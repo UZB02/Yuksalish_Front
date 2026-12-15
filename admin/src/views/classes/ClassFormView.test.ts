@@ -118,6 +118,50 @@ describe('ClassFormView', () => {
     expect(useConfirm().state.open).toBe(false)
   })
 
+  it("sig'im: yaratishda yuboriladi; bo'sh bo'lsa umuman yuborilmaydi", async () => {
+    vi.mocked(classesApi.create).mockResolvedValue({ ...klass, id: 'new2' })
+    const { w, router } = await mountAt('/classes/new')
+    await selectOption(w.findComponent(BaseSelect), '5')
+    await w.find('[data-testid="class-capacity"]').setValue('28')
+    await w.find('form').trigger('submit')
+    await vi.waitFor(() => expect(router.currentRoute.value.name).toBe('class-detail'))
+    expect(classesApi.create).toHaveBeenCalledWith(
+      expect.objectContaining({ grade: 5, capacity: 28 }),
+    )
+  })
+
+  it("sig'im: noto'g'ri qiymat saqlashga yo'l qo'ymaydi", async () => {
+    const { w } = await mountAt('/classes/new')
+    await selectOption(w.findComponent(BaseSelect), '5')
+    await w.find('[data-testid="class-capacity"]').setValue('0')
+    await w.find('form').trigger('submit')
+    await vi.waitFor(() => expect(w.text()).toContain("Sig'im 1 dan 1000 gacha"))
+    expect(classesApi.create).not.toHaveBeenCalled()
+  })
+
+  it("sig'im: tahrirlashda faqat o'zgarganda yuboriladi (tozalansa null)", async () => {
+    vi.mocked(classesApi.get).mockResolvedValue({ ...klass, capacity: 30 })
+    vi.mocked(classesApi.update).mockResolvedValue(klass)
+    const { w, router } = await mountAt('/classes/c1/edit')
+    expect((w.find('[data-testid="class-capacity"]').element as HTMLInputElement).value).toBe('30')
+    await w.find('form').trigger('submit')
+    await vi.waitFor(() => expect(router.currentRoute.value.name).toBe('class-detail'))
+    expect(vi.mocked(classesApi.update).mock.calls[0]![1]).not.toHaveProperty('capacity')
+  })
+
+  it("sig'im: tahrirlashda bo'shatilsa null yuboriladi", async () => {
+    vi.mocked(classesApi.get).mockResolvedValue({ ...klass, capacity: 30 })
+    vi.mocked(classesApi.update).mockResolvedValue(klass)
+    const { w, router } = await mountAt('/classes/c1/edit')
+    await w.find('[data-testid="class-capacity"]').setValue('')
+    await w.find('form').trigger('submit')
+    await vi.waitFor(() => expect(router.currentRoute.value.name).toBe('class-detail'))
+    expect(classesApi.update).toHaveBeenCalledWith(
+      'c1',
+      expect.objectContaining({ capacity: null }),
+    )
+  })
+
   it("faol o'quv yili yo'q bo'lsa yaratish o'rniga bo'sh holat", async () => {
     vi.mocked(academicYearsApi.list).mockResolvedValue(page([year(false)]))
     const { w } = await mountAt('/classes/new')

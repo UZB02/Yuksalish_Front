@@ -2,7 +2,9 @@ import { ref, type Ref } from 'vue'
 import { leadsApi } from '@/api/leads.api'
 import type {
   ActivityPayload,
+  InterviewPayload,
   LeadActivity,
+  LeadDocStatus,
   LeadDetail,
   LeadStage,
   LeadTask,
@@ -126,7 +128,47 @@ export function useLeadProfile(id: Ref<string>) {
     lead.value = await leadsApi.update(id.value, { ownerId: userId })
   }
 
+  // ---------- L2: hujjatlar, imtihon, suhbat, kutish ro'yxati ----------
+  /** Server yangilangan lidni qaytaradi: profilni almashtiramiz va faoliyat tarixini jim yangilaymiz */
+  async function applyLead(next: LeadDetail) {
+    lead.value = next
+    try {
+      await loadActivities(true)
+    } catch {
+      // tarix eski qoladi
+    }
+  }
+
+  async function setDocument(key: string, status: LeadDocStatus) {
+    await applyLead(await leadsApi.setDocument(id.value, key, status))
+  }
+
+  async function saveInterview(payload: InterviewPayload) {
+    await applyLead(await leadsApi.setInterview(id.value, payload))
+  }
+
+  async function saveWaitlist(payload: { grade: number; academicYearId: string }) {
+    await applyLead(await leadsApi.setWaitlist(id.value, payload))
+  }
+
+  async function removeWaitlist() {
+    await applyLead(await leadsApi.clearWaitlist(id.value))
+  }
+
+  /** Nomzod yaratish (`candidateId` yo'q) yoki mavjudiga bog'lash */
+  async function linkExam(candidateId?: string) {
+    const r = await leadsApi.examCandidate(id.value, candidateId)
+    await applyLead(r.lead)
+    return r.created
+  }
+
   return {
+    applyLead,
+    setDocument,
+    saveInterview,
+    saveWaitlist,
+    removeWaitlist,
+    linkExam,
     lead,
     tasks,
     activities,

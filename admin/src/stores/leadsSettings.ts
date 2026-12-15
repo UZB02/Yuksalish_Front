@@ -9,12 +9,24 @@ import { useSchoolContextStore } from '@/stores/school-context'
  * o'zining, superadmin uchun tanlangan maktab. `leads.*` ruxsati yo'q foydalanuvchi uchun so'rov
  * yuborilmaydi. Xato bo'lsa modul o'chiq hisoblanadi (menyu yashiriladi).
  */
+export interface LeadDocumentDef {
+  key: string
+  title: string
+  required: boolean
+}
+export interface LeadCriterionDef {
+  key: string
+  title: string
+}
+
 export const useLeadsSettingsStore = defineStore('leadsSettings', () => {
   const auth = useAuthStore()
   const schoolCtx = useSchoolContextStore()
 
   const enabled = ref(false)
   const lostReasons = ref<string[]>([])
+  const documents = ref<LeadDocumentDef[]>([])
+  const interviewCriteria = ref<LeadCriterionDef[]>([])
   const loadedKey = ref<string | null>(null)
   let pending: Promise<void> | null = null
   let pendingKey: string | null = null
@@ -38,6 +50,8 @@ export const useLeadsSettingsStore = defineStore('leadsSettings', () => {
   function clear() {
     enabled.value = false
     lostReasons.value = []
+    documents.value = []
+    interviewCriteria.value = []
     loadedKey.value = null
   }
 
@@ -58,6 +72,12 @@ export const useLeadsSettingsStore = defineStore('leadsSettings', () => {
         enabled.value = res.effective.enabled === true
         lostReasons.value = Array.isArray(res.effective.lostReasons)
           ? [...res.effective.lostReasons]
+          : []
+        documents.value = Array.isArray(res.effective.documents)
+          ? (res.effective.documents as LeadDocumentDef[]).map((d) => ({ ...d }))
+          : []
+        interviewCriteria.value = Array.isArray(res.effective.interviewCriteria)
+          ? (res.effective.interviewCriteria as LeadCriterionDef[]).map((d) => ({ ...d }))
           : []
         loadedKey.value = key
       } catch {
@@ -87,5 +107,5 @@ export const useLeadsSettingsStore = defineStore('leadsSettings', () => {
     { immediate: true },
   )
 
-  return { enabled, lostReasons, loaded, load, refresh, clear }
+  return { enabled, lostReasons, documents, interviewCriteria, loaded, load, refresh, clear }
 })

@@ -5,7 +5,7 @@ import { Check } from 'lucide-vue-next'
 import { LEAD_BOARD_STAGES } from '@/api/leads.api'
 import type { LeadStage } from '@/api/leads.api'
 
-const props = defineProps<{ stage: LeadStage; canManage: boolean }>()
+const props = defineProps<{ stage: LeadStage; canManage: boolean; canConvert?: boolean }>()
 const emit = defineEmits<{ select: [stage: LeadStage] }>()
 const { t } = useI18n()
 
@@ -27,7 +27,7 @@ const currentIndex = computed(() => LEAD_BOARD_STAGES.indexOf(props.stage as nev
                 : 'border-border bg-surface text-fg-muted hover:bg-surface-muted'
           "
           :aria-current="s === stage ? 'step' : undefined"
-          :disabled="!canManage || s === stage"
+          :disabled="s === 'won' ? !canConvert || s === stage : !canManage || s === stage"
           :title="s === 'won' ? t('leads.profile.wonTitle') : undefined"
           :data-testid="`stage-${s}`"
           @click="emit('select', s)"

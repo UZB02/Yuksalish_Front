@@ -69,6 +69,8 @@ export interface LeadListItem {
   source: LeadSource
   sourceDetail: string | null
   createdVia: string
+  /** Kutish ro'yxatida (kartada belgi uchun) */
+  waitlisted?: boolean
   stage: LeadStage
   stageChangedAt: string
   lostReason: string | null
@@ -100,12 +102,51 @@ export interface Board {
   total: number
 }
 
+export type LeadDocStatus = 'pending' | 'received' | 'not_needed'
+export const LEAD_DOC_STATUSES: readonly LeadDocStatus[] = ['pending', 'received', 'not_needed']
+
+export interface LeadDocumentState {
+  key: string
+  status: LeadDocStatus
+  by: string | null
+  at: string | null
+}
+
+/** Kirish imtihoni natijasining nusxasi (backend `Lead.assessment`) */
+export interface LeadAssessment {
+  score: number
+  maxScore: number
+  passed: boolean | null
+  at: string
+}
+
+export interface LeadInterview {
+  scores: { key: string; value: number }[]
+  total: number
+  comment: string
+  by: string | null
+  at: string | null
+}
+
+export interface LeadWaitlist {
+  grade: number
+  academicYearId: string | null
+  addedAt: string
+  /** Navbat o'rni (1 dan); ochiq bo'lmagan lidda null */
+  position: number | null
+}
+
 export interface LeadDetail extends LeadListItem {
   lostNote: string
   examCandidateId: string | null
+  assessment?: LeadAssessment | null
   studentId: string | null
   parentId: string | null
+  parentLinkId?: string | null
   contractId: string | null
+  documents?: LeadDocumentState[]
+  interview?: LeadInterview | null
+  waitlist?: LeadWaitlist | null
   consentAt: string | null
   createdBy: string | null
   updatedAt: string
@@ -235,6 +276,83 @@ export interface CompletePayload {
   next?: { type: LeadTaskType; dueAt: string; note?: string; assigneeId?: string | null }
 }
 
+// ---------- L2: qabul qilish ustasi ----------
+export interface ConvertPreviewClass {
+  id: string
+  name: string
+  grade: number
+  academicYearId: string
+  capacity: number | null
+  count: number
+  full: boolean
+}
+
+export interface ConvertPreviewDuplicate {
+  id: string
+  fullName: string
+  birthDate: string | null
+  classId: string
+  className: string | null
+  status: string
+  linkedToOtherLead: boolean
+}
+
+export interface ConvertState {
+  student: { id: string; fullName: string; classId: string; className: string | null } | null
+  parent: { parentId: string | null; linkId: string | null } | null
+  contract: { id: string | null } | null
+  finished: boolean
+  convertedAt: string | null
+}
+
+export interface ConvertPreview {
+  lead: {
+    id: string
+    childFullName: string
+    birthDate: string | null
+    gender: 'male' | 'female' | null
+    stage: LeadStage
+    targetGrade: number | null
+    targetAcademicYearId: string | null
+    assessment: LeadAssessment | null
+  }
+  state: ConvertState
+  duplicates: ConvertPreviewDuplicate[]
+  classes: ConvertPreviewClass[]
+  missingDocuments: { key: string; title: string }[]
+  parent: { exists: boolean; id: string | null; fullName: string | null }
+  financeEnabled: boolean
+}
+
+export interface ConvertStudentPayload {
+  classId?: string
+  fullName?: string
+  birthDate?: string | null
+  gender?: 'male' | 'female' | null
+  linkExistingStudentId?: string
+  allowOverCapacity?: boolean
+}
+
+export interface ConvertParentPayload {
+  relation: LeadRelation
+  isPayer: boolean
+  fullName?: string
+}
+
+export interface ConvertContractPayload {
+  feePlanId?: string | null
+  monthlyAmount?: number
+  startDate: string
+  payerLinkId?: string | null
+}
+
+export interface ConvertResult {
+  created: boolean
+  state: ConvertState
+  lead: LeadDetail
+  contract?: { id: string; number: string; status: string; monthlyAmount: number }
+}
+
 export const leadsApi = {
   board: (filters: LeadFilters = {}) => getData<Board>('/leads/board', filters),
   duplicates: (phone: string, childName?: string) =>
@@ -269,4 +387,33 @@ export const leadsApi = {
       `/lead-tasks/${taskId}/complete`,
       payload,
     ),
+
+  // ---- L2 ----
+  convertPreview: (id: string) => getData<ConvertPreview>(`/leads/${id}/convert/preview`),
+  convertStudent: (id: string, payload: ConvertStudentPayload) =>
+    sendData<ConvertResult>('post', `/leads/${id}/convert/student`, payload),
+  convertParent: (id: string, payload: ConvertParentPayload) =>
+    sendData<ConvertResult>('post', `/leads/${id}/convert/parent`, payload),
+  convertContract: (id: string, payload: ConvertContractPayload) =>
+    sendData<ConvertResult>('post', `/leads/${id}/convert/contract`, payload),
+  convertFinish: (id: string) => sendData<ConvertResult>('post', `/leads/${id}/convert/finish`),
+
+  examCandidate: (id: string, candidateId?: string) =>
+    sendData<{ created: boolean; lead: LeadDetail }>(
+      'post',
+      `/leads/${id}/exam-candidate`,
+      candidateId ? { candidateId } : {},
+    ),
+  setDocument: (id: string, key: string, status: LeadDocStatus) =>
+    sendData<LeadDetail>('patch', `/leads/${id}/documents/${encodeURIComponent(key)}`, { status }),
+  setInterview: (id: string, payload: InterviewPayload) =>
+    sendData<LeadDetail>('put', `/leads/${id}/interview`, payload),
+  setWaitlist: (id: string, payload: { grade: number; academicYearId: string }) =>
+    sendData<LeadDetail>('put', `/leads/${id}/waitlist`, payload),
+  clearWaitlist: (id: string) => deleteData<LeadDetail>(`/leads/${id}/waitlist`),
+}
+
+export interface InterviewPayload {
+  scores: { key: string; value: number }[]
+  comment: string
 }

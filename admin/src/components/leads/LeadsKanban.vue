@@ -15,6 +15,7 @@ const props = defineProps<{
   lostReasons: { reason: string; count: number }[]
   lostCount: number
   canManage: boolean
+  canConvert?: boolean
   loading: boolean
   now: Date
 }>()
@@ -22,6 +23,7 @@ const emit = defineEmits<{
   drop: [id: string, from: LeadStage, to: LeadStage]
   open: [id: string]
   reject: [card: BoardCard]
+  convert: [card: BoardCard]
   'add-task': [card: BoardCard]
   'show-stage': [stage: LeadStage]
 }>()
@@ -95,11 +97,13 @@ const isEmpty = computed(
             :key="c.id"
             :card="c"
             :can-manage="canManage"
+            :can-convert="canConvert"
             :now="now"
             role="listitem"
             @open="(id) => emit('open', id)"
             @move="(card, to) => emit('drop', card.id, card.stage, to)"
             @reject="(card) => emit('reject', card)"
+            @convert="(card) => emit('convert', card)"
             @add-task="(card) => emit('add-task', card)"
           />
         </VueDraggable>
