@@ -11,6 +11,7 @@ import {
   ArrowRight,
   X,
   ListPlus,
+  ShieldOff,
 } from 'lucide-vue-next'
 import type { BoardCard, LeadStage } from '@/api/leads.api'
 import { LEAD_OPEN_STAGES } from '@/api/leads.api'
@@ -43,7 +44,9 @@ const due = computed(() =>
   }),
 )
 const noTask = computed(() => hasNoTask(props.card))
-const locked = computed(() => props.card.stage === 'won')
+const purged = computed(() => !!props.card.piiPurgedAt)
+/** Qabul qilingan yoki tozalangan lid sudralmaydi va menyusi yo'q */
+const locked = computed(() => props.card.stage === 'won' || purged.value)
 const gradeText = computed(() => {
   const g = props.card.targetGrade
   if (g === null) return ''
@@ -136,9 +139,17 @@ function onMenu(key: string) {
       >
     </div>
     <div
-      v-if="noTask || card.tasks.total > 0 || showDocs || card.waitlisted"
+      v-if="purged || noTask || card.tasks.total > 0 || showDocs || card.waitlisted"
       class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px]"
     >
+      <span
+        v-if="purged"
+        class="inline-flex items-center gap-1 text-fg-muted"
+        :title="t('leads.purge.cardTitle')"
+        data-testid="card-purged"
+      >
+        <ShieldOff class="h-3.5 w-3.5" aria-hidden="true" />{{ t('leads.purge.chip') }}
+      </span>
       <span
         v-if="noTask"
         class="inline-flex items-center gap-1 text-warning"

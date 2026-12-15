@@ -2,11 +2,12 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
-import { CalendarClock, Plus, Search } from 'lucide-vue-next'
+import { CalendarClock, FileSpreadsheet, Plus, Search, ShieldOff } from 'lucide-vue-next'
 import { leadReportsApi, type LeadKpi } from '@/api/leadReports.api'
 import { leadsApi, LEAD_SOURCES, LEAD_STAGES } from '@/api/leads.api'
 import type { BoardCard, LeadListItem, LeadSource, LeadStage, MyLeadTask } from '@/api/leads.api'
 import UpcomingEventsRow from '@/components/events/UpcomingEventsRow.vue'
+import LeadsImportWizard from '@/components/leads/LeadsImportWizard.vue'
 import LeadConvertModal from '@/components/leads/LeadConvertModal.vue'
 import LeadsKanban from '@/components/leads/LeadsKanban.vue'
 import LostReasonModal from '@/components/leads/LostReasonModal.vue'
@@ -242,6 +243,12 @@ async function onTaskSaved() {
   await Promise.all([board.load(true), loadToday()])
 }
 
+// ---------- Excel import ----------
+const importOpen = ref(false)
+async function onImported() {
+  await Promise.all([reload(), loadToday(), loadKpi()])
+}
+
 // ---------- Yangi lid ----------
 const drawerOpen = ref(false)
 async function onCreated(id: string) {
@@ -312,6 +319,14 @@ onBeforeUnmount(() => {
             {{ t(`leads.view.${v}`) }}
           </button>
         </div>
+        <BaseButton
+          v-if="canManage"
+          variant="secondary"
+          data-testid="import-open"
+          @click="importOpen = true"
+        >
+          <FileSpreadsheet class="h-4 w-4" aria-hidden="true" />{{ t('leadsImport.button') }}
+        </BaseButton>
         <BaseButton v-if="canManage" data-testid="new-lead" @click="drawerOpen = true">
           <Plus class="h-4 w-4" aria-hidden="true" />{{ t('leads.new.button') }}
         </BaseButton>
@@ -517,6 +532,14 @@ onBeforeUnmount(() => {
                   >
                     {{ l.childFullName }}
                   </button>
+                  <span
+                    v-if="l.piiPurgedAt"
+                    class="ml-2 inline-flex items-center gap-1 text-[13px] text-fg-muted"
+                    :title="t('leads.purge.cardTitle')"
+                    data-testid="row-purged"
+                  >
+                    <ShieldOff class="h-3.5 w-3.5" aria-hidden="true" />{{ t('leads.purge.chip') }}
+                  </span>
                   <p class="text-[13px] text-fg-muted md:hidden">{{ l.phone }}</p>
                 </td>
                 <td class="hidden px-4 py-3 text-fg sm:table-cell">
@@ -597,6 +620,12 @@ onBeforeUnmount(() => {
       :subtitle="taskLead?.childFullName"
       @close="taskLead = null"
       @saved="onTaskSaved"
+    />
+    <LeadsImportWizard
+      v-if="canManage"
+      :open="importOpen"
+      @close="importOpen = false"
+      @done="onImported"
     />
     <NewLeadDrawer
       :open="drawerOpen"

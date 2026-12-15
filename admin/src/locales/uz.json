@@ -143,6 +143,40 @@
     "loadError": "Ma'lumotni yuklab bo'lmadi",
     "grade": "{n}-sinf",
     "gradePrep": "Tayyorlov",
+    "purge": {
+      "zone": "Xavfli zona",
+      "zoneHint": "Oila so'rovi bilan lidning shaxsiy ma'lumotini butunlay o'chirish.",
+      "open": "Ma'lumotni tozalash",
+      "title": "Ma'lumotni tozalash",
+      "irreversible": "Bu amalni qaytarib bo'lmaydi. Tozalangan ma'lumotni tiklab bo'lmaydi.",
+      "openWarning": "Lid hozir ochiq: avval \"Ota-ona so'rovi\" sababi bilan rad etiladi, keyin ma'lumoti tozalanadi.",
+      "removedTitle": "O'chiriladi",
+      "removed": {
+        "name": "Bola ismi",
+        "phones": "Telefon raqamlari",
+        "parent": "Ota-ona ismi",
+        "birth": "Tug'ilgan sana",
+        "school": "Oldingi maktab va manba izohi",
+        "notes": "Rad etish izohi va suhbat izohi",
+        "texts": "Faoliyat va vazifa matnlari"
+      },
+      "keptTitle": "Qoladi (hisobot uchun)",
+      "kept": {
+        "stage": "Bosqich va rad etish sababi",
+        "source": "Manba va maqsad sinf",
+        "dates": "Sanalar",
+        "links": "O'quvchi va shartnoma havolalari"
+      },
+      "backupNote": "Zaxira nusxalarda ma'lumot zaxira muddati tugaguncha qoladi.",
+      "typeName": "Tasdiqlash uchun bola ismini aynan yozing: {name}",
+      "submit": "Butunlay tozalash",
+      "done": "Ma'lumot tozalandi",
+      "locked": "Ma'lumot tozalangan, bu amalni bajarib bo'lmaydi",
+      "chip": "Tozalangan",
+      "cardTitle": "Shaxsiy ma'lumoti tozalangan",
+      "banner": "Ma'lumot tozalangan ({date})",
+      "bannerHint": "Telefon va shaxsiy ma'lumotlar o'chirilgan. Lidni tahrirlab, bosqichini o'zgartirib yoki unga yozib bo'lmaydi."
+    },
     "report": {
       "title": "Qabul hisoboti",
       "subtitle": "Reja va fakt, voronka, manbalar samaradorligi va xodimlar",
@@ -3818,6 +3852,55 @@
       "off": "o'chiq"
     }
   },
+  "leadsImport": {
+    "button": "Excel import",
+    "title": {
+      "upload": "Lidlarni Excel orqali yuklash",
+      "preview": "Oldindan ko'rish",
+      "result": "Yuklash natijasi"
+    },
+    "note": "Mavjud lidlar bazaga Excel fayldan qo'shiladi. Avval fayl tekshiriladi, tasdiqlamaguncha hech narsa saqlanmaydi.",
+    "templateHint": "Ustunlar: bola F.I.Sh. va telefon majburiy; ota-ona, tug'ilgan sana, maqsad sinf, manba, bosqich, mas'ul, murojaat sanasi va izoh ixtiyoriy. \"Qabul qilindi\" bosqichi import qilinmaydi; \"Rad etildi\" uchun sabab majburiy.",
+    "filter": {
+      "all": "Hammasi",
+      "new": "Yangi",
+      "duplicate": "Takror",
+      "fileDuplicate": "Fayl ichida takror",
+      "error": "Xato"
+    },
+    "col": {
+      "child": "Bola",
+      "grade": "Sinf"
+    },
+    "summary": {
+      "total": "Jami qatorlar",
+      "new": "Yangi",
+      "duplicate": "Bazada bor",
+      "fileDuplicate": "Fayl ichida takror",
+      "error": "Xato"
+    },
+    "status": {
+      "new": "Yangi",
+      "duplicate": "Bazada bor",
+      "fileDuplicate": "Fayl ichida takror",
+      "error": "Xato"
+    },
+    "skipDuplicates": "Takrorlarni o'tkazib yuborish",
+    "skipOn": "Bazada bor va fayl ichida takrorlangan qatorlar yaratilmaydi.",
+    "skipOff": "Diqqat: takror qatorlar ham yangi lid sifatida yaratiladi.",
+    "truncated": "Jadvalda dastlabki {shown} ta qator ko'rsatilgan, filtrdagi jami: {total}. Sonlar va tasdiqlash barcha qatorlarni hisobga oladi.",
+    "nothingToImport": "Yaratiladigan qator yo'q.",
+    "result": {
+      "created": "Yaratildi",
+      "skipped": "O'tkazib yuborildi",
+      "errors": "Xato"
+    },
+    "resultHint": "Lidlar \"Excel'dan import\" faoliyati bilan qo'shildi. Murojaat sanasi bo'lsa, hisobotlarda shu sana hisobga olinadi.",
+    "errors": {
+      "alreadyDone": "Bu import allaqachon bajarilgan yoki muddati o'tgan. Faylni qaytadan yuklang.",
+      "rateLimited": "So'rovlar juda ko'p. Bir daqiqadan keyin urinib ko'ring."
+    }
+  },
   "settingsLeads": {
     "disabledNote": "Lidlar moduli bu maktab uchun hali yoqilmagan. Yoqishni superadmin bajaradi; sozlamalarni oldindan tayyorlab qo'yishingiz mumkin.",
     "sections": {
@@ -3826,7 +3909,8 @@
       "documents": "Hujjatlar",
       "interviewCriteria": "Suhbat mezonlari",
       "reminders": "Eslatmalar",
-      "messageTemplates": "Xabar shablonlari"
+      "messageTemplates": "Xabar shablonlari",
+      "retention": "Ma'lumotni saqlash"
     },
     "fields": {
       "enabled": {
@@ -3844,6 +3928,18 @@
       "retentionDays": {
         "label": "Rad etilgan lid ma'lumotini saqlash (kun)",
         "hint": "Rad etilgan lidning telefoni va shaxsiy ma'lumotlari shuncha kundan keyin o'chiriladi (1 dan 3650 gacha)."
+      },
+      "wonRetentionDays": {
+        "label": "Qabul qilingan lid ma'lumotini saqlash (kun)",
+        "hint": "Lid o'quvchiga aylantirilgandan shuncha kun o'tgach, lid yozuvidagi shaxsiy ma'lumot tozalanadi; ma'lumot o'quvchi va ota-onada qoladi (1 dan 3650 gacha)."
+      },
+      "staleDays": {
+        "label": "Harakatsiz lidni eskirgan deb rad etish (kun)",
+        "hint": "Ochiq lidda shuncha kun hech qanday faoliyat bo'lmasa va kelgusi vazifa yoki tadbiri yo'q bo'lsa, \"Eskirgan\" sababi bilan rad etiladi (30 dan 3650 gacha)."
+      },
+      "purgeEnabled": {
+        "label": "Avtomatik tozalash yoqilgan",
+        "hint": "Yoqilsa, har kuni 03:00 da muddati o'tgan lidlarning shaxsiy ma'lumoti qaytarib bo'lmaydigan tarzda o'chiriladi (maktab uchun kuniga 500 tagacha). Standart: o'chiq. Faqat superadmin o'zgartiradi."
       },
       "lostReasons": {
         "label": "Rad etish sabablari",
@@ -3894,6 +3990,27 @@
         "all": "Hamma lidlarni",
         "own": "Faqat o'ziga biriktirilganini"
       }
+    },
+    "purge": {
+      "previewTitle": "Keyingi tozalashda",
+      "refresh": "Yangilash",
+      "previewLine": "Keyingi tozalashda: rad etilgan {lost}, qabul qilingan {won}, eskirgan {stale}.",
+      "counts": {
+        "lost": "Rad etilgan",
+        "won": "Qabul qilingan",
+        "stale": "Eskirgan",
+        "total": "Jami"
+      },
+      "stateOn": "Tozalash yoqilgan",
+      "stateOff": "Tozalash o'chiq",
+      "rules": "Muddatlar: rad etilgan {lost} kun, qabul qilingan {won} kun, harakatsiz {stale} kun.",
+      "previewNote": "Son saqlangan sozlamalar bo'yicha hisoblanadi, tozalash o'chiq bo'lsa ham ko'rsatiladi. Zaxira nusxalarda ma'lumot zaxira muddati tugaguncha qoladi.",
+      "onlySuperadmin": "Faqat superadmin o'zgartiradi",
+      "globalNote": "Avtomatik tozalash har bir maktab uchun alohida yoqiladi: \"Maktab bo'yicha\" rejimini tanlang.",
+      "saveDaysFirst": "Avval muddatlarni saqlang, keyin tozalashni yoqing: son saqlangan muddatlar bo'yicha hisoblanadi.",
+      "enableTitle": "Avtomatik tozalashni yoqish",
+      "enableText": "Bu amal QAYTARIB BO'LMAYDI. Yoqilgach, har kuni 03:00 da muddati o'tgan lidlarning telefoni va shaxsiy ma'lumoti butunlay o'chiriladi.\n\nHozir tozalanadiganlar: jami {total} ta (rad etilgan {lost}, qabul qilingan {won}, eskirgan {stale}).\nMuddatlar: rad etilgan {retention} kun, qabul qilingan {wonDays} kun, harakatsiz {staleDays} kun.\n\nZaxira nusxalarda ma'lumot zaxira muddati tugaguncha qoladi.",
+      "enableConfirm": "Ha, yoqish"
     },
     "list": {
       "empty": "Ro'yxat bo'sh",

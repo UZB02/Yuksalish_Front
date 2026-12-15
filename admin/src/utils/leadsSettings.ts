@@ -6,6 +6,9 @@ export const LEADS_KEYS = [
   'ownerScope',
   'firstContactSlaHours',
   'retentionDays',
+  'wonRetentionDays',
+  'staleDays',
+  'purgeEnabled',
   'lostReasons',
   'documents',
   'interviewCriteria',
@@ -17,13 +20,15 @@ export const LEADS_KEYS = [
   'waitlistAlert',
   'messageTemplates',
 ] as const
-/** Maktab admini (leads.manage) `enabled` ni o'zgartira olmaydi (faqat superadmin) */
-export const LEADS_OWN_KEYS = LEADS_KEYS.filter((k) => k !== 'enabled')
+/** Maktab admini (leads.manage) `enabled` va `purgeEnabled` ni o'zgartira olmaydi (faqat superadmin) */
+export const LEADS_OWN_KEYS = LEADS_KEYS.filter((k) => k !== 'enabled' && k !== 'purgeEnabled')
 export type LeadsKey = (typeof LEADS_KEYS)[number]
 export type LeadsFormErrors = Partial<Record<LeadsKey, string>>
 
 export const LEADS_LIMITS = {
   retention: { min: 1, max: 3650 },
+  wonRetention: { min: 1, max: 3650 },
+  stale: { min: 30, max: 3650 },
   sla: { min: 1, max: 720 },
   lostReasons: { max: 30, len: 60 },
   documents: { max: 30, len: 80 },
@@ -39,6 +44,9 @@ export const DEFAULT_LEADS_FORM: LeadsSettings = {
   publicFormEnabled: false,
   lostReasons: [],
   retentionDays: 365,
+  purgeEnabled: false,
+  wonRetentionDays: 90,
+  staleDays: 365,
   firstContactSlaHours: 24,
   ownerScope: 'all',
   documents: [],
@@ -98,6 +106,14 @@ export function validateLeadsSettings(v: LeadsSettings, t: T): LeadsFormErrors {
   const r = v.retentionDays
   if (!Number.isInteger(r) || r < L.retention.min || r > L.retention.max) {
     e.retentionDays = t('settingsLeads.errors.range', L.retention)
+  }
+  const w = v.wonRetentionDays
+  if (!Number.isInteger(w) || w < L.wonRetention.min || w > L.wonRetention.max) {
+    e.wonRetentionDays = t('settingsLeads.errors.range', L.wonRetention)
+  }
+  const st = v.staleDays
+  if (!Number.isInteger(st) || st < L.stale.min || st > L.stale.max) {
+    e.staleDays = t('settingsLeads.errors.range', L.stale)
   }
   const s = v.firstContactSlaHours
   if (!Number.isInteger(s) || s < L.sla.min || s > L.sla.max) {

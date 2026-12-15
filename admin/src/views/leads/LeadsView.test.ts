@@ -55,6 +55,7 @@ const card = (id: string, stage: string) => ({
   tasks: { open: 1, total: 1 },
   documents: { received: 1, total: 5 },
   waitlisted: id === 'w',
+  piiPurgedAt: id === 'p' ? '2026-12-01T00:00:00Z' : null,
 })
 const board = () => ({
   stages: ['new', 'contacted', 'visit', 'assessment', 'offer', 'won', 'lost'].map((s) => ({
@@ -240,5 +241,38 @@ describe('LeadsView: "Yaqin tadbirlar" qatori', () => {
     expect(b.find('[data-testid="upcoming-empty"]').exists()).toBe(true)
     expect(b.find('[data-testid="today-row"]').exists()).toBe(true)
     b.unmount()
+  })
+})
+
+describe('LeadsView: L7 (Excel import va tozalangan lid)', () => {
+  it('"Excel import" tugmasi faqat leads.manage da; bosilsa usta ochiladi', async () => {
+    const view = await mountView(['leads.view'])
+    expect(view.find('[data-testid="import-open"]').exists()).toBe(false)
+    view.unmount()
+    const w = await mountView(['leads.view', 'leads.manage'])
+    expect(document.body.querySelector('[data-testid="li-upload"]')).toBeNull()
+    await w.get('[data-testid="import-open"]').trigger('click')
+    await flushPromises()
+    expect(document.body.querySelector('[data-testid="li-upload"]')).not.toBeNull()
+    w.unmount()
+  })
+
+  it("kanban kartasida va jadval qatorida tozalangan belgi ko'rinadi", async () => {
+    api.board.mockResolvedValue({
+      ...board(),
+      stages: board().stages.map((s) =>
+        s.stage === 'new' ? { ...s, count: 1, cards: [card('p', 'new')] } : s,
+      ),
+    })
+    api.list.mockResolvedValue({
+      items: [card('p', 'lost')],
+      meta: { page: 1, limit: 20, total: 1, totalPages: 1 },
+    })
+    const w = await mountView(['leads.view', 'leads.manage'])
+    expect(w.findAll('[data-testid="card-purged"]').length).toBeGreaterThanOrEqual(1)
+    await w.get('[data-testid="view-table"]').trigger('click')
+    await flushPromises()
+    expect(w.findAll('[data-testid="row-purged"]')).toHaveLength(1)
+    w.unmount()
   })
 })

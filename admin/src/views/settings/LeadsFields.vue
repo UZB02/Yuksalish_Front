@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { LeadsSettings } from '@/api/types'
+import BaseBadge from '@/components/ui/BaseBadge.vue'
 import BaseInput from '@/components/ui/BaseInput.vue'
 import BaseSelect from '@/components/ui/BaseSelect.vue'
 import BaseSwitch from '@/components/ui/BaseSwitch.vue'
@@ -26,6 +27,8 @@ const props = defineProps<{
   ownSchool?: boolean
   /** Saqlangandan keyin oshadi (yangi elementlar kalitlari qulflanadi) */
   savedTick?: number
+  /** Superadmin: umumiy qiymatlar rejimida tozalashni yoqish ko'rsatilmaydi (faqat maktab bo'yicha) */
+  scope?: 'global' | 'school'
 }>()
 const emit = defineEmits<{
   'update:modelValue': [value: LeadsSettings]
@@ -34,7 +37,7 @@ const emit = defineEmits<{
 const { t } = useI18n()
 
 const SECTIONS: { id: string; keys: readonly LeadsKey[] }[] = [
-  { id: 'general', keys: ['enabled', 'ownerScope', 'firstContactSlaHours', 'retentionDays'] },
+  { id: 'general', keys: ['enabled', 'ownerScope', 'firstContactSlaHours'] },
   { id: 'lostReasons', keys: ['lostReasons'] },
   { id: 'documents', keys: ['documents'] },
   { id: 'interviewCriteria', keys: ['interviewCriteria'] },
@@ -43,10 +46,15 @@ const SECTIONS: { id: string; keys: readonly LeadsKey[] }[] = [
     keys: ['digestTime', 'quietFrom', 'quietTo', 'notifyTaskSoon', 'slaAlert', 'waitlistAlert'],
   },
   { id: 'messageTemplates', keys: ['messageTemplates'] },
+  { id: 'retention', keys: ['retentionDays', 'wonRetentionDays', 'staleDays', 'purgeEnabled'] },
 ]
 const allowed = computed<readonly LeadsKey[]>(() => (props.ownSchool ? LEADS_OWN_KEYS : LEADS_KEYS))
 const sections = computed(() =>
-  SECTIONS.map((s) => ({ ...s, keys: s.keys.filter((k) => allowed.value.includes(k)) })),
+  SECTIONS.map((s) => ({
+    ...s,
+    // purgeEnabled maktab adminiga faqat holat sifatida ko'rinadi (o'zgartira olmaydi)
+    keys: s.keys.filter((k) => allowed.value.includes(k) || k === 'purgeEnabled'),
+  })),
 )
 
 const enabled = (k: LeadsKey) => !props.flags || props.flags[k]
@@ -77,6 +85,15 @@ const LIST_LEN = {
 type ListKey = keyof typeof LIST_KIND
 const isList = (k: LeadsKey): k is ListKey => k in LIST_KIND
 const SWITCHES = ['notifyTaskSoon', 'slaAlert', 'waitlistAlert'] as const
+const DAYS = {
+  retentionDays: { limit: LEADS_LIMITS.retention, testid: 'leads-retention' },
+  wonRetentionDays: { limit: LEADS_LIMITS.wonRetention, testid: 'leads-won-retention' },
+  staleDays: { limit: LEADS_LIMITS.stale, testid: 'leads-stale' },
+} as const
+type DaysKey = keyof typeof DAYS
+const isDays = (k: LeadsKey): k is DaysKey => k in DAYS
+/** purgeEnabled: umumiy qiymatlar rejimida yashiriladi (har bir maktab alohida yoqiladi) */
+const hidden = (k: LeadsKey) => k === 'purgeEnabled' && props.scope === 'global'
 const TIMES = ['digestTime', 'quietFrom', 'quietTo'] as const
 </script>
 
@@ -103,7 +120,14 @@ const TIMES = ['digestTime', 'quietFrom', 'quietTo'] as const
         {{ t(`settingsLeads.sections.${s.id}`) }}
       </h3>
       <div class="divide-y divide-border">
-        <div v-for="k in s.keys" :key="k">
+        <p
+          v-if="s.id === 'retention' && scope === 'global'"
+          class="py-3 text-[13px] text-fg-muted"
+          data-testid="leads-purge-global-note"
+        >
+          {{ t('settingsLeads.purge.globalNote') }}
+        </p>
+        <div v-for="k in s.keys.filter((x) => !hidden(x))" :key="k">
           <SettingRow
             :label="t(`settingsLeads.fields.${k}.label`)"
             :hint="t(`settingsLeads.fields.${k}.hint`)"
@@ -111,11 +135,32 @@ const TIMES = ['digestTime', 'quietFrom', 'quietTo'] as const
             :global-text="globalText(k)"
             @toggle="emit('toggle-flag', k, $event)"
           >
+            <div
+              v-if="k === 'purgeEnabled' && ownSchool"
+              class="sm:text-right"
+              data-testid="leads-purge-status"
+            >
+              <BaseBadge :tone="modelValue.purgeEnabled ? 'danger' : 'neutral'">
+                {{
+                  modelValue.purgeEnabled
+                    ? t('settingsLeads.purge.stateOn')
+                    : t('settingsLeads.purge.stateOff')
+                }}
+              </BaseBadge>
+              <p class="mt-1 text-[13px] text-fg-muted">
+                {{ t('settingsLeads.purge.onlySuperadmin') }}
+              </p>
+            </div>
             <BaseSwitch
-              v-if="k === 'enabled' || (SWITCHES as readonly string[]).includes(k)"
+              v-else-if="
+                k === 'enabled' ||
+                k === 'purgeEnabled' ||
+                (SWITCHES as readonly string[]).includes(k)
+              "
               class="sm:justify-end"
               :model-value="modelValue[k as 'enabled']"
               :disabled="!enabled(k)"
+              :aria-label="t(`settingsLeads.fields.${k}.label`)"
               :label="modelValue[k as 'enabled'] ? t('settings.yes') : t('settings.no')"
               :data-testid="`leads-switch-${k}`"
               @update:model-value="set(k as 'enabled', $event)"
@@ -143,17 +188,17 @@ const TIMES = ['digestTime', 'quietFrom', 'quietTo'] as const
               @update:model-value="set('firstContactSlaHours', num($event))"
             />
             <BaseInput
-              v-else-if="k === 'retentionDays'"
-              :model-value="numView(modelValue.retentionDays)"
+              v-else-if="isDays(k)"
+              :model-value="numView(modelValue[k])"
               type="number"
               inputmode="numeric"
-              :min="LEADS_LIMITS.retention.min"
-              :max="LEADS_LIMITS.retention.max"
+              :min="DAYS[k].limit.min"
+              :max="DAYS[k].limit.max"
               :disabled="!enabled(k)"
-              :aria-label="t('settingsLeads.fields.retentionDays.label')"
-              :error="errors.retentionDays"
-              data-testid="leads-retention"
-              @update:model-value="set('retentionDays', num($event))"
+              :aria-label="t(`settingsLeads.fields.${k}.label`)"
+              :error="errors[k]"
+              :data-testid="DAYS[k].testid"
+              @update:model-value="set(k, num($event))"
             />
             <BaseInput
               v-else-if="(TIMES as readonly string[]).includes(k)"

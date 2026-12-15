@@ -1,5 +1,6 @@
-import { deleteData, getData, getPage, sendData } from './http'
-import type { Paginated } from './types'
+import { downloadFile } from './download'
+import { deleteData, getData, getPage, http, sendData } from './http'
+import type { ApiSuccess, Paginated } from './types'
 
 /**
  * Lidlar (qabul CRM): /api/v1/leads/* va /api/v1/lead-tasks/*. Javob shakllari backend
@@ -431,6 +432,91 @@ export const leadsApi = {
     getData<LeadMessagePreview>(`/leads/${id}/message-preview`, { template }),
   messageSent: (id: string, payload: { template: string; channel: 'copy' | 'telegram' }) =>
     sendData<LeadActivity>('post', `/leads/${id}/message-sent`, payload),
+
+  // ---- L7: ma'lumotni tozalash va Excel import ----
+  /** Saqlangan sozlamalar bo'yicha keyingi tozalashda nechta lid. `schoolId` - superadmin boshqa maktab uchun */
+  async purgePreview(schoolId?: string): Promise<LeadPurgePreview> {
+    const res = await http.get<ApiSuccess<LeadPurgePreview>>('/leads/purge-preview', {
+      headers: schoolId ? { 'X-School-Id': schoolId } : undefined,
+    })
+    return res.data.data
+  },
+  purge: (id: string, confirmName: string) =>
+    sendData<LeadDetail>('post', `/leads/${id}/purge`, { confirmName }),
+  importTemplate: () =>
+    downloadFile('/leads/import/template', { fallbackName: 'lidlar-shablon.xlsx' }),
+  async importPreview(
+    file: File,
+    onProgress?: (percent: number) => void,
+  ): Promise<LeadImportPreview> {
+    const form = new FormData()
+    form.append('file', file)
+    const res = await http.post<ApiSuccess<LeadImportPreview>>('/leads/import/preview', form, {
+      timeout: 120000,
+      onUploadProgress: (e) => {
+        if (onProgress && e.total) onProgress(Math.round((e.loaded / e.total) * 100))
+      },
+    })
+    return res.data.data
+  },
+  importCommit: (sessionId: string, skipDuplicates: boolean) =>
+    sendData<LeadImportResult>('post', `/leads/import/${sessionId}/commit`, { skipDuplicates }),
+  importErrors: (sessionId: string) =>
+    downloadFile(`/leads/import/${sessionId}/errors.xlsx`, {
+      fallbackName: 'lidlar-import-xatolar.xlsx',
+    }),
+}
+
+export interface LeadPurgePreview {
+  enabled: boolean
+  stale: number
+  lost: number
+  won: number
+  total: number
+  retentionDays: number
+  wonRetentionDays: number
+  staleDays: number
+}
+
+export type LeadImportStatus = 'new' | 'duplicate' | 'fileDuplicate' | 'error'
+export interface LeadImportRow {
+  row: number
+  status: LeadImportStatus
+  errors: string[]
+  duplicateOfId: string | null
+  mapped: {
+    childFullName?: string
+    phone?: string | null
+    contactName?: string
+    relation?: string
+    birthDate?: string | null
+    targetGrade?: number | null
+    source?: string
+    stage?: string
+    lostReason?: string | null
+    createdOn?: string | null
+    note?: string
+  }
+}
+export interface LeadImportCounts {
+  total: number
+  new: number
+  duplicate: number
+  fileDuplicate: number
+  error: number
+}
+export interface LeadImportPreview {
+  sessionId: string
+  fileName: string
+  expiresAt: string
+  counts: LeadImportCounts
+  rows: LeadImportRow[]
+}
+export interface LeadImportResult {
+  created: number
+  skipped: number
+  counts: LeadImportCounts
+  errors: number
 }
 
 /** `GET /leads/:id/message-preview`: to'ldirilgan matn; `missing` - qiymati topilmagan o'zgaruvchilar */

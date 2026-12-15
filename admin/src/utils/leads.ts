@@ -1,4 +1,6 @@
+import { isApiError } from '@/api/errors'
 import type { LeadStage, LeadTaskType } from '@/api/leads.api'
+import { detailedErrorMessage } from '@/utils/errors'
 
 const p2 = (n: number) => String(n).padStart(2, '0')
 
@@ -173,4 +175,14 @@ export function validateInterview(
 /** Imtihon natijasi foizi (butun son); maxScore 0 bo'lsa null */
 export function assessmentPercent(a: { score: number; maxScore: number }): number | null {
   return a.maxScore > 0 ? Math.round((a.score / a.maxScore) * 100) : null
+}
+
+/** Server "Ma'lumot tozalangan" (409) deb javob berdimi */
+export function isPurgedConflict(e: unknown): boolean {
+  return isApiError(e) && e.status === 409 && /tozalangan/i.test(e.message)
+}
+
+/** Lid amalidagi xato matni: tozalangan lid (409) uchun tushunarli xabar, qolgani umumiy qoida bo'yicha */
+export function leadErrorMessage(e: unknown, t: (key: string) => string): string {
+  return isPurgedConflict(e) ? t('leads.purge.locked') : detailedErrorMessage(e, t)
 }

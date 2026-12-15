@@ -3268,6 +3268,12 @@ export interface LeadsSettings {
   /** Rad etish sabablari ro'yxati */
   lostReasons: string[]
   retentionDays: number
+  /** L7: avtomatik tozalash yoqilganmi (faqat superadmin o'zgartiradi) */
+  purgeEnabled: boolean
+  /** L7: qabul qilingan lid ma'lumotini saqlash (konversiyadan), kun */
+  wonRetentionDays: number
+  /** L7: shuncha kun harakatsiz ochiq lid "Eskirgan" deb rad etiladi, kun */
+  staleDays: number
   firstContactSlaHours: number
   ownerScope: 'all' | 'own'
   documents: { key: string; title: string; required: boolean }[]

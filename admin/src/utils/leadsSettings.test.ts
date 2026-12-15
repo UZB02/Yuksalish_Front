@@ -86,3 +86,30 @@ describe('validateLeadsSettings', () => {
     expect(m('x'.repeat(1001)).messageTemplates).toBeTruthy()
   })
 })
+
+describe('L7: saqlash muddatlari', () => {
+  const t = (k: string, p?: Record<string, unknown>) => `${k}:${JSON.stringify(p ?? {})}`
+  it('standart qiymatlar: tozalash o`chiq, 90 / 365 kun', () => {
+    expect(DEFAULT_LEADS_FORM).toMatchObject({
+      purgeEnabled: false,
+      wonRetentionDays: 90,
+      staleDays: 365,
+    })
+  })
+  it("eskirish chegarasi 30 dan; qabul qilingan 1 dan; maktab admini kalitlarida purgeEnabled yo'q", async () => {
+    const { LEADS_KEYS, LEADS_OWN_KEYS, validateLeadsSettings } = await import('./leadsSettings')
+    const e = validateLeadsSettings(
+      { ...DEFAULT_LEADS_FORM, staleDays: 29, wonRetentionDays: 0 },
+      t,
+    )
+    expect(e.staleDays).toContain('"min":30')
+    expect(e.wonRetentionDays).toContain('"min":1')
+    expect(
+      validateLeadsSettings({ ...DEFAULT_LEADS_FORM, staleDays: 30 }, t).staleDays,
+    ).toBeUndefined()
+    expect(LEADS_KEYS).toContain('purgeEnabled')
+    expect(LEADS_OWN_KEYS).not.toContain('purgeEnabled')
+    expect(LEADS_OWN_KEYS).not.toContain('enabled')
+    expect(LEADS_OWN_KEYS).toContain('staleDays')
+  })
+})

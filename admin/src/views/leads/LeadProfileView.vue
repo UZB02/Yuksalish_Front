@@ -10,6 +10,8 @@ import {
   Hourglass,
   Info,
   MessageSquare,
+  ShieldOff,
+  Trash2,
   Send,
   Pencil,
   Phone,
@@ -21,6 +23,7 @@ import {
 import type { Component } from 'vue'
 import type {
   InterviewPayload,
+  LeadDetail,
   LeadActivity,
   LeadCallOutcome,
   LeadDocStatus,
@@ -29,6 +32,7 @@ import type {
 } from '@/api/leads.api'
 import { LEAD_CALL_OUTCOMES } from '@/api/leads.api'
 import { isApiError } from '@/api/errors'
+import LeadPurgeModal from '@/components/leads/LeadPurgeModal.vue'
 import LeadMessageModal from '@/components/leads/LeadMessageModal.vue'
 import LeadEventRegisterModal from '@/components/events/LeadEventRegisterModal.vue'
 import LeadEventsCard from '@/components/events/LeadEventsCard.vue'
@@ -52,9 +56,15 @@ import type { StageResult } from '@/composables/useLeadProfile'
 import { useToast } from '@/composables/useToast'
 import { useAuthStore } from '@/stores/auth'
 import { useLeadsSettingsStore } from '@/stores/leadsSettings'
-import { detailedErrorMessage } from '@/utils/errors'
 import { formatDate } from '@/utils/format'
-import { dueInfo, isOpenStage, shortDateTime, STAGE_TONE, telHref } from '@/utils/leads'
+import {
+  dueInfo,
+  isOpenStage,
+  leadErrorMessage,
+  shortDateTime,
+  STAGE_TONE,
+  telHref,
+} from '@/utils/leads'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -67,6 +77,17 @@ const id = computed(() => String(route.params.id))
 const p = useLeadProfile(id)
 const canManage = computed(() => auth.hasPermission('leads.manage'))
 const canConvert = computed(() => auth.hasPermission('leads.convert'))
+/** Tozalangan (piiPurgedAt) lidda barcha o'zgartirish amallari yopiq */
+const purged = computed(() => !!p.lead.value?.piiPurgedAt)
+const canEdit = computed(() => canManage.value && !purged.value)
+const canConv = computed(() => canConvert.value && !purged.value)
+const purgeOpen = ref(false)
+async function onPurged(next: LeadDetail) {
+  purgeOpen.value = false
+  toast.success(t('leads.purge.done'))
+  p.lead.value = next
+  await p.refresh()
+}
 const canFinanceView = computed(() => auth.hasPermission('finance.view'))
 
 const editOpen = ref(false)
@@ -113,7 +134,7 @@ function reportStage(r: StageResult) {
 async function onStage(stage: LeadStage) {
   // "Qabul qilindi" faqat usta orqali (leads.convert)
   if (stage === 'won') {
-    if (canConvert.value && p.lead.value && isOpenStage(p.lead.value.stage)) {
+    if (canConv.value && p.lead.value && isOpenStage(p.lead.value.stage)) {
       convertOpen.value = true
     } else {
       reportStage('won-blocked')
@@ -138,7 +159,7 @@ function admissionError(e: unknown): string {
   if (isApiError(e) && e.status === 403 && e.message && !/^Request failed/.test(e.message)) {
     return e.message
   }
-  return detailedErrorMessage(e, t)
+  return leadErrorMessage(e, t)
 }
 async function guarded(fn: () => Promise<void>): Promise<boolean> {
   admissionSaving.value = true
@@ -212,7 +233,7 @@ async function log(type: 'note' | 'call', outcome?: LeadCallOutcome) {
     await p.logActivity({ type, text, outcome })
     noteText.value = ''
   } catch (e) {
-    toast.error(detailedErrorMessage(e, t))
+    toast.error(leadErrorMessage(e, t))
   } finally {
     logging.value = false
   }
@@ -256,7 +277,7 @@ async function cancelTask(task: LeadTask) {
   try {
     await p.cancelTask(task.id)
   } catch (e) {
-    toast.error(detailedErrorMessage(e, t))
+    toast.error(leadErrorMessage(e, t))
   }
 }
 async function onEventRegistered() {
@@ -291,7 +312,7 @@ async function assignToMe() {
     await p.assignTo(auth.user.id)
     toast.success(t('leads.profile.assigned'))
   } catch (e) {
-    toast.error(detailedErrorMessage(e, t))
+    toast.error(leadErrorMessage(e, t))
   }
 }
 
@@ -396,6 +417,13 @@ const infoRows = computed(() => {
               >{{ t('leads.profile.duplicate') }}</span
             >
             <span
+              v-if="purged"
+              class="inline-flex items-center gap-1 rounded-full bg-surface-muted px-2.5 py-0.5 font-medium text-fg-muted"
+              data-testid="chip-purged"
+            >
+              <ShieldOff class="h-3.5 w-3.5" aria-hidden="true" />{{ t('leads.purge.chip') }}
+            </span>
+            <span
               v-if="p.lead.value.waitlist"
               class="inline-flex items-center gap-1 rounded-full bg-warning-soft px-2.5 py-0.5 font-medium text-warning"
               data-testid="chip-waitlist"
@@ -406,7 +434,7 @@ const infoRows = computed(() => {
         </div>
         <div class="flex flex-wrap gap-2">
           <BaseButton
-            v-if="canManage"
+            v-if="canEdit"
             variant="secondary"
             data-testid="edit"
             @click="editOpen = true"
@@ -414,7 +442,7 @@ const infoRows = computed(() => {
             <Pencil class="h-4 w-4" aria-hidden="true" />{{ t('leads.profile.edit') }}
           </BaseButton>
           <BaseButton
-            v-if="canManage"
+            v-if="canEdit"
             variant="secondary"
             data-testid="message-open"
             @click="messageOpen = true"
@@ -422,7 +450,7 @@ const infoRows = computed(() => {
             <Send class="h-4 w-4" aria-hidden="true" />{{ t('leads.message.open') }}
           </BaseButton>
           <BaseButton
-            v-if="canManage && isOpenStage(p.lead.value.stage)"
+            v-if="canEdit && isOpenStage(p.lead.value.stage)"
             variant="secondary"
             data-testid="waitlist-open"
             @click="waitlistOpen = true"
@@ -432,7 +460,7 @@ const infoRows = computed(() => {
             }}
           </BaseButton>
           <BaseButton
-            v-if="canConvert && isOpenStage(p.lead.value.stage)"
+            v-if="canConv && isOpenStage(p.lead.value.stage)"
             data-testid="convert"
             @click="convertOpen = true"
           >
@@ -445,11 +473,11 @@ const infoRows = computed(() => {
       <div class="mb-4">
         <LeadStageBar
           :stage="p.lead.value.stage"
-          :can-manage="canManage"
-          :can-convert="canConvert"
+          :can-manage="canEdit"
+          :can-convert="canConv"
           @select="onStage"
         />
-        <div v-if="canManage && isOpenStage(p.lead.value.stage)" class="mt-2 text-right">
+        <div v-if="canEdit && isOpenStage(p.lead.value.stage)" class="mt-2 text-right">
           <button
             type="button"
             class="text-[13px] font-medium text-danger hover:underline"
@@ -462,13 +490,32 @@ const infoRows = computed(() => {
       </div>
 
       <div
+        v-if="purged"
+        class="mb-4 flex items-start gap-2 rounded-xl border border-border bg-surface-muted px-4 py-3 text-sm text-fg"
+        role="status"
+        data-testid="purged-banner"
+      >
+        <ShieldOff class="mt-0.5 h-4 w-4 shrink-0 text-fg-muted" aria-hidden="true" />
+        <div>
+          <b>{{
+            t('leads.purge.banner', {
+              date: p.lead.value.piiPurgedAt ? formatDate(p.lead.value.piiPurgedAt) : '',
+            })
+          }}</b>
+          <span class="block text-[13px] text-fg-muted">{{ t('leads.purge.bannerHint') }}</span>
+        </div>
+      </div>
+
+      <div
         v-if="p.lead.value.stage === 'lost'"
         class="mb-4 rounded-xl border border-danger/30 bg-danger-soft px-4 py-3 text-sm text-fg"
         data-testid="lost-banner"
       >
         <b>{{ t('leads.profile.lostBanner', { reason: p.lead.value.lostReason ?? '—' }) }}</b>
         <span v-if="p.lead.value.lostNote"> — {{ p.lead.value.lostNote }}</span>
-        <span class="block text-[13px] text-fg-muted">{{ t('leads.profile.reopenHint') }}</span>
+        <span v-if="!purged" class="block text-[13px] text-fg-muted">{{
+          t('leads.profile.reopenHint')
+        }}</span>
       </div>
 
       <div class="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3">
@@ -483,7 +530,7 @@ const infoRows = computed(() => {
                 </dt>
                 <dd class="min-w-0 text-fg">{{ r.v }}</dd>
               </div>
-              <div class="flex gap-3">
+              <div v-if="!purged" class="flex gap-3">
                 <dt class="w-28 shrink-0 text-[13px] text-fg-muted">
                   {{ t('leads.profile.rows.phone') }}
                 </dt>
@@ -514,7 +561,7 @@ const infoRows = computed(() => {
                 <dd class="min-w-0 text-fg">
                   {{ p.lead.value.owner?.fullName ?? t('leads.form.ownerNone') }}
                   <button
-                    v-if="canManage && notMine"
+                    v-if="canEdit && notMine"
                     type="button"
                     class="ml-2 text-[13px] font-medium text-primary-700 hover:underline"
                     data-testid="assign-me"
@@ -555,10 +602,26 @@ const infoRows = computed(() => {
           <LeadDocumentsCard
             :defs="settings.documents"
             :docs="p.lead.value.documents ?? []"
-            :can-manage="canManage"
+            :can-manage="canEdit"
             :busy-key="docBusy"
             @set="onDoc"
           />
+          <section
+            v-if="canManage && !purged"
+            class="rounded-xl border border-danger/30 bg-surface p-4"
+            data-testid="danger-zone"
+          >
+            <h2 class="mb-1 text-sm font-semibold text-danger">{{ t('leads.purge.zone') }}</h2>
+            <p class="mb-3 text-[13px] text-fg-muted">{{ t('leads.purge.zoneHint') }}</p>
+            <BaseButton
+              variant="danger"
+              size="sm"
+              data-testid="purge-open"
+              @click="purgeOpen = true"
+            >
+              <Trash2 class="h-4 w-4" aria-hidden="true" />{{ t('leads.purge.open') }}
+            </BaseButton>
+          </section>
         </div>
 
         <!-- 2-ustun: keyingi harakat, vazifalar -->
@@ -588,7 +651,7 @@ const infoRows = computed(() => {
             <div class="mb-3 flex items-center justify-between">
               <h2 class="text-sm font-semibold text-fg">{{ t('leads.profile.tasks') }}</h2>
               <BaseButton
-                v-if="canManage"
+                v-if="canEdit"
                 size="sm"
                 variant="secondary"
                 data-testid="add-task"
@@ -619,7 +682,7 @@ const infoRows = computed(() => {
                     {{ x.assignee.fullName }}
                   </p>
                 </div>
-                <template v-if="canManage">
+                <template v-if="canEdit">
                   <BaseButton size="sm" data-testid="task-complete" @click="completing = x">
                     {{ t('leads.tasks.done') }}
                   </BaseButton>
@@ -649,20 +712,20 @@ const infoRows = computed(() => {
           <LeadExamCard
             :candidate-id="p.lead.value.examCandidateId"
             :assessment="p.lead.value.assessment ?? null"
-            :can-manage="canManage"
+            :can-manage="canEdit"
             :closed="closedLead"
             @enroll="examOpen = true"
           />
           <LeadInterviewCard
             :interview="p.lead.value.interview ?? null"
             :criteria="settings.interviewCriteria"
-            :can-manage="canManage"
+            :can-manage="canEdit"
             :closed="closedLead"
             @edit="interviewOpen = true"
           />
           <LeadEventsCard
             :events="p.lead.value.events ?? []"
-            :can-manage="canManage"
+            :can-manage="canEdit"
             :closed="closedLead"
             @register="eventRegOpen = true"
           />
@@ -674,7 +737,7 @@ const infoRows = computed(() => {
           data-testid="activity"
         >
           <h2 class="mb-3 text-sm font-semibold text-fg">{{ t('leads.profile.activity') }}</h2>
-          <div v-if="canManage" class="mb-4">
+          <div v-if="canEdit" class="mb-4">
             <textarea
               v-model="noteText"
               rows="2"
@@ -742,7 +805,7 @@ const infoRows = computed(() => {
       </div>
 
       <LeadEditModal
-        v-if="canManage"
+        v-if="canEdit"
         :open="editOpen"
         :lead="p.lead.value"
         @close="editOpen = false"
@@ -754,7 +817,7 @@ const infoRows = computed(() => {
         "
       />
       <LeadMessageModal
-        v-if="canManage"
+        v-if="canEdit"
         :open="messageOpen"
         :lead-id="p.lead.value.id"
         :lead-name="p.lead.value.childFullName"
@@ -781,7 +844,7 @@ const infoRows = computed(() => {
         @already="onTaskDone"
       />
       <LeadConvertModal
-        v-if="canConvert"
+        v-if="canConv"
         :open="convertOpen"
         :lead="p.lead.value"
         @close="convertOpen = false"
@@ -821,6 +884,13 @@ const infoRows = computed(() => {
         @close="waitlistOpen = false"
         @save="onWaitlistSave"
         @remove="onWaitlistRemove"
+      />
+      <LeadPurgeModal
+        v-if="canManage"
+        :open="purgeOpen"
+        :lead="p.lead.value"
+        @close="purgeOpen = false"
+        @done="onPurged"
       />
       <LostReasonModal
         :open="lostOpen"

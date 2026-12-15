@@ -10,6 +10,7 @@ interface Seen {
   url?: string
   params?: Record<string, unknown>
   body?: unknown
+  headers?: Record<string, unknown>
 }
 function mock(data: unknown = { success: true, data: {} }, status = 200): Seen {
   const seen: Seen = {}
@@ -17,7 +18,12 @@ function mock(data: unknown = { success: true, data: {} }, status = 200): Seen {
     seen.method = config.method
     seen.url = config.url
     seen.params = config.params
-    seen.body = config.data ? JSON.parse(config.data as string) : undefined
+    seen.headers = config.headers as unknown as Record<string, unknown>
+    seen.body = config.data
+      ? typeof config.data === 'string'
+        ? JSON.parse(config.data)
+        : config.data
+      : undefined
     if (status >= 400) {
       throw { response: { status, data, config }, config, isAxiosError: true }
     }
@@ -79,5 +85,34 @@ describe('leadsApi', () => {
       expect(err.status).toBe(409)
       expect(err.data).toEqual({ currentStage: 'visit' })
     }
+  })
+
+  it("L7: purgePreview (superadmin X-School-Id bilan), purge va import yo'llari", async () => {
+    let s = mock({ success: true, data: { total: 3 } })
+    expect(await leadsApi.purgePreview()).toEqual({ total: 3 })
+    expect(s.url).toBe('/leads/purge-preview')
+    expect(s.headers?.['X-School-Id']).toBeUndefined()
+    s = mock({ success: true, data: { total: 1 } })
+    await leadsApi.purgePreview('s9')
+    expect(s.headers?.['X-School-Id']).toBe('s9')
+    s = mock()
+    await leadsApi.purge('l1', 'Aziza')
+    expect([s.method, s.url, s.body]).toEqual(['post', '/leads/l1/purge', { confirmName: 'Aziza' }])
+    s = mock()
+    await leadsApi.importCommit('sess1', false)
+    expect([s.method, s.url, s.body]).toEqual([
+      'post',
+      '/leads/import/sess1/commit',
+      { skipDuplicates: false },
+    ])
+  })
+
+  it("L7: import preview multipart fayl bilan 'file' maydoni", async () => {
+    const s = mock({ success: true, data: { sessionId: 'x', counts: {}, rows: [] } })
+    const res = await leadsApi.importPreview(new File(['x'], 'l.xlsx'))
+    expect(s.url).toBe('/leads/import/preview')
+    expect(s.method).toBe('post')
+    expect(res.sessionId).toBe('x')
+    expect((s.body as FormData).get('file')).toBeInstanceOf(File)
   })
 })
