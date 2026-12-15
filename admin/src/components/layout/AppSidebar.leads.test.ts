@@ -77,6 +77,7 @@ describe('Sidebar: "Qabul" guruhi (Lidlar)', () => {
     await openGroup(w)
     expect(getSettings).toHaveBeenCalledWith('leads', undefined)
     expect(link(w, uz.nav.leads)).toBeDefined()
+    expect(link(w, uz.nav.admissionEvents)).toBeDefined()
     expect(link(w, uz.nav.leadTasks)).toBeDefined()
   })
 
@@ -85,6 +86,7 @@ describe('Sidebar: "Qabul" guruhi (Lidlar)', () => {
     const w = await mountSidebar('school_admin', ['dashboard.view', 'leads.view'])
     expect(w.findAll('button').some((b) => b.text().includes(uz.nav.groups.admission))).toBe(false)
     expect(link(w, uz.nav.leads)).toBeUndefined()
+    expect(link(w, uz.nav.admissionEvents)).toBeUndefined()
   })
 
   it('leads.view yo`q: yashirin va sozlama so`ralmaydi', async () => {

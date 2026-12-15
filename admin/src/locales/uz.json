@@ -132,7 +132,8 @@
     "teacherActivityNetwork": "Faollik: barcha maktablar",
     "myActivity": "Mening faolligim",
     "leads": "Lidlar",
-    "leadTasks": "Mening vazifalarim"
+    "leadTasks": "Mening vazifalarim",
+    "admissionEvents": "Tadbirlar"
   },
   "leads": {
     "title": "Lidlar",
@@ -478,6 +479,175 @@
         "source": "Manba",
         "owner": "Mas'ul",
         "created": "Yaratildi"
+      }
+    },
+    "events": {
+      "title": "Tadbirlar",
+      "subtitle": "Ochiq eshiklar kuni, test kuni, sinov darsi va suhbatlar",
+      "newEvent": "Tadbir",
+      "tabs": {
+        "upcoming": "Kelgusi",
+        "past": "O'tgan"
+      },
+      "empty": {
+        "upcoming": "Kelgusi tadbir yo'q",
+        "past": "O'tgan tadbir yo'q",
+        "hint": "Birinchi tadbirni qo'shing: oilalar unga lid profilidan yoziladi."
+      },
+      "types": {
+        "open_day": "Ochiq eshiklar kuni",
+        "test_day": "Test kuni",
+        "trial_lesson": "Sinov darsi",
+        "interview_day": "Suhbat kuni"
+      },
+      "status": {
+        "planned": "Rejalashtirilgan",
+        "done": "Yakunlangan",
+        "cancelled": "Bekor qilingan"
+      },
+      "regStatus": {
+        "registered": "Yozilgan",
+        "attended": "Keldi",
+        "no_show": "Kelmadi",
+        "cancelled": "Bekor qildi"
+      },
+      "card": {
+        "registered": "Yozilgan",
+        "unlimited": "sig'im cheklanmagan",
+        "attended": "kelgan {n}",
+        "overdue": "Vaqti o'tdi: tadbirni yakunlang"
+      },
+      "form": {
+        "titleNew": "Yangi tadbir",
+        "titleEdit": "Tadbirni tahrirlash",
+        "type": "Turi",
+        "title": "Nomi",
+        "startsAt": "Boshlanishi",
+        "endsAt": "Tugashi",
+        "tzHint": "Vaqt Toshkent vaqti bilan kiritiladi.",
+        "place": "Joyi",
+        "note": "Izoh",
+        "capacity": "Umumiy sig'im",
+        "capacityHint": "Bo'sh qoldirsangiz sig'im cheklanmaydi",
+        "number": "Butun son kiriting (1 dan)",
+        "endsOrder": "Tugash vaqti boshlanishdan keyin bo'lishi kerak",
+        "slots": "Vaqt oraliqlari (slotlar)",
+        "slotsHint": "Har slotga alohida sig'im beriladi; oila yozilganda slot tanlanadi.",
+        "slotTime": "Vaqti",
+        "slotCapacity": "Sig'im",
+        "slotTimeErr": "Vaqtni kiriting",
+        "slotCapacityErr": "1 dan katta son",
+        "slotDuplicate": "Bu vaqt takrorlangan",
+        "addSlot": "Slot qo'shish",
+        "removeSlot": "Slotni o'chirish",
+        "grades": "Sinflar",
+        "gradesHint": "Qaysi sinf oilalari uchun (ixtiyoriy)",
+        "created": "Tadbir qo'shildi",
+        "saved": "Tadbir saqlandi"
+      },
+      "page": {
+        "title": "Tadbir",
+        "back": "Tadbirlar",
+        "notFound": "Tadbir topilmadi",
+        "finish": "Yakunlash",
+        "finishTitle": "Tadbirni yakunlaysizmi?",
+        "finishMessage": "«Yozilgan» holatida qolgan {n} ta oila «Kelmadi» deb belgilanadi.",
+        "finished": "Tadbir yakunlandi: {n} ta «Kelmadi» deb belgilandi",
+        "cancelEvent": "Bekor qilish",
+        "keep": "Qoldirish",
+        "cancelTitle": "Tadbirni bekor qilasizmi?",
+        "cancelMessage": "Yozilgan {n} ta oilaning yozilishi va ular uchun yaratilgan vazifalar bekor qilinadi. Buni qaytarib bo'lmaydi.",
+        "cancelled": "Tadbir bekor qilindi: {n} ta yozilish yopildi"
+      },
+      "regs": {
+        "title": "Ishtirokchilar",
+        "all": "Hammasi",
+        "filter": "Holat bo'yicha",
+        "child": "Bola",
+        "parent": "Ota-ona",
+        "phone": "Telefon",
+        "slot": "Slot",
+        "stage": "Lid bosqichi",
+        "status": "Holat",
+        "empty": "Ishtirokchi yo'q",
+        "menuLabel": "Holatni o'zgartirish: {name}",
+        "actions": {
+          "attended": "Keldi",
+          "no_show": "Kelmadi",
+          "move": "Slotni ko'chirish",
+          "cancelled": "Yozilishni bekor qilish"
+        },
+        "changed": {
+          "attended": "{name}: keldi",
+          "no_show": "{name}: kelmadi",
+          "cancelled": "{name}: yozilish bekor qilindi"
+        },
+        "moveTitle": "Slotni ko'chirish",
+        "moved": "Slot o'zgartirildi"
+      },
+      "add": {
+        "button": "Lid qo'shish",
+        "title": "Tadbirga lid qo'shish",
+        "search": "Bola ismi yoki telefon bo'yicha qidirish",
+        "slot": "Slot",
+        "slotPlaceholder": "Slotni tanlang",
+        "slotFull": "joy yo'q",
+        "slotRequired": "Slotni tanlang",
+        "empty": "Lid topilmadi",
+        "registered": "Yozilgan",
+        "closed": "Yopiq lid",
+        "selected": "Tanlandi: {n}",
+        "max": "ko'pi bilan {n} ta",
+        "submit": "Yozish ({n})",
+        "result": "{n} ta lid yozildi",
+        "resultSkipped": "{n} ta lid yozildi, {m} tasi o'tkazib yuborildi"
+      },
+      "walkin": {
+        "button": "Kelib qoldi",
+        "title": "Kelib qolgan oila",
+        "hint": "Yangi lid yaratiladi (manba: ochiq eshik) va darhol «Keldi» deb belgilanadi.",
+        "save": "Qo'shish",
+        "created": "Lid yaratildi va «Keldi» deb belgilandi"
+      },
+      "exam": {
+        "title": "Imtihon sessiyasi",
+        "needSession": "Imtihon sessiyasi bog'lanmagan: bog'lamaguncha imtihonga qo'shib bo'lmaydi",
+        "link": "Imtihon sessiyasini bog'lash",
+        "change": "Sessiyani o'zgartirish",
+        "linkedUnknown": "Kirish imtihoni bog'langan",
+        "linkTitle": "Imtihon sessiyasini bog'lash",
+        "linkHint": "Faqat kirish imtihoni (admission) sessiyalari; yopiq yoki bekor qilinganlari tanlanmaydi.",
+        "session": "Sessiya",
+        "pick": "Sessiyani tanlang",
+        "notUsable": "tanlab bo'lmaydi",
+        "listError": "Sessiyalar ro'yxatini yuklab bo'lmadi (imtihon bo'limiga ruxsat kerak bo'lishi mumkin)",
+        "noSessions": "Kirish imtihoni sessiyasi yo'q: avval Imtihonlar bo'limida yarating",
+        "unlink": "Ajratish",
+        "linked": "Sessiya bog'landi",
+        "unlinked": "Sessiya ajratildi",
+        "attendedOnly": "Faqat kelganlar",
+        "push": "Imtihonga qo'shish ({n})",
+        "resultTitle": "Imtihonga qo'shish natijasi",
+        "added": "Qo'shildi",
+        "skipped": "O'tkazib yuborildi",
+        "candidatesCreated": "{n} ta yangi nomzod yaratildi",
+        "total": "Sessiyada jami: {n}",
+        "skippedLeads": "O'tkazib yuborilgan lidlar",
+        "errors": "Xatolar"
+      },
+      "profile": {
+        "title": "Tadbirlar",
+        "none": "Hali tadbirga yozilmagan",
+        "register": "Tadbirga yozish",
+        "registerTitle": "Tadbirga yozish",
+        "noUpcoming": "Kelgusi tadbir yo'q",
+        "submit": "Yozish",
+        "registered": "Tadbirga yozildi"
+      },
+      "upcoming": {
+        "title": "Yaqin tadbirlar",
+        "empty": "Keyingi 7 kunda tadbir yo'q",
+        "all": "Hammasi"
       }
     }
   },

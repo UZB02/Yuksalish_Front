@@ -28,6 +28,11 @@ vi.mock('@/api/leads.api', async (orig) => ({
     },
   ),
 }))
+const evList = vi.hoisted(() => vi.fn())
+vi.mock('@/api/admissionEvents.api', async (orig) => ({
+  ...(await orig<typeof import('@/api/admissionEvents.api')>()),
+  admissionEventsApi: { list: (...a: unknown[]) => evList(...a) },
+}))
 vi.mock('@/api/settings.api', () => ({
   settingsApi: {
     get: vi.fn().mockResolvedValue({ effective: { enabled: true, lostReasons: [] } }),
@@ -81,6 +86,8 @@ async function mountView(permissions: string[]) {
       { path: '/leads', name: 'leads', component: LeadsView },
       { path: '/leads/:id', name: 'lead-profile', component: stub },
       { path: '/leads/tasks', name: 'lead-tasks', component: stub },
+      { path: '/admission-events', name: 'admission-events', component: stub },
+      { path: '/admission-events/:id', name: 'admission-event', component: stub },
     ],
   })
   await router.push('/leads')
@@ -94,6 +101,8 @@ async function mountView(permissions: string[]) {
 
 beforeEach(() => {
   Object.values(api).forEach((f) => f.mockReset())
+  evList.mockReset()
+  evList.mockResolvedValue({ items: [] })
   api.board.mockResolvedValue(board())
   api.list.mockResolvedValue({ items: [], meta: { page: 1, limit: 20, total: 0, totalPages: 1 } })
   api.myTasks.mockResolvedValue({
@@ -130,5 +139,58 @@ describe('LeadsView: "Qabul qilindi" ustuni va kartalar', () => {
     const w = await mountView(['leads.view', 'leads.manage'])
     expect(w.findAll('[data-testid="card-waitlist"]')).toHaveLength(1)
     w.unmount()
+  })
+})
+
+describe('LeadsView: "Yaqin tadbirlar" qatori', () => {
+  const upcoming = (id: string, startsAt: string, over: Record<string, unknown> = {}) => ({
+    id,
+    type: 'open_day',
+    title: `Tadbir ${id}`,
+    startsAt,
+    endsAt: null,
+    capacity: 50,
+    slots: [],
+    registeredCount: 7,
+    status: 'planned',
+    ...over,
+  })
+
+  it('kelgusi 7 kun: rejalashtirilgan tadbirlar so`raladi, eng ko`pi 3 ta chip va "Hammasi" havolasi', async () => {
+    const day = (n: number) => new Date(Date.now() + n * 86_400_000 + 3_600_000).toISOString()
+    evList.mockResolvedValue({
+      items: [
+        upcoming('d', day(5)),
+        upcoming('a', day(1)),
+        upcoming('b', day(2)),
+        upcoming('c', day(3)),
+        upcoming('old', new Date(Date.now() - 86_400_000).toISOString()),
+      ],
+    })
+    const w = await mountView(['leads.view', 'leads.manage'])
+    const q = evList.mock.calls[0]![0] as { status: string; from: string; to: string }
+    expect(q.status).toBe('planned')
+    expect(q.from < q.to).toBe(true)
+    const chips = w.findAll('[data-testid="upcoming-chip"]')
+    expect(chips.map((c) => c.text())).toEqual([
+      expect.stringContaining('Tadbir a'),
+      expect.stringContaining('Tadbir b'),
+      expect.stringContaining('Tadbir c'),
+    ])
+    expect(chips[0]!.text()).toContain('7 / 50')
+    expect(chips[0]!.attributes('href')).toBe('/admission-events/a')
+    expect(w.get('[data-testid="upcoming-all"]').attributes('href')).toBe('/admission-events')
+    w.unmount()
+  })
+
+  it('tadbir yo`q yoki so`rov xato: qator jim bo`sh holatda, sahifa ishlaydi', async () => {
+    const a = await mountView(['leads.view'])
+    expect(a.get('[data-testid="upcoming-empty"]').text()).toContain('tadbir yo')
+    a.unmount()
+    evList.mockRejectedValue(new Error('x'))
+    const b = await mountView(['leads.view'])
+    expect(b.find('[data-testid="upcoming-empty"]').exists()).toBe(true)
+    expect(b.find('[data-testid="today-row"]').exists()).toBe(true)
+    b.unmount()
   })
 })

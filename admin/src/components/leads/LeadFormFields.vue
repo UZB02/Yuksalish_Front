@@ -15,6 +15,8 @@ const props = defineProps<{
   yearOptions: SelectOption[]
   /** Telefon maydonidagi qo'shimcha izoh (masalan, takror tekshiruvi) */
   phoneHint?: string
+  /** Manba maydoni yashiriladi (masalan, tadbirdagi "Kelib qoldi": manba doim ochiq eshik) */
+  hideSource?: boolean
 }>()
 
 const { t } = useI18n()
@@ -54,7 +56,11 @@ const serverErr = (k: string) => {
         maxlength="100"
         autocomplete="off"
       />
-      <BaseSelect v-model="f.relation" :label="t('leads.form.relation')" :options="relationOptions" />
+      <BaseSelect
+        v-model="f.relation"
+        :label="t('leads.form.relation')"
+        :options="relationOptions"
+      />
     </div>
     <BaseInput
       v-model="f.phone"
@@ -97,7 +103,12 @@ const serverErr = (k: string) => {
       :options="yearOpts"
     />
     <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-      <BaseSelect v-model="f.source" :label="t('leads.form.source')" :options="sourceOptions" />
+      <BaseSelect
+        v-if="!hideSource"
+        v-model="f.source"
+        :label="t('leads.form.source')"
+        :options="sourceOptions"
+      />
       <BaseSelect v-model="f.ownerId" :label="t('leads.form.owner')" :options="ownerOptions" />
     </div>
     <BaseInput

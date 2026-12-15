@@ -28,6 +28,8 @@ import type {
 } from '@/api/leads.api'
 import { LEAD_CALL_OUTCOMES } from '@/api/leads.api'
 import { isApiError } from '@/api/errors'
+import LeadEventRegisterModal from '@/components/events/LeadEventRegisterModal.vue'
+import LeadEventsCard from '@/components/events/LeadEventsCard.vue'
 import ExamLinkModal from '@/components/leads/ExamLinkModal.vue'
 import InterviewModal from '@/components/leads/InterviewModal.vue'
 import LeadConvertModal from '@/components/leads/LeadConvertModal.vue'
@@ -72,6 +74,14 @@ const lostSaving = ref(false)
 const completing = ref<LeadTask | null>(null)
 const convertOpen = ref(false)
 const examOpen = ref(false)
+const eventRegOpen = ref(false)
+/** Bekor qilinmagan yozilishlar: ro'yxatda qayta yozish taklif qilinmaydi */
+const activeEventIds = computed(
+  () =>
+    new Set(
+      (p.lead.value?.events ?? []).filter((e) => e.status !== 'cancelled').map((e) => e.eventId),
+    ),
+)
 const interviewOpen = ref(false)
 const waitlistOpen = ref(false)
 const docBusy = ref<string | null>(null)
@@ -245,6 +255,10 @@ async function cancelTask(task: LeadTask) {
   } catch (e) {
     toast.error(detailedErrorMessage(e, t))
   }
+}
+async function onEventRegistered() {
+  eventRegOpen.value = false
+  await p.refresh()
 }
 async function onTaskDone() {
   completing.value = null
@@ -635,6 +649,12 @@ const infoRows = computed(() => {
             :closed="closedLead"
             @edit="interviewOpen = true"
           />
+          <LeadEventsCard
+            :events="p.lead.value.events ?? []"
+            :can-manage="canManage"
+            :closed="closedLead"
+            @register="eventRegOpen = true"
+          />
         </div>
 
         <!-- 3-ustun: faoliyat tarixi -->
@@ -754,6 +774,13 @@ const infoRows = computed(() => {
         :loading="admissionSaving"
         @close="examOpen = false"
         @confirm="onExam"
+      />
+      <LeadEventRegisterModal
+        :open="eventRegOpen"
+        :lead-id="p.lead.value.id"
+        :registered-event-ids="activeEventIds"
+        @close="eventRegOpen = false"
+        @done="onEventRegistered"
       />
       <InterviewModal
         :open="interviewOpen"

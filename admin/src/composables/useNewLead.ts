@@ -56,7 +56,12 @@ export const phoneReady = (p: string) => p.replace(/\D/g, '').length >= 9
  * "Yangi lid" paneli mantiqi: telefon kiritilganda takror tekshiruvi (debounce), 409 da takrorlar
  * ro'yxati, "Boshqa bola - davom etish" (force) va birinchi vazifa (docs/LIDLAR_MAKET.html, 6-ekran).
  */
-export function useNewLead(defaults: Partial<NewLeadForm> = {}) {
+export interface NewLeadOptions {
+  /** Yaratish usuli (standart: leadsApi.create); tadbirdagi "Kelib qoldi" formasi o'zini beradi */
+  create?: (payload: LeadCreatePayload) => Promise<{ id: string }>
+}
+
+export function useNewLead(defaults: Partial<NewLeadForm> = {}, opts: NewLeadOptions = {}) {
   const initial = (): NewLeadForm => ({
     contactName: '',
     relation: 'mother',
@@ -160,7 +165,8 @@ export function useNewLead(defaults: Partial<NewLeadForm> = {}) {
     if (!validate()) return { status: 'invalid' }
     submitting.value = true
     try {
-      const lead = await leadsApi.create(payload(acknowledged.value))
+      const body = payload(acknowledged.value)
+      const lead = opts.create ? await opts.create(body) : await leadsApi.create(body)
       let taskFailed = false
       if (form.taskEnabled && form.taskDueAt) {
         try {

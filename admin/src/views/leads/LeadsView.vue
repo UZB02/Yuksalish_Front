@@ -5,6 +5,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { CalendarClock, Plus, Search } from 'lucide-vue-next'
 import { leadsApi, LEAD_SOURCES, LEAD_STAGES } from '@/api/leads.api'
 import type { BoardCard, LeadListItem, LeadSource, LeadStage, MyLeadTask } from '@/api/leads.api'
+import UpcomingEventsRow from '@/components/events/UpcomingEventsRow.vue'
 import LeadConvertModal from '@/components/leads/LeadConvertModal.vue'
 import LeadsKanban from '@/components/leads/LeadsKanban.vue'
 import LostReasonModal from '@/components/leads/LostReasonModal.vue'
@@ -337,6 +338,9 @@ onBeforeUnmount(() => {
         {{ t('leads.today.more', { n: todayTasks.length - TODAY_SHOWN }) }}
       </RouterLink>
     </section>
+
+    <!-- Yaqin tadbirlar -->
+    <UpcomingEventsRow />
 
     <!-- Filtrlar -->
     <div class="mb-4 flex flex-wrap items-end gap-2" role="search" data-testid="filters">

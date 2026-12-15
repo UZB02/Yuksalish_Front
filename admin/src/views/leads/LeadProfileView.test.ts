@@ -4,6 +4,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { createI18n } from 'vue-i18n'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import uz from '@/locales/uz.json'
+import { ApiError } from '@/api/errors'
 import { __resetBodyLock } from '@/composables/useBodyLock'
 import { useAuthStore } from '@/stores/auth'
 import LeadProfileView from './LeadProfileView.vue'
@@ -29,6 +30,14 @@ vi.mock('@/api/leads.api', async (orig) => ({
           (api as unknown as Record<string, (...x: unknown[]) => unknown>)[k]!(...a),
     },
   ),
+}))
+const evApi = vi.hoisted(() => ({ list: vi.fn(), register: vi.fn() }))
+vi.mock('@/api/admissionEvents.api', async (orig) => ({
+  ...(await orig<typeof import('@/api/admissionEvents.api')>()),
+  admissionEventsApi: {
+    list: (...a: unknown[]) => evApi.list(...a),
+    register: (...a: unknown[]) => evApi.register(...a),
+  },
 }))
 vi.mock('@/api/settings.api', () => ({
   settingsApi: {
@@ -104,6 +113,7 @@ async function mountView(permissions: string[]) {
     history: createMemoryHistory(),
     routes: [
       { path: '/leads', name: 'leads', component: stub },
+      { path: '/admission-events/:id', name: 'admission-event', component: stub },
       { path: '/students/:id', name: 'student-profile', component: stub },
       { path: '/finance/contracts/:id', name: 'finance-contract', component: stub },
       { path: '/leads/:id', name: 'lead-profile', component: LeadProfileView },
@@ -123,6 +133,8 @@ beforeEach(() => {
   api.get.mockResolvedValue(lead())
   api.tasks.mockResolvedValue({ items: [] })
   api.activities.mockResolvedValue({ items: [], meta: { total: 0 } })
+  evApi.list.mockReset()
+  evApi.register.mockReset()
 })
 afterEach(() => {
   document.body.innerHTML = ''
@@ -199,6 +211,129 @@ describe('LeadProfileView: L2 bloklari', () => {
     expect(w.find('[data-testid="interview-edit"]').exists()).toBe(false)
     expect(w.find('[data-testid="convert"]').exists()).toBe(false)
     expect(w.find('[data-testid="link-student"]').exists()).toBe(true)
+    w.unmount()
+  })
+})
+
+describe('LeadProfileView: tadbirlar bloki (L3)', () => {
+  const regEvent = (over: Record<string, unknown> = {}) => ({
+    registrationId: 'r1',
+    eventId: 'e1',
+    title: '5-sinf kirish testi',
+    type: 'test_day',
+    startsAt: '2026-12-21T05:00:00.000Z',
+    place: '3-qavat',
+    slotAt: '2026-12-21T06:00:00.000Z',
+    status: 'registered',
+    eventStatus: 'planned',
+    ...over,
+  })
+  const upcoming = (id: string, over: Record<string, unknown> = {}) => ({
+    id,
+    type: 'open_day',
+    title: `Tadbir ${id}`,
+    startsAt: '2099-12-28T06:00:00.000Z',
+    endsAt: null,
+    place: '',
+    capacity: 50,
+    slots: [],
+    status: 'planned',
+    registeredCount: 3,
+    ...over,
+  })
+
+  it('yozilishlar: nomi, turi, Toshkent vaqti, slot, holat va tadbirga havola', async () => {
+    api.get.mockResolvedValue(
+      lead({
+        events: [
+          regEvent(),
+          regEvent({
+            registrationId: 'r2',
+            eventId: 'e2',
+            title: 'Bekor',
+            eventStatus: 'cancelled',
+          }),
+        ],
+      }),
+    )
+    const w = await mountView(['leads.view', 'leads.manage'])
+    const rows = w.findAll('[data-testid="lead-event"]')
+    expect(rows).toHaveLength(2)
+    expect(rows[0]!.text()).toContain('5-sinf kirish testi')
+    expect(rows[0]!.text()).toContain('Test kuni')
+    expect(rows[0]!.text()).toContain('21-dek · 10:00')
+    expect(rows[0]!.text()).toContain('Slot 11:00')
+    expect(rows[0]!.get('[data-testid="lead-event-status"]').text()).toBe('Yozilgan')
+    expect(rows[0]!.get('a').attributes('href')).toBe('/admission-events/e1')
+    // Tadbir bekor qilingan: yozilish holati o'rniga "Bekor qilingan"
+    expect(rows[1]!.get('[data-testid="lead-event-status"]').text()).toBe('Bekor qilingan')
+    w.unmount()
+  })
+
+  it('"Tadbirga yozish" faqat leads.manage va ochiq lidda', async () => {
+    api.get.mockResolvedValue(lead({ events: [] }))
+    const w = await mountView(['leads.view', 'leads.manage'])
+    expect(w.find('[data-testid="events-none"]').exists()).toBe(true)
+    expect(w.find('[data-testid="events-register"]').exists()).toBe(true)
+    w.unmount()
+    const ro = await mountView(['leads.view'])
+    expect(ro.find('[data-testid="events-register"]').exists()).toBe(false)
+    ro.unmount()
+    api.get.mockResolvedValue(lead({ stage: 'lost', events: [] }))
+    const closed = await mountView(['leads.view', 'leads.manage'])
+    expect(closed.find('[data-testid="events-register"]').exists()).toBe(false)
+    closed.unmount()
+  })
+
+  it('tadbirga yozish: slot majburiy, 409 xabari ko`rinadi; muvaffaqiyatda lid yangilanadi', async () => {
+    api.get.mockResolvedValue(lead({ events: [regEvent({ eventId: 'e1' })] }))
+    evApi.list.mockResolvedValue({
+      items: [
+        upcoming('e1'),
+        upcoming('e3', {
+          type: 'trial_lesson',
+          slots: [{ at: '2099-12-28T06:30:00.000Z', capacity: 8, registeredCount: 2 }],
+        }),
+      ],
+    })
+    evApi.register
+      .mockRejectedValueOnce(
+        new ApiError('CONFLICT', 'x', 409, [{ path: 'slotAt', message: 'Slot toldi' }]),
+      )
+      .mockResolvedValueOnce({ registered: [{}], skipped: [], event: {} })
+    const w = await mountView(['leads.view', 'leads.manage'])
+    const getCalls = api.get.mock.calls.length
+    await w.get('[data-testid="events-register"]').trigger('click')
+    await flushPromises()
+    const opts = [...document.body.querySelectorAll<HTMLButtonElement>('[data-testid="reg-event"]')]
+    expect(opts).toHaveLength(2)
+    // e1 ga allaqachon yozilgan
+    expect(opts[0]!.disabled).toBe(true)
+    const submit = () =>
+      document.body.querySelector<HTMLButtonElement>('[data-testid="reg-submit"]')!
+    expect(submit().disabled).toBe(true)
+    opts[1]!.click()
+    await flushPromises()
+    // Slotli tadbir: slot tanlanmaguncha yuborib bo'lmaydi
+    expect(submit().disabled).toBe(true)
+    const sel = document.body.querySelector<HTMLSelectElement>('[data-testid="reg-slot"]')!
+    sel.value = '2099-12-28T06:30:00.000Z'
+    sel.dispatchEvent(new Event('change'))
+    await flushPromises()
+    submit().click()
+    await flushPromises()
+    expect(evApi.register).toHaveBeenCalledWith('e3', {
+      leadIds: ['l1'],
+      slotAt: '2099-12-28T06:30:00.000Z',
+    })
+    expect(document.body.querySelector('[data-testid="reg-error"]')!.textContent).toContain(
+      'Slot toldi',
+    )
+    submit().click()
+    await flushPromises()
+    expect(evApi.register).toHaveBeenCalledTimes(2)
+    expect(document.body.querySelector('[data-testid="reg-submit"]')).toBeNull()
+    expect(api.get.mock.calls.length).toBeGreaterThan(getCalls)
     w.unmount()
   })
 })

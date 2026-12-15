@@ -136,6 +136,19 @@ export interface LeadWaitlist {
   position: number | null
 }
 
+/** Lid tafsilotidagi `events[]` (L3): tadbirga yozilishlar */
+export interface LeadEventItem {
+  registrationId: string
+  eventId: string
+  title: string
+  type: string
+  startsAt: string
+  place: string
+  slotAt: string | null
+  status: string
+  eventStatus: string
+}
+
 export interface LeadDetail extends LeadListItem {
   lostNote: string
   examCandidateId: string | null
@@ -147,6 +160,7 @@ export interface LeadDetail extends LeadListItem {
   documents?: LeadDocumentState[]
   interview?: LeadInterview | null
   waitlist?: LeadWaitlist | null
+  events?: LeadEventItem[]
   consentAt: string | null
   createdBy: string | null
   updatedAt: string

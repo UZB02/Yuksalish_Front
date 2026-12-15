@@ -283,6 +283,28 @@ const router = createRouter({
           },
         },
         {
+          path: 'admission-events',
+          name: 'admission-events',
+          component: () => import('@/views/events/EventsView.vue'),
+          meta: {
+            roles: ['superadmin', 'school_admin'],
+            permission: PERMISSIONS.LEADS_VIEW,
+            leadsModule: true,
+            titleKey: 'leads.events.title',
+          },
+        },
+        {
+          path: 'admission-events/:id',
+          name: 'admission-event',
+          component: () => import('@/views/events/EventDetailView.vue'),
+          meta: {
+            roles: ['superadmin', 'school_admin'],
+            permission: PERMISSIONS.LEADS_VIEW,
+            leadsModule: true,
+            titleKey: 'leads.events.page.title',
+          },
+        },
+        {
           path: 'exams/questions',
           name: 'exam-questions',
           component: () => import('@/views/exams/ExamSubjectsView.vue'),
