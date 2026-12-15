@@ -19,6 +19,12 @@ export interface LeadCriterionDef {
   title: string
 }
 
+export interface LeadMessageTemplateDef {
+  key: string
+  title: string
+  text: string
+}
+
 export const useLeadsSettingsStore = defineStore('leadsSettings', () => {
   const auth = useAuthStore()
   const schoolCtx = useSchoolContextStore()
@@ -27,6 +33,7 @@ export const useLeadsSettingsStore = defineStore('leadsSettings', () => {
   const lostReasons = ref<string[]>([])
   const documents = ref<LeadDocumentDef[]>([])
   const interviewCriteria = ref<LeadCriterionDef[]>([])
+  const messageTemplates = ref<LeadMessageTemplateDef[]>([])
   const loadedKey = ref<string | null>(null)
   let pending: Promise<void> | null = null
   let pendingKey: string | null = null
@@ -52,6 +59,7 @@ export const useLeadsSettingsStore = defineStore('leadsSettings', () => {
     lostReasons.value = []
     documents.value = []
     interviewCriteria.value = []
+    messageTemplates.value = []
     loadedKey.value = null
   }
 
@@ -78,6 +86,9 @@ export const useLeadsSettingsStore = defineStore('leadsSettings', () => {
           : []
         interviewCriteria.value = Array.isArray(res.effective.interviewCriteria)
           ? (res.effective.interviewCriteria as LeadCriterionDef[]).map((d) => ({ ...d }))
+          : []
+        messageTemplates.value = Array.isArray(res.effective.messageTemplates)
+          ? (res.effective.messageTemplates as LeadMessageTemplateDef[]).map((d) => ({ ...d }))
           : []
         loadedKey.value = key
       } catch {
@@ -107,5 +118,15 @@ export const useLeadsSettingsStore = defineStore('leadsSettings', () => {
     { immediate: true },
   )
 
-  return { enabled, lostReasons, documents, interviewCriteria, loaded, load, refresh, clear }
+  return {
+    enabled,
+    lostReasons,
+    documents,
+    interviewCriteria,
+    messageTemplates,
+    loaded,
+    load,
+    refresh,
+    clear,
+  }
 })

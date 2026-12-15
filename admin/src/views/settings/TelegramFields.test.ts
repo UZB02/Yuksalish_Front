@@ -87,7 +87,19 @@ describe('TelegramFields', () => {
       examResults: true,
       examReminders: true,
       teacherActivity: true,
+      leads: false,
     })
+  })
+
+  it("'Lidlar eslatmalari' kaliti: standart o'chiq; yoqilganda notify to'liq (boshqa kalitlar bilan) chiqadi", async () => {
+    const w = mountFields(DEFAULT_TELEGRAM_FORM)
+    const sw = w.get('[data-testid="notify-leads"] button')
+    expect(sw.attributes('aria-checked')).toBe('false')
+    expect(w.text()).toContain('Lidlar eslatmalari')
+    await sw.trigger('click')
+    const out = w.emitted('update:modelValue')?.[0][0] as TelegramMessageSettings
+    expect(out.notify).toEqual({ ...DEFAULT_TELEGRAM_FORM.notify, leads: true })
+    expect(Object.keys(out.notify)).toHaveLength(10)
   })
 
   it('vaqt va ism-familiya kaliti ozgaradi, xato matni korinadi', async () => {

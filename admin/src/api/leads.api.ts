@@ -425,6 +425,21 @@ export const leadsApi = {
   setWaitlist: (id: string, payload: { grade: number; academicYearId: string }) =>
     sendData<LeadDetail>('put', `/leads/${id}/waitlist`, payload),
   clearWaitlist: (id: string) => deleteData<LeadDetail>(`/leads/${id}/waitlist`),
+
+  // ---- L4: xabar shablonlari ----
+  messagePreview: (id: string, template: string) =>
+    getData<LeadMessagePreview>(`/leads/${id}/message-preview`, { template }),
+  messageSent: (id: string, payload: { template: string; channel: 'copy' | 'telegram' }) =>
+    sendData<LeadActivity>('post', `/leads/${id}/message-sent`, payload),
+}
+
+/** `GET /leads/:id/message-preview`: to'ldirilgan matn; `missing` - qiymati topilmagan o'zgaruvchilar */
+export interface LeadMessagePreview {
+  template: { key: string; title: string }
+  text: string
+  missing: string[]
+  telegramUrl: string | null
+  variables: Record<string, string>
 }
 
 export interface InterviewPayload {

@@ -674,7 +674,12 @@ const router = createRouter({
           component: () => import('@/views/settings/SettingsView.vue'),
           meta: {
             roles: ['superadmin', 'school_admin'],
-            permission: PERMISSIONS.ATTENDANCE_SETTINGS,
+            // Tablar (visibleSettingsTabs) bilan bir xil: kamida bitta tab ko'rinsa kiradi
+            anyPermission: [
+              PERMISSIONS.ATTENDANCE_SETTINGS,
+              PERMISSIONS.EXAMS_MANAGE,
+              PERMISSIONS.LEADS_MANAGE,
+            ],
             titleKey: 'nav.settings',
             narrow: true,
           },

@@ -11,6 +11,7 @@ export type SettingsTabKey =
   | 'parents'
   | 'finance'
   | 'teacherActivity'
+  | 'leads'
 
 export const ALL_SETTINGS_TABS: SettingsTabKey[] = [
   'scoring',
@@ -24,6 +25,7 @@ export const ALL_SETTINGS_TABS: SettingsTabKey[] = [
   'parents',
   'finance',
   'teacherActivity',
+  'leads',
 ]
 
 /**
@@ -41,6 +43,8 @@ export function visibleSettingsTabs(
     : []
   // Imtihon sozlamalari: exams.manage li maktab admini (enabled dan tashqari)
   if (hasPermission('exams.manage')) tabs.push('exams')
+  // Lidlar sozlamalari: leads.manage li maktab admini (enabled dan tashqari)
+  if (hasPermission('leads.manage')) tabs.push('leads')
   // Maktab logosini faqat maktab admini o'zi boshqaradi (superadmin: Maktablar sahifasida)
   if (isSchoolAdmin) tabs.push('schoolLogo')
   return tabs

@@ -66,6 +66,7 @@ describe('SettingsView: yon menyu guruhlari (rollar)', () => {
       'parentsCabinet',
       'finance',
       'teacherActivity',
+      'admission',
     ])
     expect(itemKeys(w)).toEqual([
       'scoring',
@@ -79,6 +80,7 @@ describe('SettingsView: yon menyu guruhlari (rollar)', () => {
       'parents',
       'finance',
       'teacherActivity',
+      'leads',
     ])
     expect(w.get('[data-testid="settings-group-grading"]').text()).toContain(
       uz.settings.groups.grading,

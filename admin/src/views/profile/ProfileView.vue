@@ -11,6 +11,7 @@ import { useToast } from '@/composables/useToast'
 import { useAuthStore } from '@/stores/auth'
 import { applyServerErrors, errorMessage } from '@/utils/errors'
 import { changePasswordSchema } from '@/validation/schemas'
+import LeadNotifyCard from './LeadNotifyCard.vue'
 import PersonalInfoCard from './PersonalInfoCard.vue'
 import TelegramCard from './TelegramCard.vue'
 
@@ -89,5 +90,6 @@ const onSubmit = handleSubmit(async (values) => {
     </section>
 
     <TelegramCard />
+    <LeadNotifyCard />
   </div>
 </template>

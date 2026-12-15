@@ -253,7 +253,12 @@ export const NAV_ITEMS: NavItem[] = [
     labelKey: 'nav.settings',
     icon: SettingsIcon,
     roles: ['superadmin', 'school_admin'],
-    permission: PERMISSIONS.ATTENDANCE_SETTINGS,
+    // Sozlamalar tablari (visibleSettingsTabs) bilan bir xil: kamida bitta tab ko'rinsa kiradi
+    anyPermission: [
+      PERMISSIONS.ATTENDANCE_SETTINGS,
+      PERMISSIONS.EXAMS_MANAGE,
+      PERMISSIONS.LEADS_MANAGE,
+    ],
   },
   {
     name: 'journal',

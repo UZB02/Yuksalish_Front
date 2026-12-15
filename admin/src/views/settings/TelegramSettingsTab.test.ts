@@ -212,6 +212,7 @@ describe('TelegramSettingsTab: xabarlar sozlamalari', () => {
           examResults: true,
           examReminders: true,
           teacherActivity: true,
+          leads: false,
         },
       },
     })

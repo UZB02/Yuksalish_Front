@@ -65,6 +65,8 @@ export interface User {
   phone?: string | null
   /** Imzolangan rasm havolasi (yoki null) */
   photo?: string | null
+  /** Lidlar eslatmalari Telegramda (standart: yoqiq) */
+  leadNotify?: boolean
   isActive: boolean
   /** Asosiy superadmin (faqat superadmin uchun ma'noga ega) */
   isOwner?: boolean
@@ -79,6 +81,7 @@ export interface UpdateProfilePayload {
   /** '' yoki null - telefonni o'chirish */
   phone?: string | null
   currentPassword?: string
+  leadNotify?: boolean
 }
 
 /** Superadminlar ro'yxati elementi (GET /superadmins) */
@@ -1726,6 +1729,8 @@ export interface TelegramNotifyToggles {
   examReminders: boolean
   /** O'qituvchilar faolligi: haftalik yig'ma rahbariyatga */
   teacherActivity: boolean
+  /** Lidlar: xodimlarga eslatmalar (xulosa, SLA, navbat) */
+  leads: boolean
 }
 
 /** Maktabning bot xabarlari sozlamalari (null = avtomatik) */
@@ -3267,4 +3272,13 @@ export interface LeadsSettings {
   ownerScope: 'all' | 'own'
   documents: { key: string; title: string; required: boolean }[]
   interviewCriteria: { key: string; title: string }[]
+  /** L4: eslatmalar (Asia/Tashkent, HH:MM) */
+  digestTime: string
+  quietFrom: string
+  quietTo: string
+  notifyTaskSoon: boolean
+  slaAlert: boolean
+  waitlistAlert: boolean
+  /** Ota-onaga qo'lda yuboriladigan xabar shablonlari: {bola} {ota_ona} {sana} {vaqt} {manzil} {maktab} */
+  messageTemplates: { key: string; title: string; text: string }[]
 }

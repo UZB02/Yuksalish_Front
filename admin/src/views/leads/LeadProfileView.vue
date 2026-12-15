@@ -10,6 +10,7 @@ import {
   Hourglass,
   Info,
   MessageSquare,
+  Send,
   Pencil,
   Phone,
   Plus,
@@ -28,6 +29,7 @@ import type {
 } from '@/api/leads.api'
 import { LEAD_CALL_OUTCOMES } from '@/api/leads.api'
 import { isApiError } from '@/api/errors'
+import LeadMessageModal from '@/components/leads/LeadMessageModal.vue'
 import LeadEventRegisterModal from '@/components/events/LeadEventRegisterModal.vue'
 import LeadEventsCard from '@/components/events/LeadEventsCard.vue'
 import ExamLinkModal from '@/components/leads/ExamLinkModal.vue'
@@ -68,6 +70,7 @@ const canConvert = computed(() => auth.hasPermission('leads.convert'))
 const canFinanceView = computed(() => auth.hasPermission('finance.view'))
 
 const editOpen = ref(false)
+const messageOpen = ref(false)
 const taskOpen = ref(false)
 const lostOpen = ref(false)
 const lostSaving = ref(false)
@@ -411,6 +414,14 @@ const infoRows = computed(() => {
             <Pencil class="h-4 w-4" aria-hidden="true" />{{ t('leads.profile.edit') }}
           </BaseButton>
           <BaseButton
+            v-if="canManage"
+            variant="secondary"
+            data-testid="message-open"
+            @click="messageOpen = true"
+          >
+            <Send class="h-4 w-4" aria-hidden="true" />{{ t('leads.message.open') }}
+          </BaseButton>
+          <BaseButton
             v-if="canManage && isOpenStage(p.lead.value.stage)"
             variant="secondary"
             data-testid="waitlist-open"
@@ -741,6 +752,15 @@ const infoRows = computed(() => {
             void p.refresh()
           }
         "
+      />
+      <LeadMessageModal
+        v-if="canManage"
+        :open="messageOpen"
+        :lead-id="p.lead.value.id"
+        :lead-name="p.lead.value.childFullName"
+        :templates="settings.messageTemplates"
+        @close="messageOpen = false"
+        @sent="p.refresh()"
       />
       <TaskFormModal
         :open="taskOpen"

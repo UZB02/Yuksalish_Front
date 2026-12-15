@@ -13,6 +13,7 @@ import {
   Palette,
   Send,
   HeartHandshake,
+  UserPlus,
   Trophy,
   Wallet,
 } from 'lucide-vue-next'
@@ -33,6 +34,7 @@ import TelegramSettingsTab from './TelegramSettingsTab.vue'
 import ParentsSettingsTab from './ParentsSettingsTab.vue'
 import FinanceSettingsTab from './FinanceSettingsTab.vue'
 import TeacherActivitySettingsTab from './TeacherActivitySettingsTab.vue'
+import LeadsSettingsTab from './LeadsSettingsTab.vue'
 
 interface SettingsTab {
   key: SettingsTabKey
@@ -104,6 +106,7 @@ const ALL: SettingsTab[] = [
     icon: Activity,
     component: TeacherActivitySettingsTab,
   },
+  { key: 'leads', labelKey: 'settings.tabs.leads', icon: UserPlus, component: LeadsSettingsTab },
 ]
 
 /** Yon menyu guruhlari (bo'sh guruhlar rolga qarab yashiriladi) */
@@ -116,6 +119,7 @@ const GROUPS: { key: string; tabs: SettingsTabKey[] }[] = [
   { key: 'parentsCabinet', tabs: ['parents'] },
   { key: 'finance', tabs: ['finance'] },
   { key: 'teacherActivity', tabs: ['teacherActivity'] },
+  { key: 'admission', tabs: ['leads'] },
 ]
 
 const { t } = useI18n()

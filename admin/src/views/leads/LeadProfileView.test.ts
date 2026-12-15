@@ -18,6 +18,8 @@ const api = {
   setWaitlist: vi.fn(),
   clearWaitlist: vi.fn(),
   convertPreview: vi.fn(),
+  messagePreview: vi.fn(),
+  messageSent: vi.fn(),
 }
 vi.mock('@/api/leads.api', async (orig) => ({
   ...(await orig<typeof import('@/api/leads.api')>()),
@@ -50,6 +52,7 @@ vi.mock('@/api/settings.api', () => ({
           { key: 'b', title: 'Tabel', required: false },
         ],
         interviewCriteria: [{ key: 'speech', title: 'Nutq' }],
+        messageTemplates: [{ key: 'test_day', title: 'Test kuni', text: 'x' }],
       },
     }),
   },
@@ -212,6 +215,37 @@ describe('LeadProfileView: L2 bloklari', () => {
     expect(w.find('[data-testid="convert"]').exists()).toBe(false)
     expect(w.find('[data-testid="link-student"]').exists()).toBe(true)
     w.unmount()
+  })
+})
+
+describe('LeadProfileView: xabar yuborish (L4)', () => {
+  it("'Xabar yuborish' faqat leads.manage bilan ko'rinadi", async () => {
+    const view = await mountView(['leads.view'])
+    expect(view.find('[data-testid="message-open"]').exists()).toBe(false)
+    view.unmount()
+    const w = await mountView(['leads.view', 'leads.manage'])
+    expect(w.find('[data-testid="message-open"]').exists()).toBe(true)
+  })
+
+  it("oyna ochiladi, shablon ko'rinishi yuklanadi; nusxalangach faoliyat qayta yuklanadi", async () => {
+    api.messagePreview.mockResolvedValue({
+      template: { key: 'test_day', title: 'Test kuni' },
+      text: 'Salom, Gulnora!',
+      missing: [],
+      telegramUrl: null,
+      variables: {},
+    })
+    api.messageSent.mockResolvedValue({ id: 'a1' })
+    Object.assign(navigator, { clipboard: { writeText: vi.fn().mockResolvedValue(undefined) } })
+    const w = await mountView(['leads.view', 'leads.manage'])
+    await w.get('[data-testid="message-open"]').trigger('click')
+    await flushPromises()
+    expect(api.messagePreview).toHaveBeenCalledWith('l1', 'test_day')
+    const before = api.activities.mock.calls.length
+    document.body.querySelector<HTMLElement>('[data-testid="message-copy"]')!.click()
+    await flushPromises()
+    expect(api.messageSent).toHaveBeenCalledWith('l1', { template: 'test_day', channel: 'copy' })
+    expect(api.activities.mock.calls.length).toBeGreaterThan(before)
   })
 })
 

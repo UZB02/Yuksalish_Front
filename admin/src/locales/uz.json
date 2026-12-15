@@ -481,6 +481,21 @@
         "created": "Yaratildi"
       }
     },
+    "message": {
+      "open": "Xabar yuborish",
+      "title": "Ota-onaga xabar",
+      "template": "Shablon",
+      "text": "Xabar matni",
+      "hint": "Matnni yuborishdan oldin tahrirlashingiz mumkin. Xabar o'zi yuborilmaydi: nusxalang yoki \"Telegramda ochish\" ni bosing (matn avtomatik nusxalanadi), keyin chatga qo'yib yuboring.",
+      "missing": "Quyidagi ma'lumotlar topilmadi: {vars}. Matnni qo'lda to'ldiring.",
+      "copy": "Nusxalash",
+      "copied": "Matn nusxalandi",
+      "copiedPaste": "Matn nusxalandi: Telegram chatiga qo'ying va yuboring",
+      "copyFailed": "Nusxalab bo'lmadi, matnni qo'lda belgilab oling",
+      "telegram": "Telegramda ochish",
+      "noTelegram": "Telefon raqami Telegram uchun mos emas, faqat nusxalash mumkin.",
+      "noTemplates": "Xabar shablonlari yo'q. Ularni Sozlamalar > Lidlar bo'limida qo'shing."
+    },
     "events": {
       "title": "Tadbirlar",
       "subtitle": "Ochiq eshiklar kuni, test kuni, sinov darsi va suhbatlar",
@@ -1876,6 +1891,11 @@
     "success": "Parol muvaffaqiyatli tiklandi"
   },
   "profile": {
+    "leadNotify": {
+      "title": "Lidlar eslatmalari Telegramda",
+      "hint": "Qabul bo'yicha ertalabki xulosa, vazifa va muddat eslatmalari Telegram botga keladi. Bot ulangan va maktabda eslatmalar yoqilgan bo'lishi kerak.",
+      "saved": "Saqlandi"
+    },
     "title": "Profil",
     "info": "Shaxsiy ma'lumotlar",
     "fullName": "F.I.Sh.",
@@ -2453,7 +2473,8 @@
       "telegram": "Telegram bot",
       "parents": "Ota-ona kabineti",
       "finance": "Moliya",
-      "teacherActivity": "O'qituvchilar faolligi"
+      "teacherActivity": "O'qituvchilar faolligi",
+      "leads": "Lidlar"
     },
     "navLabel": "Sozlamalar bo'limlari",
     "groups": {
@@ -2464,7 +2485,8 @@
       "integrations": "Integratsiyalar",
       "parentsCabinet": "Ota-onalar",
       "finance": "Moliya",
-      "teacherActivity": "O'qituvchilar faolligi"
+      "teacherActivity": "O'qituvchilar faolligi",
+      "admission": "Qabul"
     },
     "sections": {
       "scoring": "Ball chegaralari, izoh talabi va bahoni tahrirlash qoidalari.",
@@ -2478,7 +2500,8 @@
       "telegram": "Bot ulanishi va xabarlar jadvali.",
       "parents": "Ota-ona kabineti: yoqish, ko'rinadigan bo'limlar, ketgan o'quvchilar va davomat xabari.",
       "finance": "Moliya moduli: hisoblanadigan oylar, to'lov muddati, yaxlitlash va oy o'rtasi qoidalari.",
-      "teacherActivity": "Baho qo'yilgan darslar chegarasi, haftalik baholash va ogohlantirish rejimi (faqat superadmin)."
+      "teacherActivity": "Baho qo'yilgan darslar chegarasi, haftalik baholash va ogohlantirish rejimi (faqat superadmin).",
+      "leads": "Qabul (lidlar): ko'rinish, rad sabablari, hujjatlar, suhbat mezonlari, eslatmalar va xabar shablonlari."
     },
     "scope": {
       "label": "Qamrov",
@@ -3644,6 +3667,127 @@
       "off": "o'chiq"
     }
   },
+  "settingsLeads": {
+    "disabledNote": "Lidlar moduli bu maktab uchun hali yoqilmagan. Yoqishni superadmin bajaradi; sozlamalarni oldindan tayyorlab qo'yishingiz mumkin.",
+    "sections": {
+      "general": "Umumiy",
+      "lostReasons": "Rad etish sabablari",
+      "documents": "Hujjatlar",
+      "interviewCriteria": "Suhbat mezonlari",
+      "reminders": "Eslatmalar",
+      "messageTemplates": "Xabar shablonlari"
+    },
+    "fields": {
+      "enabled": {
+        "label": "Lidlar moduli yoqilgan",
+        "hint": "Yoqilmaguncha menyuda \"Qabul\" ko'rinmaydi. Faqat superadmin o'zgartiradi."
+      },
+      "ownerScope": {
+        "label": "Lidlarni kim ko'radi",
+        "hint": "\"Faqat o'ziniki\" tanlansa, ko'rish ruxsati bor xodim faqat o'ziga biriktirilgan lidlarni ko'radi."
+      },
+      "firstContactSlaHours": {
+        "label": "Birinchi aloqa muddati (soat)",
+        "hint": "Yangi lidga shuncha soat ichida aloqa qilinishi kerak, aks holda ogohlantirish (1 dan 720 gacha)."
+      },
+      "retentionDays": {
+        "label": "Rad etilgan lid ma'lumotini saqlash (kun)",
+        "hint": "Rad etilgan lidning telefoni va shaxsiy ma'lumotlari shuncha kundan keyin o'chiriladi (1 dan 3650 gacha)."
+      },
+      "lostReasons": {
+        "label": "Rad etish sabablari",
+        "hint": "Lid rad etilganda shulardan biri tanlanadi. Kamida bitta sabab bo'lishi kerak. Eski lidlardagi sabablar o'zgarmaydi.",
+        "item": "Sabab"
+      },
+      "documents": {
+        "label": "Hujjatlar ro'yxati",
+        "hint": "Qabul uchun so'raladigan hujjatlar. \"Majburiy\" belgilanganlari yetishmasa, qabul qilishda ogohlantirish chiqadi (qabulni to'xtatmaydi). Nomni o'zgartirsangiz, lidlardagi holat saqlanib qoladi.",
+        "item": "Hujjat"
+      },
+      "interviewCriteria": {
+        "label": "Suhbat mezonlari",
+        "hint": "Suhbatda 1 dan 5 gacha baholanadigan mezonlar. Nomni o'zgartirsangiz, eski baholar saqlanib qoladi.",
+        "item": "Mezon"
+      },
+      "digestTime": {
+        "label": "Ertalabki xulosa vaqti",
+        "hint": "Xodimga bugungi vazifalar xulosasi shu vaqtda yuboriladi (Toshkent vaqti)."
+      },
+      "quietFrom": {
+        "label": "Tinch soatlar: boshlanishi",
+        "hint": "Shu vaqtdan boshlab eslatmalar yuborilmaydi."
+      },
+      "quietTo": {
+        "label": "Tinch soatlar: tugashi",
+        "hint": "Tinch soatlarda kelgan eslatmalar shu vaqtda yuboriladi."
+      },
+      "notifyTaskSoon": {
+        "label": "Uchrashuv va sinov oldidan eslatma",
+        "hint": "Uchrashuv, sinov darsi va test vazifasidan 30 daqiqa oldin xodimga xabar."
+      },
+      "slaAlert": {
+        "label": "Birinchi aloqa muddati buzilsa ogohlantirish",
+        "hint": "Mas'ul xodimga va hisobotlarni ko'ruvchi rahbarlarga, har lid uchun bir marta."
+      },
+      "waitlistAlert": {
+        "label": "Kutish ro'yxati: joy bo'shaganda xabar",
+        "hint": "Sinfda joy bo'lsa va navbatda lid bo'lsa, mas'ullarga xabar yuboriladi."
+      },
+      "messageTemplates": {
+        "label": "Ota-onaga xabar shablonlari",
+        "hint": "Lid profilidan qo'lda yuboriladi (nusxalash yoki Telegramda ochish). Matnga o'zgaruvchi qo'shish uchun chipni bosing."
+      }
+    },
+    "options": {
+      "ownerScope": {
+        "all": "Hamma lidlarni",
+        "own": "Faqat o'ziga biriktirilganini"
+      }
+    },
+    "list": {
+      "empty": "Ro'yxat bo'sh",
+      "add": "Qo'shish",
+      "addPlaceholder": "Yangi nom",
+      "addLabel": "Yangi element nomi: {name}",
+      "required": "Majburiy",
+      "up": "{name}: yuqoriga",
+      "down": "{name}: pastga",
+      "remove": "{name}: o'chirish"
+    },
+    "templates": {
+      "empty": "Shablonlar yo'q",
+      "addPlaceholder": "Yangi shablon nomi",
+      "addLabel": "Yangi shablon nomi",
+      "newText": "Assalomu alaykum, {'{'}ota_ona{'}'}! ",
+      "titleLabel": "{n}-shablon nomi",
+      "textLabel": "{name}: matn",
+      "insert": "O'zgaruvchi:",
+      "insertVar": "{v} ni matnga qo'shish",
+      "preview": "Namuna ko'rinishi",
+      "sample": {
+        "bola": "Aliyev Vali",
+        "ota_ona": "Karima opa",
+        "sana": "12-yanvar",
+        "vaqt": "10:00",
+        "manzil": "Toshkent, Navoiy ko'chasi 5",
+        "maktab": "Yuksalish maktabi"
+      }
+    },
+    "errors": {
+      "range": "{min} dan {max} gacha butun son kiriting",
+      "time": "Vaqtni SS:DD ko'rinishida kiriting",
+      "reasonsMin": "Kamida bitta sabab bo'lishi kerak",
+      "max": "{n} tadan ko'p bo'lmasin",
+      "emptyTitle": "Nomi bo'sh bo'lmasin",
+      "long": "Nom {n} belgidan oshmasin",
+      "duplicate": "Takroriy nom bor",
+      "duplicateKey": "Kalitlar takrorlanyapti, nomlardan birini o'zgartiring",
+      "key": "Kalit noto'g'ri: nomda kamida bitta lotin harf yoki raqam bo'lsin",
+      "emptyText": "\"{name}\" shabloni matni bo'sh",
+      "textLong": "Matn {n} belgidan oshmasin",
+      "unknownVar": "\"{name}\" shablonida noma'lum o'zgaruvchi: {v}"
+    }
+  },
   "settingsExams": {
     "fields": {
       "enabled": {
@@ -4614,6 +4758,10 @@
       "teacherActivity": {
         "label": "O'qituvchilar faolligi: haftalik yig'ma",
         "hint": "Haftalik baholash natijasi maktab ma'muriyatiga va tanlagan superadminlarga"
+      },
+      "leads": {
+        "label": "Lidlar eslatmalari",
+        "hint": "Qabul xodimlariga: ertalabki xulosa, vazifa eslatmasi, birinchi aloqa muddati va kutish ro'yxati. Har bir xodim o'z profilida o'chirib qo'yishi mumkin."
       }
     },
     "errors": {
