@@ -133,7 +133,9 @@
     "myActivity": "Mening faolligim",
     "leads": "Lidlar",
     "leadTasks": "Mening vazifalarim",
-    "admissionEvents": "Tadbirlar"
+    "admissionEvents": "Tadbirlar",
+    "leadReport": "Qabul hisoboti",
+    "leadNetwork": "Qabul: barcha maktablar"
   },
   "leads": {
     "title": "Lidlar",
@@ -141,6 +143,151 @@
     "loadError": "Ma'lumotni yuklab bo'lmadi",
     "grade": "{n}-sinf",
     "gradePrep": "Tayyorlov",
+    "report": {
+      "title": "Qabul hisoboti",
+      "subtitle": "Reja va fakt, voronka, manbalar samaradorligi va xodimlar",
+      "export": "Excel",
+      "noPeriod": "Davrni to'g'ri tanlang: hisobot shundan keyin chiqadi.",
+      "definitions": "Konversiya: davrda kelgan lidlardan hozirgacha qabul qilinganlar ulushi (kogorta). Birinchi aloqa: lid kelgandan birinchi bog'lanishgacha o'tgan kalendar soat. Qabul rejasi davrga emas, o'quv yiliga bog'liq.",
+      "filters": {
+        "title": "Hisobot filtrlari",
+        "year": "O'quv yili",
+        "period": "Davr",
+        "owner": "Mas'ul",
+        "source": "Manba",
+        "activeYear": "Faol o'quv yili",
+        "allOwners": "Barcha mas'ullar",
+        "allSources": "Barcha manbalar"
+      },
+      "period": {
+        "30": "Oxirgi 30 kun",
+        "90": "Oxirgi 90 kun",
+        "year": "O'quv yili",
+        "custom": "Ixtiyoriy davr",
+        "from": "Boshlanish sanasi",
+        "to": "Tugash sanasi",
+        "err": {
+          "required": "Ikkala sanani kiriting",
+          "order": "Boshlanish sanasi tugashdan keyin bo'lmasligi kerak",
+          "tooLong": "Davr ko'pi bilan 2 yil bo'lishi mumkin",
+          "noYear": "O'quv yili topilmadi"
+        }
+      },
+      "plan": {
+        "title": "Qabul rejasi",
+        "hint": "Reja o'quv yili bo'yicha: qabul — qabul qilinganlar, shartnoma — shartnoma bosqichidagilar, ochiq — qolgan jarayondagilar, navbat — kutish ro'yxatida.",
+        "edit": "Rejani tahrirlash",
+        "grade": "Sinf",
+        "target": "Reja",
+        "admitted": "Qabul",
+        "contract": "Shartnoma",
+        "open": "Ochiq",
+        "waitlist": "Navbat",
+        "seats": "Bo'sh joy",
+        "fulfilment": "Bajarilish",
+        "fulfilmentOf": "{grade}: reja bajarilishi",
+        "total": "Jami",
+        "unlimited": "Cheklanmagan",
+        "noYear": "O'quv yili topilmadi: avval o'quv yilini yarating.",
+        "empty": "Qabul rejasi kiritilmagan.",
+        "emptyHint": "\"Rejani tahrirlash\" orqali sinflar bo'yicha sonlarni kiriting."
+      },
+      "funnel": {
+        "title": "Voronka",
+        "hint": "Davrda yaratilgan lidlar qaysi bosqichgacha yetgani; foiz — oldingi bosqichdan o'tish.",
+        "total": "davrda yaratilgan {n} lid",
+        "empty": "Bu davrda lid yo'q.",
+        "summary": "Qabul: {won}, rad: {lost}, ochiq: {open}. Konversiya: {conv}"
+      },
+      "lost": {
+        "title": "Rad sabablari",
+        "hint": "Rad etilgan lidlar ichidagi ulush.",
+        "empty": "Rad etilgan lid yo'q.",
+        "noReason": "Sababsiz"
+      },
+      "sources": {
+        "title": "Manbalar samaradorligi",
+        "hint": "Xarajat — davr oylari uchun kiritilgan summa; 1 lid / 1 o'quvchi narxi shundan hisoblanadi. Kiritilmagan bo'lsa — chiziqcha.",
+        "empty": "Bu davrda lid yo'q.",
+        "source": "Manba",
+        "leads": "Lidlar",
+        "won": "Qabul",
+        "conversion": "Konversiya",
+        "cost": "Xarajat",
+        "perLead": "1 lid narxi",
+        "perStudent": "1 o'quvchi narxi",
+        "avgDays": "O'rtacha muddat",
+        "total": "Jami",
+        "days": "{n} kun"
+      },
+      "staff": {
+        "title": "Xodimlar",
+        "hint": "Birinchi aloqagacha — kalendar soat (tunda kelgan lid ham hisobda); muddati o'tgan — hozirgi bajarilmagan vazifalar.",
+        "empty": "Xodimlar bo'yicha ma'lumot yo'q.",
+        "name": "Xodim",
+        "assigned": "Biriktirilgan",
+        "firstContact": "Birinchi aloqagacha",
+        "overdue": "Muddati o'tgan",
+        "won": "Qabul",
+        "conversion": "Konversiya",
+        "unassigned": "Mas'uli yo'q",
+        "hours": "{n} soat",
+        "slow": "Birinchi aloqa 24 soatdan oshgan"
+      },
+      "demand": {
+        "title": "Talab",
+        "hint": "Ochiq lidlar maqsad sinf va yo'nalish bo'yicha.",
+        "empty": "Ochiq lid yo'q.",
+        "grade": "Sinf",
+        "direction": "Yo'nalish",
+        "count": "Lidlar",
+        "noGrade": "Sinf ko'rsatilmagan"
+      },
+      "cost": {
+        "button": "Xarajat kiritish",
+        "title": "Reklama xarajati",
+        "hint": "Manba va oy bo'yicha bitta summa; shu manba+oy qayta kiritilsa, almashtiriladi.",
+        "source": "Manba",
+        "period": "Oy",
+        "amount": "Summa",
+        "unit": "so'm",
+        "note": "Izoh",
+        "errAmount": "Summani butun so'mda kiriting (1 dan kam bo'lmasin)",
+        "errMax": "Summa {max} so'mdan oshmasin",
+        "errPeriod": "Oyni tanlang",
+        "saved": "Xarajat saqlandi",
+        "deleted": "Xarajat o'chirildi",
+        "listTitle": "Kiritilgan xarajatlar (oxirgi 12 oy)",
+        "empty": "Hali xarajat kiritilmagan",
+        "editAria": "{source}, {period}: tahrirlash",
+        "deleteAria": "{source}, {period}: o'chirish",
+        "deleteTitle": "Xarajatni o'chirasizmi?",
+        "deleteMsg": "{source}, {period}: {amount} so'm"
+      },
+      "targets": {
+        "title": "Qabul rejasi: {year}",
+        "hint": "Har sinf uchun shu o'quv yilida qabul qilinadigan o'quvchilar soni.",
+        "invalid": "0 dan {max} gacha butun son",
+        "total": "Jami reja: {n}",
+        "saved": "Qabul rejasi saqlandi"
+      }
+    },
+    "network": {
+      "title": "Qabul: barcha maktablar",
+      "subtitle": "Maktablar bo'yicha lidlar, qabul va reklama xarajati",
+      "hint": "Konversiya: davrda kelgan lidlardan hozirgacha qabul qilinganlar. Reja — faol o'quv yili bo'yicha. Maktab nomini bosing: uning hisoboti ochiladi.",
+      "empty": "Maktab topilmadi.",
+      "school": "Maktab",
+      "leads": "Lidlar",
+      "won": "Qabul",
+      "conversion": "Konversiya",
+      "plan": "Reja bajarilishi",
+      "cost": "Xarajat",
+      "perStudent": "1 o'quvchi narxi",
+      "total": "Jami",
+      "off": "o'chiq",
+      "open": "{name}: qabul hisoboti"
+    },
     "view": {
       "label": "Ko'rinish",
       "board": "Voronka",
@@ -192,7 +339,11 @@
       "open": "Ochiq lidlar",
       "won": "Qabul qilindi",
       "lost": "Rad etildi",
-      "myOverdue": "Mening muddati o'tgan vazifalarim"
+      "myOverdue": "Mening muddati o'tgan vazifalarim",
+      "conversion": "Konversiya (30 kun)",
+      "firstContact": "Birinchi aloqagacha",
+      "conversionHint": "Oxirgi {days} kunda kelgan lidlardan hozirgacha qabul qilinganlar ulushi",
+      "firstContactHint": "O'rtacha, kalendar soatda (30 kun)"
     },
     "today": {
       "title": "Bugun",

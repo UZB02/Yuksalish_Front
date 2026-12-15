@@ -32,6 +32,8 @@ declare module 'vue-router' {
     financeModule?: boolean
     /** Lidlar moduli maktab uchun yoqilgan bo'lishi shart (leads.enabled); o'chiq bo'lsa ruxsat yo'q */
     leadsModule?: boolean
+    /** Faqat menyu: "barcha maktablar" bandi superadmin maktab tanlamagan holatda ko'rinadi */
+    leadsNetwork?: boolean
   }
 }
 
@@ -48,12 +50,19 @@ export interface AccessContext {
   isFinanceEnabled?: () => boolean
   /** Lidlar moduli (leads.enabled) joriy maktab uchun yoqilganmi */
   isLeadsEnabled?: () => boolean
+  /** Superadmin va maktab tanlanmagan (lidlar tarmoq ko'rinishi uchun) */
+  isLeadsNetwork?: () => boolean
 }
 
 export function canAccess(
   ctx: Pick<
     AccessContext,
-    'hasRole' | 'hasPermission' | 'isFeatureEnabled' | 'isFinanceEnabled' | 'isLeadsEnabled'
+    | 'hasRole'
+    | 'hasPermission'
+    | 'isFeatureEnabled'
+    | 'isFinanceEnabled'
+    | 'isLeadsEnabled'
+    | 'isLeadsNetwork'
   >,
   meta: Pick<
     RouteMeta,
@@ -64,6 +73,7 @@ export function canAccess(
     | 'teacherFeature'
     | 'financeModule'
     | 'leadsModule'
+    | 'leadsNetwork'
   >,
 ): boolean {
   if (!ctx.hasRole(meta.roles) || !ctx.hasPermission(meta.permission)) return false
@@ -72,6 +82,7 @@ export function canAccess(
   if (meta.financeModule && !ctx.hasRole(['superadmin']) && !ctx.isFinanceEnabled?.()) return false
   // Lidlar: o'chiq maktabda hamma uchun yopiq (backend ham 403 qaytaradi)
   if (meta.leadsModule && !ctx.isLeadsEnabled?.()) return false
+  if (meta.leadsNetwork && !ctx.isLeadsNetwork?.()) return false
   // O'qituvchi roli uchun qo'shimcha modul sharti (superadmin/ma'muriyatga ta'sir qilmaydi)
   if (
     meta.teacherFeature &&

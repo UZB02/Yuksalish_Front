@@ -52,6 +52,7 @@ const PATHS: Record<string, string> = {
   'my-activity': '/my-activity',
   'teacher-activity-network': '/teacher-activity/network',
   'teacher-activity': '/teacher-activity',
+  'lead-report-network': '/leads/network',
 }
 
 const SCHOOL_ADMIN_PERMS = [
@@ -217,6 +218,7 @@ describe('AppSidebar guruhlash', () => {
       `${label('grading')}: ${T.scoring}, ${T.grading}, ${T.journal}, ${T.scoresHistory}`,
       `${label('attendance')}: ${T.attendance}, ${T.attendanceHistory}`,
       `${label('finance')}: ${T.financeNetwork}, ${T.financeOverview}, ${T.financeCash}, ${T.financeDebtors}, ${T.financeReports}, ${T.financeContracts}, ${T.financeFeePlans}`,
+      T.leadNetwork,
       `${label('results')}: ${T.ratings}, ${T.reports}`,
       `${label('reference')}: ${T.subjects}, ${T.behaviorTypes}, ${T.attendanceStatuses}`,
       `${label('system')}: ${T.schools}, ${T.schoolAdmins}, ${T.settings}, ${T.audit}, ${T.superadmins}`,
@@ -399,6 +401,7 @@ describe('AppSidebar ixcham (rail) rejim', () => {
       T.financeReports,
       T.financeContracts,
       T.financeFeePlans,
+      T.leadNetwork,
       T.ratings,
       T.reports,
       T.subjects,
@@ -411,8 +414,8 @@ describe('AppSidebar ixcham (rail) rejim', () => {
       T.superadmins,
     ])
     for (const a of links) expect(a.attributes('title')).toBe(a.attributes('aria-label'))
-    // dashboard + 7 guruh (Moliya qo`shildi) -> 7 ta ajratgich
-    expect(w.findAll('[data-testid="nav-separator"]')).toHaveLength(7)
+    // dashboard + 8 guruh (Moliya va Qabul: barcha maktablar) -> 8 ta ajratgich
+    expect(w.findAll('[data-testid="nav-separator"]')).toHaveLength(8)
   })
 
   it('bitta bandli guruh ham rail rejimida ikonka sifatida ko`rinadi', async () => {

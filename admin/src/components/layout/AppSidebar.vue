@@ -14,6 +14,7 @@ import { useExamAssignmentsStore } from '@/stores/examAssignments'
 import { useFeaturesStore } from '@/stores/features'
 import { useFinanceSettingsStore } from '@/stores/financeSettings'
 import { useLeadsSettingsStore } from '@/stores/leadsSettings'
+import { useSchoolContextStore } from '@/stores/school-context'
 import { useLeadTasksStore } from '@/stores/leadTasks'
 import { useUiStore } from '@/stores/ui'
 import SidebarNavLink from './SidebarNavLink.vue'
@@ -28,6 +29,7 @@ const finance = useFinanceSettingsStore()
 // Lidlar (qabul) moduli (leads.enabled): o'chiq maktabda "Qabul" guruhi yashirin
 const leads = useLeadsSettingsStore()
 const leadTasks = useLeadTasksStore()
+const schoolCtx = useSchoolContextStore()
 const route = useRoute()
 const router = useRouter()
 // O'qituvchi uchun "Imtihonlar" nishoni: modul yoqilgan bo'lsa va sahifa almashganda yangilanadi
@@ -62,6 +64,7 @@ const items = computed(() =>
         isFeatureEnabled: features.isEnabled,
         isFinanceEnabled: () => finance.enabled,
         isLeadsEnabled: () => leads.enabled,
+        isLeadsNetwork: () => auth.isSuperadmin && !schoolCtx.schoolId,
       },
       i,
     ),

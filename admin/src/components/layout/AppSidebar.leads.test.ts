@@ -19,7 +19,7 @@ vi.mock('@/api/leads.api', () => ({ leadsApi: { myTasks: (...a: unknown[]) => my
 
 const i18n = createI18n({ legacy: false, locale: 'uz', messages: { uz } })
 
-async function mountSidebar(role: Role, permissions: string[]) {
+async function mountSidebar(role: Role, permissions: string[], selectSchool = true) {
   vi.stubGlobal('matchMedia', (q: string) => ({
     matches: true,
     media: q,
@@ -32,7 +32,7 @@ async function mountSidebar(role: Role, permissions: string[]) {
   setActivePinia(pinia)
   const auth = useAuthStore()
   auth.setSession('t', { id: 'u1', role, schoolId: 's1', permissions } as unknown as User)
-  if (role === 'superadmin') useSchoolContextStore().select('s1')
+  if (role === 'superadmin' && selectSchool) useSchoolContextStore().select('s1')
   const empty = { template: '<div />' }
   const router = createRouter({
     history: createMemoryHistory(),
@@ -95,6 +95,30 @@ describe('Sidebar: "Qabul" guruhi (Lidlar)', () => {
     expect(link(w, uz.nav.leads)).toBeUndefined()
     expect(getSettings).not.toHaveBeenCalledWith('leads', expect.anything())
     expect(getSettings.mock.calls.some((c) => c[0] === 'leads')).toBe(false)
+  })
+
+  it('"Qabul hisoboti": faqat leads.reports bilan; "barcha maktablar" faqat superadmin uchun', async () => {
+    getSettings.mockResolvedValue(resp(true))
+    let w = await mountSidebar('school_admin', ['dashboard.view', 'leads.view', 'leads.reports'])
+    await openGroup(w)
+    expect(link(w, uz.nav.leadReport)).toBeDefined()
+    expect(link(w, uz.nav.leadNetwork)).toBeUndefined()
+    w = await mountSidebar('school_admin', ['dashboard.view', 'leads.view'])
+    await openGroup(w)
+    expect(link(w, uz.nav.leadReport)).toBeUndefined()
+    w = await mountSidebar('superadmin', ['dashboard.view', 'leads.view', 'leads.reports'])
+    await openGroup(w)
+    expect(link(w, uz.nav.leadReport)).toBeDefined()
+    // maktab tanlangan: "barcha maktablar" yashirin
+    expect(link(w, uz.nav.leadNetwork)).toBeUndefined()
+  })
+
+  it('superadmin maktab tanlamagan: faqat "barcha maktablar" (maktab sozlamasi so`ralmaydi)', async () => {
+    getSettings.mockResolvedValue(resp(true))
+    const w = await mountSidebar('superadmin', [], false)
+    expect(link(w, uz.nav.leadNetwork)).toBeDefined()
+    expect(link(w, uz.nav.leadReport)).toBeUndefined()
+    expect(link(w, uz.nav.leads)).toBeUndefined()
   })
 
   it('muddati o`tgan vazifalar soni nishonda ko`rinadi', async () => {

@@ -28,6 +28,10 @@ vi.mock('@/api/leads.api', async (orig) => ({
     },
   ),
 }))
+const kpi = vi.hoisted(() => vi.fn())
+vi.mock('@/api/leadReports.api', () => ({
+  leadReportsApi: { kpi: (...a: unknown[]) => kpi(...a) },
+}))
 const evList = vi.hoisted(() => vi.fn())
 vi.mock('@/api/admissionEvents.api', async (orig) => ({
   ...(await orig<typeof import('@/api/admissionEvents.api')>()),
@@ -102,6 +106,15 @@ async function mountView(permissions: string[]) {
 beforeEach(() => {
   Object.values(api).forEach((f) => f.mockReset())
   evList.mockReset()
+  kpi.mockReset()
+  kpi.mockResolvedValue({
+    days: 30,
+    leads: 40,
+    won: 10,
+    conversionPercent: 25,
+    avgFirstContactHours: 3.5,
+    contactedCount: 30,
+  })
   evList.mockResolvedValue({ items: [] })
   api.board.mockResolvedValue(board())
   api.list.mockResolvedValue({ items: [], meta: { page: 1, limit: 20, total: 0, totalPages: 1 } })
@@ -113,6 +126,41 @@ beforeEach(() => {
 afterEach(() => {
   document.body.innerHTML = ''
   __resetBodyLock()
+})
+
+describe('LeadsView: konversiya va birinchi aloqa kartalari', () => {
+  it('KPI kartalari /lead-reports/kpi qiymati va ta`rifi bilan chiqadi', async () => {
+    const w = await mountView(['leads.view'])
+    expect(kpi).toHaveBeenCalledTimes(1)
+    expect(w.find('[data-testid="stat-conversion"]').text()).toContain('25%')
+    expect(w.find('[data-testid="stat-conversion"]').text()).toContain('Konversiya (30 kun)')
+    expect(w.find('[data-testid="stat-conversion"]').text()).toContain('30 kunda')
+    expect(w.find('[data-testid="stat-firstContact"]').text()).toContain('3,5 soat')
+    w.unmount()
+  })
+
+  it('KPI yuklanmasa: tire, sahifa ishlayveradi', async () => {
+    kpi.mockRejectedValue(new Error('x'))
+    const w = await mountView(['leads.view'])
+    expect(w.find('[data-testid="stat-conversion"]').text()).toContain('—')
+    expect(w.find('[data-testid="stat-firstContact"]').text()).toContain('—')
+    expect(w.find('[data-testid="stat-open"]').exists()).toBe(true)
+    w.unmount()
+  })
+
+  it('birinchi aloqa ma`lumoti yo`q (null): tire', async () => {
+    kpi.mockResolvedValue({
+      days: 30,
+      leads: 0,
+      won: 0,
+      conversionPercent: null,
+      avgFirstContactHours: null,
+      contactedCount: 0,
+    })
+    const w = await mountView(['leads.view'])
+    expect(w.find('[data-testid="stat-firstContact"]').text()).toContain('—')
+    w.unmount()
+  })
 })
 
 describe('LeadsView: "Qabul qilindi" ustuni va kartalar', () => {

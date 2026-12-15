@@ -97,6 +97,8 @@ export interface NavItem {
   financeModule?: boolean
   /** Lidlar moduli: maktabda leads.enabled bo'lishi shart (superadmin uchun ham: backend o'chiq maktabda 403 beradi) */
   leadsModule?: boolean
+  /** Faqat superadmin maktab tanlamagan holatda ko'rinadi (barcha maktablar ko'rinishi) */
+  leadsNetwork?: boolean
 }
 
 export const NAV_ITEMS: NavItem[] = [
@@ -445,6 +447,25 @@ export const NAV_ITEMS: NavItem[] = [
     activePrefixes: ['/admission-events'],
   },
   {
+    name: 'lead-report',
+    group: 'admission',
+    labelKey: 'nav.leadReport',
+    icon: BarChart3,
+    roles: ['superadmin', 'school_admin'],
+    permission: PERMISSIONS.LEADS_REPORTS,
+    leadsModule: true,
+    activePrefixes: ['/leads/report'],
+  },
+  {
+    name: 'lead-report-network',
+    group: 'admission',
+    labelKey: 'nav.leadNetwork',
+    icon: Network,
+    roles: ['superadmin'],
+    leadsNetwork: true,
+    activePrefixes: ['/leads/network'],
+  },
+  {
     name: 'superadmins',
     group: 'system',
     labelKey: 'nav.superadmins',
@@ -493,6 +514,8 @@ export const NAV_DISPLAY_ORDER: string[] = [
   'leads',
   'lead-tasks',
   'admission-events',
+  'lead-report-network',
+  'lead-report',
   'subjects',
   'behavior-types',
   'attendance-statuses',

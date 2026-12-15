@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { CalendarClock, Plus, Search } from 'lucide-vue-next'
+import { leadReportsApi, type LeadKpi } from '@/api/leadReports.api'
 import { leadsApi, LEAD_SOURCES, LEAD_STAGES } from '@/api/leads.api'
 import type { BoardCard, LeadListItem, LeadSource, LeadStage, MyLeadTask } from '@/api/leads.api'
 import UpcomingEventsRow from '@/components/events/UpcomingEventsRow.vue'
@@ -26,6 +27,7 @@ import { useToast } from '@/composables/useToast'
 import { useAuthStore } from '@/stores/auth'
 import { useLeadsSettingsStore } from '@/stores/leadsSettings'
 import { dueInfo, STAGE_TONE, timeOf } from '@/utils/leads'
+import { num1, pctText } from '@/utils/leadReport'
 
 const { t } = useI18n()
 const router = useRouter()
@@ -113,6 +115,16 @@ async function loadToday() {
 const TODAY_SHOWN = 6
 const todayShown = computed(() => todayTasks.value.slice(0, TODAY_SHOWN))
 
+// ---------- Ko'rsatkichlar: konversiya va birinchi aloqa (oxirgi 30 kun kogortasi) ----------
+const kpi = ref<LeadKpi | null>(null)
+async function loadKpi() {
+  try {
+    kpi.value = await leadReportsApi.kpi()
+  } catch {
+    kpi.value = null
+  }
+}
+
 // ---------- Ko'rsatkichlar (board javobidagi sonlar) ----------
 const stats = computed(() => [
   { key: 'open', value: board.openCount.value, tone: 'text-fg' },
@@ -122,6 +134,21 @@ const stats = computed(() => [
     key: 'myOverdue',
     value: overdueCount.value,
     tone: overdueCount.value > 0 ? 'text-danger' : 'text-fg',
+  },
+  {
+    key: 'conversion',
+    value: pctText(kpi.value?.conversionPercent),
+    tone: 'text-fg',
+    hint: t('leads.stats.conversionHint', { days: kpi.value?.days ?? 30 }),
+  },
+  {
+    key: 'firstContact',
+    value:
+      kpi.value?.avgFirstContactHours == null
+        ? '—'
+        : t('leads.report.staff.hours', { n: num1(kpi.value.avgFirstContactHours) }),
+    tone: 'text-fg',
+    hint: t('leads.stats.firstContactHint'),
   },
 ])
 
@@ -255,6 +282,7 @@ onMounted(() => {
   void settings.load()
   void reload()
   void loadToday()
+  void loadKpi()
   tick = setInterval(() => (now.value = new Date()), 60_000)
 })
 onBeforeUnmount(() => {
@@ -291,7 +319,7 @@ onBeforeUnmount(() => {
     </PageHeader>
 
     <!-- Ko'rsatkichlar -->
-    <div class="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4" data-testid="stats">
+    <div class="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-6" data-testid="stats">
       <div
         v-for="s in stats"
         :key="s.key"
@@ -300,6 +328,7 @@ onBeforeUnmount(() => {
       >
         <p class="text-[13px] text-fg-muted">{{ t(`leads.stats.${s.key}`) }}</p>
         <p class="mt-0.5 text-2xl font-semibold" :class="s.tone">{{ s.value }}</p>
+        <p v-if="s.hint" class="mt-0.5 text-[12.5px] leading-snug text-fg-muted">{{ s.hint }}</p>
       </div>
     </div>
 

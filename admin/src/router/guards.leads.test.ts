@@ -74,4 +74,31 @@ describe('Lidlar marshrutlari va menyu bandlari', () => {
       expect(canAccess(ctx('school_admin', []), it)).toBe(false)
     }
   })
+
+  it('"Qabul hisoboti": leads.reports + leadsModule; leads.view yetmaydi; /leads/:id dan oldin', () => {
+    expect(metaOf('lead-report').permission).toBe('leads.reports')
+    expect(metaOf('lead-report').leadsModule).toBe(true)
+    expect(go('lead-report', ctx('school_admin', ['leads.reports']))).toBe(true)
+    expect(go('lead-report', ctx('school_admin', ['leads.view']))).toEqual({ name: 'forbidden' })
+    expect(go('lead-report', ctx('school_admin', ['leads.reports'], false))).toEqual({
+      name: 'forbidden',
+    })
+    expect(router.resolve('/leads/report').name).toBe('lead-report')
+    expect(router.resolve('/leads/network').name).toBe('lead-report-network')
+    expect(router.resolve('/leads/abc123').name).toBe('lead-profile')
+  })
+
+  it('"barcha maktablar": faqat superadmin, maktab sozlamasi shart emas', () => {
+    expect(go('lead-report-network', ctx('superadmin', [], false))).toBe(true)
+    expect(go('lead-report-network', ctx('school_admin', ['leads.reports']))).toEqual({
+      name: 'forbidden',
+    })
+    const it = NAV_ITEMS.find((i) => i.name === 'lead-report-network')!
+    expect(it.group).toBe('admission')
+    const none = ctx('superadmin', [], false)
+    // menyuda: faqat maktab tanlanmagan superadmin uchun
+    expect(canAccess(none, it)).toBe(false)
+    expect(canAccess({ ...none, isLeadsNetwork: () => true }, it)).toBe(true)
+    expect(canAccess({ ...ctx('school_admin', []), isLeadsNetwork: () => true }, it)).toBe(false)
+  })
 })

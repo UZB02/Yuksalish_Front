@@ -261,6 +261,24 @@ const router = createRouter({
           },
         },
         {
+          path: 'leads/report',
+          name: 'lead-report',
+          component: () => import('@/views/leads/LeadReportView.vue'),
+          meta: {
+            roles: ['superadmin', 'school_admin'],
+            permission: PERMISSIONS.LEADS_REPORTS,
+            leadsModule: true,
+            titleKey: 'leads.report.title',
+          },
+        },
+        {
+          // Superadmin: maktab tanlanmagan holatda barcha maktablar (maktab sozlamasi kerak emas)
+          path: 'leads/network',
+          name: 'lead-report-network',
+          component: () => import('@/views/leads/LeadNetworkView.vue'),
+          meta: { roles: ['superadmin'], titleKey: 'leads.network.title' },
+        },
+        {
           path: 'leads/:id',
           name: 'lead-profile',
           component: () => import('@/views/leads/LeadProfileView.vue'),
