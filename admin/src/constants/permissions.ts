@@ -34,6 +34,10 @@ export const PERMISSIONS = {
   FINANCE_MANAGE: 'finance.manage',
   FINANCE_APPROVE: 'finance.approve',
   FINANCE_REPORTS: 'finance.reports',
+  LEADS_VIEW: 'leads.view',
+  LEADS_MANAGE: 'leads.manage',
+  LEADS_CONVERT: 'leads.convert',
+  LEADS_REPORTS: 'leads.reports',
 } as const
 
 /** Moliya ruxsatlari. Berish: faqat superadmin (school_admin rolida; PermissionEditor allowed) */
@@ -179,6 +183,12 @@ export const FALLBACK_PERMISSIONS: PermissionMeta[] = [
   ...FINANCE_PERMISSIONS.map((key) => ({
     key,
     group: 'finance',
+    label: key,
+    roles: ['school_admin' as const],
+  })),
+  ...(['leads.view', 'leads.manage', 'leads.convert', 'leads.reports'] as const).map((key) => ({
+    key,
+    group: 'leads',
     label: key,
     roles: ['school_admin' as const],
   })),

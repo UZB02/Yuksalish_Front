@@ -38,6 +38,8 @@ import {
   Tags,
   Network,
   Activity,
+  UserPlus,
+  Contact,
 } from 'lucide-vue-next'
 import type { Role } from '@/api/types'
 import type { FeatureKey } from '@/stores/features'
@@ -50,6 +52,7 @@ export type NavGroupKey =
   | 'attendance'
   | 'exams'
   | 'finance'
+  | 'admission'
   | 'results'
   | 'reference'
   | 'system'
@@ -68,6 +71,7 @@ export const NAV_GROUPS: NavGroup[] = [
   { key: 'attendance', labelKey: 'nav.groups.attendance', icon: CalendarCheck },
   { key: 'exams', labelKey: 'nav.groups.exams', icon: ClipboardList },
   { key: 'finance', labelKey: 'nav.groups.finance', icon: Wallet },
+  { key: 'admission', labelKey: 'nav.groups.admission', icon: UserPlus },
   { key: 'results', labelKey: 'nav.groups.results', icon: Trophy },
   { key: 'reference', labelKey: 'nav.groups.reference', icon: Library },
   { key: 'system', labelKey: 'nav.groups.system', icon: Settings2 },
@@ -91,6 +95,8 @@ export interface NavItem {
   teacherFeature?: FeatureKey
   /** Moliya moduli: maktabda finance.enabled bo'lishi shart (superadmin bundan mustasno, izoh bilan ko'rinadi) */
   financeModule?: boolean
+  /** Lidlar moduli: maktabda leads.enabled bo'lishi shart (superadmin uchun ham: backend o'chiq maktabda 403 beradi) */
+  leadsModule?: boolean
 }
 
 export const NAV_ITEMS: NavItem[] = [
@@ -404,6 +410,26 @@ export const NAV_ITEMS: NavItem[] = [
     activePrefixes: ['/teacher-activity'],
   },
   {
+    name: 'leads',
+    group: 'admission',
+    labelKey: 'nav.leads',
+    icon: Contact,
+    roles: ['superadmin', 'school_admin'],
+    permission: PERMISSIONS.LEADS_VIEW,
+    leadsModule: true,
+    activePrefixes: ['/leads'],
+  },
+  {
+    name: 'lead-tasks',
+    group: 'admission',
+    labelKey: 'nav.leadTasks',
+    icon: ListChecks,
+    roles: ['superadmin', 'school_admin'],
+    permission: PERMISSIONS.LEADS_VIEW,
+    leadsModule: true,
+    activePrefixes: ['/lead-tasks'],
+  },
+  {
     name: 'superadmins',
     group: 'system',
     labelKey: 'nav.superadmins',
@@ -449,6 +475,8 @@ export const NAV_DISPLAY_ORDER: string[] = [
   'finance-reports',
   'finance-contracts',
   'finance-fee-plans',
+  'leads',
+  'lead-tasks',
   'subjects',
   'behavior-types',
   'attendance-statuses',

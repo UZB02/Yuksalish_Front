@@ -114,7 +114,8 @@
       "results": "Natijalar",
       "reference": "Ma'lumotnomalar",
       "system": "Tizim",
-      "finance": "Moliya"
+      "finance": "Moliya",
+      "admission": "Qabul"
     },
     "examSessions": "Imtihonlar",
     "examCandidates": "Nomzodlar",
@@ -129,7 +130,248 @@
     "financeReports": "Hisobotlar",
     "teacherActivity": "O'qituvchilar faolligi",
     "teacherActivityNetwork": "Faollik: barcha maktablar",
-    "myActivity": "Mening faolligim"
+    "myActivity": "Mening faolligim",
+    "leads": "Lidlar",
+    "leadTasks": "Mening vazifalarim"
+  },
+  "leads": {
+    "title": "Lidlar",
+    "subtitle": "Qabul: murojaat qilgan oilalar voronkasi",
+    "loadError": "Ma'lumotni yuklab bo'lmadi",
+    "grade": "{n}-sinf",
+    "gradePrep": "Tayyorlov",
+    "view": {
+      "label": "Ko'rinish",
+      "board": "Voronka",
+      "table": "Jadval"
+    },
+    "stages": {
+      "new": "Yangi",
+      "contacted": "Bog'lanildi",
+      "visit": "Uchrashuv / sinov",
+      "assessment": "Test / suhbat",
+      "offer": "Shartnoma",
+      "won": "Qabul qilindi",
+      "lost": "Rad etildi"
+    },
+    "sources": {
+      "call": "Qo'ng'iroq",
+      "walk_in": "Kelib so'radi",
+      "telegram": "Telegram",
+      "instagram": "Instagram",
+      "website": "Sayt",
+      "referral": "Tavsiya",
+      "open_day": "Ochiq eshik",
+      "other": "Boshqa"
+    },
+    "relation": {
+      "mother": "Ona",
+      "father": "Ota",
+      "other": "Boshqa"
+    },
+    "taskTypes": {
+      "call": "Qo'ng'iroq",
+      "meeting": "Uchrashuv",
+      "trial": "Sinov darsi",
+      "test": "Test",
+      "documents": "Hujjatlar",
+      "other": "Boshqa"
+    },
+    "outcomes": {
+      "answered": "Javob berdi",
+      "no_answer": "Javob bermadi",
+      "call_back": "Qayta qo'ng'iroq"
+    },
+    "due": {
+      "yesterday": "kecha",
+      "today": "bugun",
+      "tomorrow": "ertaga"
+    },
+    "stats": {
+      "open": "Ochiq lidlar",
+      "won": "Qabul qilindi",
+      "lost": "Rad etildi",
+      "myOverdue": "Mening muddati o'tgan vazifalarim"
+    },
+    "today": {
+      "title": "Bugun",
+      "empty": "Bugunga va muddati o'tgan vazifa yo'q",
+      "more": "yana {n} ta"
+    },
+    "filters": {
+      "search": "Ism yoki telefon",
+      "source": "Manba",
+      "grade": "Sinf",
+      "owner": "Mas'ul",
+      "stage": "Bosqich",
+      "overdue": "Faqat muddati o'tgan",
+      "sort": "Tartib",
+      "sortNew": "Yangi qo'shilganlar",
+      "sortNext": "Keyingi harakat bo'yicha"
+    },
+    "board": {
+      "label": "Lidlar voronkasi",
+      "empty": "Hozircha lid yo'q",
+      "more": "Yana {n} ta: jadvalda ko'rish",
+      "noReason": "Sababsiz",
+      "showLost": "Ko'rish →",
+      "dropHint": "Kartani shu yerga tashlab rad etish mumkin",
+      "wonBlocked": "«Qabul qilindi» ga sudrab bo'lmaydi: o'quvchiga aylantirish keyingi bosqichda (L2) qo'shiladi",
+      "locked": "Qabul qilingan yoki rad etilgan lidni sudrab bo'lmaydi",
+      "conflict": "Saqlanmadi: lidni boshqa xodim hozirgina o'zgartirgan. Doska yangilandi",
+      "saveFailed": "Saqlanmadi: karta joyiga qaytarildi. Qayta urinib ko'ring"
+    },
+    "card": {
+      "menu": "Boshqa amallar: {name}",
+      "moveTo": "Bosqichga o'tkazish: {stage}",
+      "addTask": "Vazifa qo'shish",
+      "reject": "Rad etish",
+      "noTask": "vazifa yo'q",
+      "tasksTitle": "Bajarilgan / barcha vazifalar",
+      "docsTitle": "Kelgan / barcha hujjatlar"
+    },
+    "lost": {
+      "title": "Lidni rad etish",
+      "reason": "Sabab",
+      "reasonRequired": "Sababni tanlang",
+      "remindAt": "Qachon eslatilsin",
+      "remindRequired": "Eslatma sanasini kiriting",
+      "note": "Izoh",
+      "notePlaceholder": "Ixtiyoriy",
+      "submit": "Rad etish"
+    },
+    "table": {
+      "child": "Bola",
+      "grade": "Sinf",
+      "phone": "Telefon",
+      "source": "Manba",
+      "stage": "Bosqich",
+      "next": "Keyingi harakat",
+      "owner": "Mas'ul",
+      "empty": "Lid topilmadi"
+    },
+    "form": {
+      "parentName": "Ota-ona ismi",
+      "relation": "Kim",
+      "phone": "Telefon",
+      "childName": "Bola ismi",
+      "birthDate": "Tug'ilgan sana",
+      "targetGrade": "Maqsad sinf",
+      "gradeNone": "Belgilanmagan",
+      "targetYear": "O'quv yili",
+      "yearNone": "Belgilanmagan",
+      "source": "Manba",
+      "owner": "Mas'ul",
+      "ownerNone": "Mas'ulsiz",
+      "ownerMe": "Men",
+      "sourceDetail": "Izoh",
+      "sourceDetailHint": "Masalan: qaysi postdan yozdi",
+      "currentSchool": "Hozirgi maktab",
+      "direction": "Yo'nalish",
+      "required": "To'ldirish majburiy"
+    },
+    "new": {
+      "title": "Yangi lid",
+      "button": "Yangi lid",
+      "firstTask": "Birinchi vazifa",
+      "created": "Lid yaratildi",
+      "createdTaskFailed": "Lid yaratildi, lekin vazifa saqlanmadi. Profilda qo'shing"
+    },
+    "duplicate": {
+      "checking": "Tekshirilmoqda…",
+      "warning": "Bu telefon bilan ochiq lid bor:",
+      "owner": "mas'ul {name}",
+      "openExisting": "Mavjudini ochish",
+      "otherChild": "Boshqa bola — davom etish",
+      "sibling": "Bu telefon bilan {n} ta ochiq lid bor (boshqa bola: aka-uka bo'lishi mumkin)",
+      "family": "Mavjud oila: o'quvchi ota-onasi sifatida topildi"
+    },
+    "task": {
+      "type": "Turi",
+      "dueAt": "Muddati",
+      "note": "Izoh",
+      "add": "Vazifa",
+      "addTitle": "Yangi vazifa",
+      "added": "Vazifa qo'shildi",
+      "none": "Ochiq vazifa yo'q",
+      "cancel": "Vazifani bekor qilish",
+      "doneAt": "bajarildi {when}"
+    },
+    "complete": {
+      "title": "Vazifa bajarildi",
+      "outcome": "Qo'ng'iroq natijasi",
+      "result": "Natija",
+      "resultPlaceholder": "Masalan: sinov darsiga yozildi",
+      "next": "Keyingi vazifa qo'yish",
+      "noNextWarning": "Keyingi vazifasiz lid ro'yxatda «vazifa yo'q» deb belgilanadi",
+      "done": "Vazifa bajarildi",
+      "doneWithNext": "Vazifa bajarildi, keyingisi qo'yildi",
+      "already": "Vazifa allaqachon bajarilgan yoki bekor qilingan"
+    },
+    "tasks": {
+      "title": "Mening vazifalarim",
+      "subtitle": "Menga biriktirilgan ochiq vazifalar",
+      "empty": "Ochiq vazifa yo'q",
+      "emptyHint": "Lid profilida vazifa qo'shing",
+      "open": "Ochish",
+      "done": "Bajarildi",
+      "overdueBadgeTitle": "Muddati o'tgan vazifalar: {n}",
+      "groups": {
+        "overdue": "Muddati o'tgan",
+        "today": "Bugun",
+        "tomorrow": "Ertaga",
+        "week": "Shu hafta"
+      }
+    },
+    "activity": {
+      "placeholder": "Izoh yoki qo'ng'iroq natijasi…",
+      "saveNote": "Izohni saqlash",
+      "empty": "Hali yozuv yo'q",
+      "more": "Yana ko'rsatish",
+      "system": "tizim",
+      "call": "Qo'ng'iroq",
+      "stage": "Bosqich: {from} → {to}",
+      "stageTo": "Bosqich: {to}"
+    },
+    "profile": {
+      "title": "Lid profili",
+      "back": "Lidlar",
+      "notFound": "Lid topilmadi",
+      "edit": "Tahrirlash",
+      "editTitle": "Lidni tahrirlash",
+      "saved": "Saqlandi",
+      "convert": "Qabul qilish",
+      "convertSoon": "O'quvchiga aylantirish keyingi bosqichda (L2) qo'shiladi",
+      "stageBar": "Lid bosqichlari",
+      "wonTitle": "Faqat «Qabul qilish» orqali (L2)",
+      "stageSaved": "Bosqich o'zgartirildi",
+      "existingFamily": "Mavjud oila",
+      "duplicate": "Takror deb belgilangan",
+      "lostBanner": "Rad etilgan: {reason}",
+      "reopenHint": "Qayta ochish uchun yuqoridagi bosqichlardan birini tanlang",
+      "info": "Ma'lumot",
+      "docs": "Hujjatlar",
+      "examInterview": "Kirish imtihoni va suhbat",
+      "laterStage": "Bu bo'lim keyingi bosqichda (L2) qo'shiladi.",
+      "nextAction": "Keyingi harakat",
+      "tasks": "Vazifalar",
+      "activity": "Faoliyat tarixi",
+      "copy": "Nusxa",
+      "copied": "Telefon nusxalandi",
+      "copyFailed": "Nusxalab bo'lmadi",
+      "assignMe": "Menga biriktirish",
+      "assigned": "Lid sizga biriktirildi",
+      "rows": {
+        "child": "Bola",
+        "target": "Maqsad",
+        "parent": "Ota-ona",
+        "phone": "Telefon",
+        "currentSchool": "Hozirgi maktab",
+        "source": "Manba",
+        "owner": "Mas'ul",
+        "created": "Yaratildi"
+      }
+    }
   },
   "finance": {
     "title": "Moliya",
@@ -1304,7 +1546,8 @@
       "timetable": "Dars jadvali",
       "exams": "Imtihonlar",
       "parents": "Ota-onalar",
-      "finance": "Moliya"
+      "finance": "Moliya",
+      "leads": "Qabul (lidlar)"
     },
     "items": {
       "dashboard_view": "Boshqaruv panelini ko'rish",
@@ -1339,7 +1582,11 @@
       "finance_cash": "Moliya: to'lov qabul qilish (kassa)",
       "finance_manage": "Moliya: tarif, shartnoma va hisoblashni boshqarish",
       "finance_approve": "Moliya: tasdiqlash (qaytarish, boshqalarning to'lovini storno)",
-      "finance_reports": "Moliya: hisobotlar"
+      "finance_reports": "Moliya: hisobotlar",
+      "leads_view": "Lidlarni ko'rish (telefon to'liq)",
+      "leads_manage": "Lidlarni boshqarish: yaratish, tahrir, bosqich, izoh, vazifa",
+      "leads_convert": "Lidni o'quvchiga aylantirish",
+      "leads_reports": "Lidlar hisobotlari va eksport"
     }
   },
   "resetPassword": {

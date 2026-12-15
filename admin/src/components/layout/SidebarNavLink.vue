@@ -5,6 +5,7 @@ import type { NavItem } from '@/constants/navigation'
 import { useAuthStore } from '@/stores/auth'
 import { useExamAssignmentsStore } from '@/stores/examAssignments'
 import { useFinanceSettingsStore } from '@/stores/financeSettings'
+import { useLeadTasksStore } from '@/stores/leadTasks'
 
 const props = defineProps<{
   item: NavItem
@@ -23,6 +24,7 @@ const finance = useFinanceSettingsStore()
 const financeOff = computed(
   () => !!props.item.financeModule && auth.isSuperadmin && finance.loaded && !finance.enabled,
 )
+const leadTasks = useLeadTasksStore()
 const badge = computed(() => (props.item.name === 'exam-tasks' ? examAssignments.pending : 0))
 </script>
 
@@ -45,6 +47,15 @@ const badge = computed(() => (props.item.name === 'exam-tasks' ? examAssignments
       data-testid="nav-finance-off"
     >
       {{ t('finance.disabled.navBadge') }}
+    </span>
+    <span
+      v-if="item.name === 'lead-tasks' && leadTasks.overdue > 0"
+      class="ml-auto inline-flex min-w-5 items-center justify-center rounded-full bg-danger px-1.5 text-xs font-semibold text-white"
+      :class="rail && 'lg:absolute lg:right-1 lg:top-1 lg:ml-0'"
+      :title="t('leads.tasks.overdueBadgeTitle', { n: leadTasks.overdue })"
+      data-testid="nav-lead-badge"
+    >
+      {{ leadTasks.overdue }}
     </span>
     <span
       v-if="badge > 0"

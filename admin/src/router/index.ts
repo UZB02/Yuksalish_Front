@@ -250,6 +250,39 @@ const router = createRouter({
           },
         },
         {
+          path: 'leads',
+          name: 'leads',
+          component: () => import('@/views/leads/LeadsView.vue'),
+          meta: {
+            roles: ['superadmin', 'school_admin'],
+            permission: PERMISSIONS.LEADS_VIEW,
+            leadsModule: true,
+            titleKey: 'leads.title',
+          },
+        },
+        {
+          path: 'leads/:id',
+          name: 'lead-profile',
+          component: () => import('@/views/leads/LeadProfileView.vue'),
+          meta: {
+            roles: ['superadmin', 'school_admin'],
+            permission: PERMISSIONS.LEADS_VIEW,
+            leadsModule: true,
+            titleKey: 'leads.profile.title',
+          },
+        },
+        {
+          path: 'lead-tasks',
+          name: 'lead-tasks',
+          component: () => import('@/views/leads/MyLeadTasksView.vue'),
+          meta: {
+            roles: ['superadmin', 'school_admin'],
+            permission: PERMISSIONS.LEADS_VIEW,
+            leadsModule: true,
+            titleKey: 'leads.tasks.title',
+          },
+        },
+        {
           path: 'exams/questions',
           name: 'exam-questions',
           component: () => import('@/views/exams/ExamSubjectsView.vue'),

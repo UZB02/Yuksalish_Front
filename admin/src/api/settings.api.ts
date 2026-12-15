@@ -4,6 +4,7 @@ import type {
   AttendanceSettings,
   ExamsSettings,
   FinanceSettings,
+  LeadsSettings,
   ParentsSettings,
   PublicSettings,
   RatingSettings,
@@ -28,6 +29,7 @@ export type SettingsKind =
   | 'parents'
   | 'finance'
   | 'teacherActivity'
+  | 'leads'
 
 interface SettingsMap {
   scoring: ScoringSettings
@@ -40,6 +42,7 @@ interface SettingsMap {
   parents: ParentsSettings
   finance: FinanceSettings
   teacherActivity: TeacherActivitySettings
+  leads: LeadsSettings
 }
 
 export const settingsApi = {

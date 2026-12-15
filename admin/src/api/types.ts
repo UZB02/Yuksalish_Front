@@ -40,6 +40,7 @@ export interface ApiErrorBody {
     code: ErrorCode
     message: string
     details?: ApiFieldError[]
+    data?: unknown
   }
 }
 
@@ -3251,3 +3252,16 @@ export interface AnnouncementPreview {
 }
 
 export type AnnouncementRecipientFilter = 'all' | 'unread' | 'unacknowledged'
+
+/** Lidlar (qabul CRM) sozlamasi (Yuksalish_backend: leads.settings.ts); `enabled` ni faqat superadmin o'zgartiradi */
+export interface LeadsSettings {
+  enabled: boolean
+  publicFormEnabled: boolean
+  /** Rad etish sabablari ro'yxati */
+  lostReasons: string[]
+  retentionDays: number
+  firstContactSlaHours: number
+  ownerScope: 'all' | 'own'
+  documents: { key: string; title: string; required: boolean }[]
+  interviewCriteria: { key: string; title: string }[]
+}

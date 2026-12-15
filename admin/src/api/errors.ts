@@ -4,13 +4,22 @@ export class ApiError extends Error {
   readonly code: ErrorCode
   readonly status: number
   readonly details: ApiFieldError[]
+  /** Server qo'shimcha ma'lumoti (masalan lid takrorlari, joriy bosqich); bo'lmasa undefined */
+  readonly data?: unknown
 
-  constructor(code: ErrorCode, message: string, status = 0, details: ApiFieldError[] = []) {
+  constructor(
+    code: ErrorCode,
+    message: string,
+    status = 0,
+    details: ApiFieldError[] = [],
+    data?: unknown,
+  ) {
     super(message)
     this.name = 'ApiError'
     this.code = code
     this.status = status
     this.details = details
+    this.data = data
   }
 }
 
@@ -41,6 +50,7 @@ export function toApiError(error: unknown): ApiError {
     body?.message ?? err.message ?? 'Request failed',
     status,
     body?.details ?? [],
+    body?.data,
   )
 }
 

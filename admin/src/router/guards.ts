@@ -5,6 +5,7 @@ import { useAuthStore } from '@/stores/auth'
 import { useBrandingStore } from '@/stores/branding'
 import { useFeaturesStore, type FeatureKey } from '@/stores/features'
 import { useFinanceSettingsStore } from '@/stores/financeSettings'
+import { useLeadsSettingsStore } from '@/stores/leadsSettings'
 import { i18n } from '@/i18n'
 
 declare module 'vue-router' {
@@ -29,6 +30,8 @@ declare module 'vue-router' {
     teacherFeature?: FeatureKey
     /** Moliya moduli maktab uchun yoqilgan bo'lishi shart (superadmin: o'chiq bo'lsa ham kiradi, sahifa izoh beradi) */
     financeModule?: boolean
+    /** Lidlar moduli maktab uchun yoqilgan bo'lishi shart (leads.enabled); o'chiq bo'lsa ruxsat yo'q */
+    leadsModule?: boolean
   }
 }
 
@@ -43,19 +46,32 @@ export interface AccessContext {
   isFeatureEnabled?: (feature: FeatureKey) => boolean
   /** Moliya moduli (finance.enabled) joriy maktab uchun yoqilganmi */
   isFinanceEnabled?: () => boolean
+  /** Lidlar moduli (leads.enabled) joriy maktab uchun yoqilganmi */
+  isLeadsEnabled?: () => boolean
 }
 
 export function canAccess(
-  ctx: Pick<AccessContext, 'hasRole' | 'hasPermission' | 'isFeatureEnabled' | 'isFinanceEnabled'>,
+  ctx: Pick<
+    AccessContext,
+    'hasRole' | 'hasPermission' | 'isFeatureEnabled' | 'isFinanceEnabled' | 'isLeadsEnabled'
+  >,
   meta: Pick<
     RouteMeta,
-    'roles' | 'permission' | 'anyPermission' | 'feature' | 'teacherFeature' | 'financeModule'
+    | 'roles'
+    | 'permission'
+    | 'anyPermission'
+    | 'feature'
+    | 'teacherFeature'
+    | 'financeModule'
+    | 'leadsModule'
   >,
 ): boolean {
   if (!ctx.hasRole(meta.roles) || !ctx.hasPermission(meta.permission)) return false
   if (meta.feature && !ctx.isFeatureEnabled?.(meta.feature)) return false
   // Moliya: o'chiq maktabda yopiq; superadmin o'qiy oladi (sahifa moliya o'chiqligini izohlaydi)
   if (meta.financeModule && !ctx.hasRole(['superadmin']) && !ctx.isFinanceEnabled?.()) return false
+  // Lidlar: o'chiq maktabda hamma uchun yopiq (backend ham 403 qaytaradi)
+  if (meta.leadsModule && !ctx.isLeadsEnabled?.()) return false
   // O'qituvchi roli uchun qo'shimcha modul sharti (superadmin/ma'muriyatga ta'sir qilmaydi)
   if (
     meta.teacherFeature &&
@@ -148,6 +164,7 @@ export function accessContext(): AccessContext {
   const auth = useAuthStore()
   const features = useFeaturesStore()
   const finance = useFinanceSettingsStore()
+  const leads = useLeadsSettingsStore()
   return {
     isAuthenticated: auth.isAuthenticated,
     networkError: auth.networkError,
@@ -155,6 +172,7 @@ export function accessContext(): AccessContext {
     hasPermission: auth.hasPermission,
     isFeatureEnabled: features.isEnabled,
     isFinanceEnabled: () => finance.enabled,
+    isLeadsEnabled: () => leads.enabled,
   }
 }
 
@@ -169,6 +187,10 @@ export function installGuards(router: Router) {
     // "forbidden" ga tushardi. Moliya ruxsati yo'q foydalanuvchi uchun load() so'rovsiz qaytadi.
     if (auth.isAuthenticated && (to.meta.financeModule || to.name === 'home')) {
       await useFinanceSettingsStore().load()
+    }
+    // Lidlar bandi: maktab sozlamasi (leads.enabled) yuklanmaguncha qaror chiqarilmaydi
+    if (auth.isAuthenticated && (to.meta.leadsModule || to.name === 'home')) {
+      await useLeadsSettingsStore().load()
     }
     return resolveAccess(to, accessContext())
   })

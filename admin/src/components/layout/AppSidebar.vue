@@ -13,6 +13,8 @@ import { useBrandingStore } from '@/stores/branding'
 import { useExamAssignmentsStore } from '@/stores/examAssignments'
 import { useFeaturesStore } from '@/stores/features'
 import { useFinanceSettingsStore } from '@/stores/financeSettings'
+import { useLeadsSettingsStore } from '@/stores/leadsSettings'
+import { useLeadTasksStore } from '@/stores/leadTasks'
 import { useUiStore } from '@/stores/ui'
 import SidebarNavLink from './SidebarNavLink.vue'
 
@@ -23,6 +25,9 @@ const branding = useBrandingStore()
 const features = useFeaturesStore()
 // Moliya moduli (finance.enabled): o'chiq maktabda band yashirin (superadmin izoh bilan ko'radi)
 const finance = useFinanceSettingsStore()
+// Lidlar (qabul) moduli (leads.enabled): o'chiq maktabda "Qabul" guruhi yashirin
+const leads = useLeadsSettingsStore()
+const leadTasks = useLeadTasksStore()
 const route = useRoute()
 const router = useRouter()
 // O'qituvchi uchun "Imtihonlar" nishoni: modul yoqilgan bo'lsa va sahifa almashganda yangilanadi
@@ -31,6 +36,14 @@ watch(
   () => [features.isEnabled('exams'), route.fullPath],
   ([on]) => {
     if (on) void examAssignments.refresh()
+  },
+  { immediate: true },
+)
+// "Mening vazifalarim" nishoni: muddati o'tgan lid vazifalari (modul yoqilgan va ruxsat bor bo'lsa)
+watch(
+  () => [leads.enabled, auth.hasPermission('leads.view'), route.fullPath],
+  ([on, can]) => {
+    if (on && can) void leadTasks.refresh()
   },
   { immediate: true },
 )
@@ -48,6 +61,7 @@ const items = computed(() =>
         hasPermission: auth.hasPermission,
         isFeatureEnabled: features.isEnabled,
         isFinanceEnabled: () => finance.enabled,
+        isLeadsEnabled: () => leads.enabled,
       },
       i,
     ),
@@ -305,6 +319,17 @@ const hidden = computed(() => !isDesktop.value && !ui.sidebarOpen)
                   data-testid="nav-group-badge"
                 >
                   {{ examAssignments.pending }}
+                </span>
+                <span
+                  v-if="
+                    openGroup !== entry.key &&
+                    leadTasks.overdue > 0 &&
+                    entry.items.some((i) => i.name === 'lead-tasks')
+                  "
+                  class="inline-flex min-w-5 items-center justify-center rounded-full bg-danger px-1.5 text-xs font-semibold text-white"
+                  data-testid="nav-group-lead-badge"
+                >
+                  {{ leadTasks.overdue }}
                 </span>
                 <span
                   v-if="openGroup !== entry.key && entry.active"
