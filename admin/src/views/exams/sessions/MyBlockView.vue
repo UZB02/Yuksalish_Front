@@ -426,38 +426,65 @@ async function switchMode(to: 'bank' | 'file') {
   }
 }
 const fileEditor = ref<InstanceType<typeof FileTestEditor> | null>(null)
-/** Guruh usulini almashtirish (tuzuvchi: hamma guruh; o'qituvchi: o'z guruhi). Boshqa usul mazmuni o'chmaydi */
-async function switchGroupContent(id: string) {
+/** Guruhda joriy usul bo'yicha mazmun bormi (bo'sh guruhni tasdiqsiz almashtirish uchun) */
+function groupHasContent(id: string): boolean {
+  if (groupMode(id) === 'file') {
+    const f = fileOverview.value.find((x) => x.id === id)
+    return !!f && (f.questions > 0 || f.variants.some((v) => v.files > 0 || v.questions > 0))
+  }
+  return (groupList.value.find((x) => x.id === id)?.questionCount ?? 0) > 0
+}
+/**
+ * Guruh usulini almashtirish (tuzuvchi: hamma guruh; o'qituvchi: o'z guruhi). Faqat SHU guruh o'zgaradi, boshqa
+ * guruhlar usuli tegilmaydi; boshqa usul mazmuni o'chmaydi. Bo'sh guruh tasdiqsiz almashadi; sahifa qayta
+ * yuklanmaydi (jim yangilanadi). `to` berilmasa: teskari usul.
+ */
+async function switchGroupContent(id: string, to0?: 'bank' | 'file') {
   const g = groupList.value.find((x) => x.id === id)
   if (!g || busy.value) return
   const from = groupMode(id)
-  const to = from === 'file' ? 'bank' : 'file'
+  const to = to0 ?? (from === 'file' ? 'bank' : 'file')
+  if (to === from) return
   const dirty = id === selectedGroupId.value && isFile.value && !!fileEditor.value?.dirty
-  const ok = await confirm({
-    title: t('examBlocks.groups.switchTitle'),
-    message:
-      (dirty ? t('examBlocks.groups.switchDirty') : '') +
-      t(to === 'file' ? 'examBlocks.groups.switchToFile' : 'examBlocks.groups.switchToBank', {
-        name: g.name,
-      }),
-    confirmText: t('fileTest.switchConfirm'),
-  })
-  if (!ok) return
+  if (dirty || groupHasContent(id)) {
+    const ok = await confirm({
+      title: t('examBlocks.groups.switchTitle'),
+      message:
+        (dirty ? t('examBlocks.groups.switchDirty') : '') +
+        t(to === 'file' ? 'examBlocks.groups.switchToFile' : 'examBlocks.groups.switchToBank', {
+          name: g.name,
+        }),
+      confirmText: t('fileTest.switchConfirm'),
+    })
+    if (!ok) return
+  }
   busy.value = true
   try {
     groupsView.value = await examsApi.setGroupContent('my', sessionId.value, blockId.value, id, {
       content: to,
       from,
     })
+    selectedGroupId.value = id
     toast.success(t('examBlocks.groups.switched'))
-    await load()
   } catch (e) {
+    // 409 (usul boshqa joyda o'zgargan) va boshqalar: xabar, keyin holat jim yangilanadi
     toast.error(detailedErrorMessage(e, t))
-    // 409 (usul boshqa joyda o'zgargan) va boshqalar: holatni qayta yuklaymiz
-    await load()
   } finally {
+    await refresh()
     busy.value = false
   }
+}
+/** Yuqoridagi usul tugmasi: guruhli blokda TANLANGAN guruh usuli, guruhsiz blokda blok usuli */
+const headMode = computed<'bank' | 'file'>(() =>
+  grouped.value && selGroup.value ? groupMode(selGroup.value.id) : blockMode.value,
+)
+const canSwitchHead = computed(
+  () => !grouped.value || (!!selGroup.value && (isComposer.value || !!selGroup.value.canEdit)),
+)
+function onHeadMode(m: 'bank' | 'file') {
+  if (grouped.value) {
+    if (selGroup.value) void switchGroupContent(selGroup.value.id, m)
+  } else void switchMode(m)
 }
 async function toggleReady() {
   if (!data.value) return
@@ -710,32 +737,33 @@ onMounted(() => void loadTopics().catch(() => undefined))
         </div>
 
         <div
-          v-if="!data.block.locked"
+          v-if="!data.block.locked && (!grouped || selGroup)"
           class="order-last inline-flex w-full rounded-lg border border-border bg-surface-muted p-0.5 md:order-none md:w-auto"
           role="radiogroup"
-          :aria-label="grouped ? t('examBlocks.groups.defaultModeLabel') : t('fileTest.modeTitle')"
-          :title="grouped ? t('examBlocks.groups.defaultModeHint') : undefined"
+          :aria-label="
+            grouped && selGroup
+              ? t('examBlocks.groups.groupModeLabel', { name: selGroup.name })
+              : t('fileTest.modeTitle')
+          "
           data-testid="myblock-mode"
         >
           <span
-            v-if="grouped"
-            class="hidden items-center px-2 text-xs text-fg-muted md:inline-flex"
-            data-testid="myblock-mode-default"
-            >{{ t('examBlocks.groups.defaultModeLabel') }}</span
+            v-if="grouped && selGroup"
+            class="hidden max-w-[10rem] items-center truncate px-2 text-xs text-fg-muted md:inline-flex"
+            data-testid="myblock-mode-group"
+            >{{ t('examBlocks.groups.groupModeLabel', { name: selGroup.name }) }}</span
           >
           <button
             v-for="m in ['bank', 'file'] as const"
             :key="m"
             type="button"
             role="radio"
-            :aria-checked="blockMode === m"
-            :disabled="busy"
+            :aria-checked="headMode === m"
+            :disabled="busy || !canSwitchHead"
             class="inline-flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-medium disabled:opacity-60"
-            :class="
-              blockMode === m ? 'bg-surface text-fg shadow-sm' : 'text-fg-muted hover:text-fg'
-            "
+            :class="headMode === m ? 'bg-surface text-fg shadow-sm' : 'text-fg-muted hover:text-fg'"
             :data-testid="`mode-${m}`"
-            @click="switchMode(m)"
+            @click="onHeadMode(m)"
           >
             <Library v-if="m === 'bank'" class="h-4 w-4" aria-hidden="true" />
             <FileUp v-else class="h-4 w-4" aria-hidden="true" />

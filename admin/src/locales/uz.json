@@ -7116,6 +7116,7 @@
       "switchToBank": "\"{name}\" guruhi \"Savollar banki\" usuliga o'tadi. Fayl testi va kalit saqlanadi (yashirin), lekin hisobga olinmaydi; qaytganingizda tiklanadi. \"Tayyor\" belgisi bekor bo'ladi.",
       "switchDirty": "Saqlanmagan fayl o'zgarishlari yo'qoladi. ",
       "switched": "Guruh usuli almashtirildi",
+      "groupModeLabel": "«{name}» usuli",
       "defaultModeLabel": "Standart usul",
       "defaultModeHint": "O'z usuli tanlanmagan guruhlar uchun",
       "fileOnHint": "Har guruh o'z variantlari, fayllari va javob kalitini yuklaydi. Yetkazish usuli (ekran/qog'oz) butun blok uchun bitta",

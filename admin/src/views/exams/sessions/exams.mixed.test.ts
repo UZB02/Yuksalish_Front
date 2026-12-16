@@ -15,6 +15,7 @@ const api = {
   fileTest: vi.fn(),
   blockGroups: vi.fn(),
   setGroupContent: vi.fn(),
+  setBlockContent: vi.fn(),
   listTopics: vi.fn(),
   markBlockReady: vi.fn(),
   myBlocksSummary: vi.fn(),
@@ -239,10 +240,32 @@ describe('MyBlockView: aralash guruh usullari', () => {
     expect(w.find('[data-testid="myblock-questions"]').exists()).toBe(true)
   })
 
-  it('blok usuli tugmasi guruhli blokda "Standart usul" deb yorliqlanadi', async () => {
-    const w = await mountBlock('bank', mixed())
-    expect(w.get('[data-testid="myblock-mode"]').attributes('aria-label')).toBe('Standart usul')
-    expect(w.get('[data-testid="myblock-mode-default"]').text()).toBe('Standart usul')
+  it('yuqoridagi usul tugmasi faqat TANLANGAN guruhni almashtiradi (blok standarti emas); bo`sh guruh tasdiqsiz', async () => {
+    api.setGroupContent.mockResolvedValue({})
+    const groups = [
+      grp({ id: 'g1', name: '1-guruh', content: 'file', ownContent: 'file' }),
+      grp({ id: 'g2', name: '2-guruh', content: 'file', ownContent: null, questionCount: 0 }),
+    ]
+    const w = await mountBlock('file', groups, [
+      overview('g1'),
+      { ...overview('g2'), questions: 0, variants: [] },
+    ])
+    await w.get('[data-testid="group-card-g2"]').trigger('click')
+    await flushPromises()
+    expect(w.get('[data-testid="myblock-mode"]').attributes('aria-label')).toBe('«2-guruh» usuli')
+    expect(w.get('[data-testid="mode-file"]').attributes('aria-checked')).toBe('true')
+    const loadsBefore = api.myBlock.mock.calls.length
+    await w.get('[data-testid="mode-bank"]').trigger('click')
+    await flushPromises()
+    expect(useConfirm().state.open).toBe(false)
+    expect(api.setBlockContent).not.toHaveBeenCalled()
+    expect(api.setGroupContent).toHaveBeenCalledWith('my', 'e1', 'b1', 'g2', {
+      content: 'bank',
+      from: 'file',
+    })
+    // Jim yangilanadi: yuklanish holati yo'q, tanlangan guruh saqlanadi
+    expect(api.myBlock.mock.calls.length).toBe(loadsBefore + 1)
+    expect(w.get('[data-testid="myblock-mode"]').attributes('aria-label')).toBe('«2-guruh» usuli')
   })
 
   it('guruh usulini almashtirish: tasdiq (yashirin saqlanadi), from = samarali usul, keyin qayta yuklanadi', async () => {
