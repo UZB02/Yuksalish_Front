@@ -23,7 +23,7 @@ import {
   Users,
 } from 'lucide-vue-next'
 import { examsApi } from '@/api/exams.api'
-import type { BlockGroup, BlockGroupsView, MyBlockDetail } from '@/api/types'
+import type { BlockGroup, BlockGroupsView, FileTestGroupSummary, MyBlockDetail } from '@/api/types'
 import NeedsSchool from '@/components/domain/NeedsSchool.vue'
 import BlockGroupCards from '@/components/exams/groups/BlockGroupCards.vue'
 import BlockGroupFormModal from '@/components/exams/groups/BlockGroupFormModal.vue'
@@ -107,10 +107,26 @@ async function refresh() {
 
 // ---- Guruhlar (faqat guruhli blokda; guruhsiz blokda sahifa hozirgidek) ----
 const groupsView = ref<BlockGroupsView | null>(null)
-/** Guruhga bo'lingan blok (fayl + kalit blokida guruh bo'lmaydi) */
-const grouped = computed(
-  () => !!data.value?.block.groupsEnabled && data.value.block.content !== 'file',
-)
+/** Guruhga bo'lingan blok (savollar banki ham, fayl + kalit ham: har guruh o'z testini yuklaydi) */
+const grouped = computed(() => !!data.value?.block.groupsEnabled)
+/** Fayl + kalit, guruhli blok: guruhlar xulosasi (savollar soni va ball; kalitsiz) */
+const fileOverview = ref<FileTestGroupSummary[]>([])
+const fileInfo = computed(() => {
+  const m: Record<string, { points: number; complete: boolean }> = {}
+  for (const g of fileOverview.value)
+    m[g.id] = { points: g.variants[0]?.points ?? 0, complete: g.complete }
+  return m
+})
+/** Teng rejimda guruhlar savollar soni yoki umumiy ball bo'yicha farq qiladi (ochishda server tekshiradi) */
+const fileUnequal = computed(() => {
+  if (!isFile.value || !groupsEqual.value || fileOverview.value.length < 2) return false
+  const [f, ...rest] = fileOverview.value
+  return rest.some(
+    (g) =>
+      g.questions !== f!.questions ||
+      Math.abs((g.variants[0]?.points ?? 0) - (f!.variants[0]?.points ?? 0)) > 1e-6,
+  )
+})
 const groupTab = ref<'q' | 'm'>(route.query.tab === 'm' ? 'm' : 'q')
 const selectedGroupId = ref<string | null>(null)
 const groupList = computed<BlockGroup[]>(() => groupsView.value?.groups ?? [])
@@ -119,8 +135,14 @@ const groupsEqual = computed(() => data.value?.block.groupsEqual !== false)
 async function loadGroups() {
   if (!grouped.value) {
     groupsView.value = null
+    fileOverview.value = []
     return
   }
+  if (isFile.value) {
+    // groupId siz GET: faqat xulosa (savollar soni, ball, to'liqlik)
+    fileOverview.value =
+      (await examsApi.fileTest(sessionId.value, blockId.value).catch(() => null))?.groups ?? []
+  } else fileOverview.value = []
   groupsView.value = await examsApi.blockGroups('my', sessionId.value, blockId.value)
   const list = groupsView.value.groups
   if (!list.some((g) => g.id === selectedGroupId.value)) {
@@ -132,6 +154,23 @@ async function loadGroups() {
       list[0]?.id ??
       null
   }
+}
+/** "Savollar" yorlig'i (yoki guruhsiz blok): bank paneli yoki fayl testi tahrirlagichi */
+const showQuestionsTab = computed(
+  () => !grouped.value || !groupsView.value || !selGroup.value || groupTab.value === 'q',
+)
+/** Guruh kartasini tanlash; fayl testida saqlanmagan o'zgarish bo'lsa tasdiq so'raladi */
+async function selectGroup(id: string) {
+  if (id === selectedGroupId.value) return
+  if (isFile.value && fileEditor.value?.dirty) {
+    const ok = await confirm({
+      title: t('fileTest.unsaved'),
+      message: t('examBlocks.groups.fileDiscard'),
+      confirmText: t('fileTest.switchConfirm'),
+    })
+    if (!ok) return
+  }
+  selectedGroupId.value = id
 }
 /** Qo'shish usullari (savol qo'shish) faqat tahrirlay oladigan guruh uchun */
 const canAddHere = computed(() => !grouped.value || !!selGroup.value?.canEdit)
@@ -218,6 +257,10 @@ async function saveGroup(body: { name: string; teacherId?: string | null }) {
 async function removeGroup() {
   const g = editingGroup.value
   if (!g) return
+  if (g.hasFileTest) {
+    toast.error(t('examBlocks.groups.fileHasTest'))
+    return
+  }
   const ok = await confirm({
     title: t('examBlocks.groups.deleteTitle', { name: g.name }),
     message: t('examBlocks.groups.deleteText', { q: g.questionCount, n: g.memberCount }),
@@ -474,9 +517,19 @@ const bankWarnings = computed<Warn[]>(() => {
   if (missing) w.push({ tone: 'bad', text: t('examBlocks.myBlock.warnMissing', { n: missing }) })
   return w
 })
+/** Guruhli fayl bloki: guruhlar teng emas yoki kaliti to'liq emas */
+const fileGroupWarnings = computed<Warn[]>(() => {
+  if (!grouped.value) return []
+  const w: Warn[] = []
+  if (fileUnequal.value) w.push({ tone: 'bad', text: t('examBlocks.groups.fileUnequal') })
+  const bad = fileOverview.value.filter((g) => !g.complete).map((g) => g.name)
+  if (bad.length)
+    w.push({ tone: 'warn', text: t('examBlocks.groups.fileNoKey'), sub: bad.join(', ') })
+  return w
+})
 const warnings = computed<Warn[]>(() => {
   if (!canEdit.value) return []
-  return isFile.value ? fileWarnings.value : bankWarnings.value
+  return isFile.value ? [...fileWarnings.value, ...fileGroupWarnings.value] : bankWarnings.value
 })
 const readyLabel = computed(() =>
   isComposer.value
@@ -705,6 +758,14 @@ onMounted(() => void loadTopics().catch(() => undefined))
         </div>
       </div>
       <p
+        v-if="fileUnequal"
+        class="rounded-lg bg-danger-soft px-3 py-2 text-xs text-danger"
+        role="alert"
+        data-testid="groups-file-unequal"
+      >
+        {{ t('examBlocks.groups.fileUnequal') }}
+      </p>
+      <p
         v-if="!groupsEqual"
         class="rounded-lg bg-warning-soft px-3 py-2 text-xs text-warning"
         data-testid="groups-free-warning"
@@ -715,9 +776,10 @@ onMounted(() => void loadTopics().catch(() => undefined))
         :groups="groupList"
         :selected-id="selectedGroupId"
         :equal="groupsEqual"
-        :target="data.block.targetCount"
+        :target="isFile ? 0 : data.block.targetCount"
+        :points="isFile ? fileInfo : undefined"
         :can-add="canAddGroup"
-        @select="selectedGroupId = $event"
+        @select="selectGroup"
         @add="groupModal = { mode: 'create' }"
         @edit="groupModal = { mode: 'edit', id: $event }"
       />
@@ -750,18 +812,32 @@ onMounted(() => void loadTopics().catch(() => undefined))
       </div>
     </section>
 
-    <FileTestEditor
-      v-if="isFile"
-      ref="fileEditor"
-      :session-id="sessionId"
-      :block-id="blockId"
-      @changed="refresh"
-      @state="fileWarnings = $event"
-    />
+    <div v-if="isFile && showQuestionsTab" data-testid="myblock-file-panel">
+      <template v-if="!grouped || selGroup">
+        <p
+          v-if="grouped && selGroup && !selGroup.canEdit"
+          class="mb-2 flex items-start gap-2 rounded-lg bg-surface-muted px-3 py-2 text-xs text-fg-muted"
+          data-testid="file-group-readonly"
+        >
+          <Lock class="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          {{ t('examBlocks.groups.fileReadOnly') }}
+        </p>
+        <FileTestEditor
+          v-if="!grouped || isComposer || selGroup?.canEdit || selGroup?.mine"
+          :key="selectedGroupId ?? 'solo'"
+          ref="fileEditor"
+          :session-id="sessionId"
+          :block-id="blockId"
+          :group-id="grouped ? selectedGroupId : null"
+          @changed="refresh"
+          @state="fileWarnings = $event"
+        />
+      </template>
+    </div>
 
     <!-- Bank rejimi: usullar | tanlangan usul paneli | savollar ro'yxati -->
     <div
-      v-else-if="!grouped || !groupsView || !selGroup || groupTab === 'q'"
+      v-else-if="showQuestionsTab"
       class="grid grid-cols-1 gap-3 lg:grid-cols-[220px_minmax(0,1fr)] xl:grid-cols-[220px_minmax(0,1fr)_minmax(0,1fr)]"
     >
       <template v-if="showMethods">

@@ -2395,6 +2395,8 @@ export interface BlockGroup {
   memberKeys: string[]
   memberCount: number
   questionCount: number
+  /** Fayl + kalit: guruhda fayl yoki kalit bor (o'chirib bo'lmaydi) */
+  hasFileTest?: boolean
   /** Guruh hozirgi foydalanuvchiniki */
   mine: boolean
   canEdit: boolean
@@ -2553,6 +2555,25 @@ export interface FileTestVariant {
   files: FileTestFileInfo[]
   key: FileKeyItem[]
 }
+/** Guruhli fayl blokida guruh xulosasi (kalitsiz): savollar soni va ball variantlar bo'yicha */
+export interface FileTestGroupSummary {
+  id: string
+  name: string
+  teacherId: string | null
+  mine: boolean
+  canEdit: boolean
+  delivery: FileDelivery
+  variants: {
+    letter: FileTestVariant['letter']
+    kind: 'pdf' | 'image'
+    files: number
+    questions: number
+    points: number
+  }[]
+  questions: number
+  /** Guruh testi rejalashtirishga tayyor */
+  complete: boolean
+}
 export interface FileTestView {
   role: 'composer' | 'contributor'
   content: ExamBlockContent
@@ -2566,6 +2587,12 @@ export interface FileTestView {
   readyBy?: 'contributor' | 'composer' | null
   variants: FileTestVariant[]
   questions: number
+  groupsEnabled?: boolean
+  groupsEqual?: boolean
+  /** Ko'rilayotgan guruh (guruhli blokda); guruhsiz blokda null */
+  groupId?: string | null
+  /** Guruhli blokda barcha guruhlar xulosasi (groupId siz GET da variants bo'sh) */
+  groups?: FileTestGroupSummary[]
 }
 export interface FileTestSaveBody {
   delivery: FileDelivery

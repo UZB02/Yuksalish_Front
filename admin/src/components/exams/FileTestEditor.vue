@@ -23,7 +23,7 @@ import FilePreview from './FilePreview.vue'
  * "Fayl + kalit" blokini tahrirlash (o'qituvchi yoki tuzuvchi): variantlar (A-D), har birida PDF yoki tartiblangan
  * rasmlar va javob kaliti. Fayl va kalit yonma-yon ko'rinadi. Kalitni tez kiritish: "1-C 2-A 3-25 4-B,D" matni yoki jadval.
  */
-const props = defineProps<{ sessionId: string; blockId: string }>()
+const props = defineProps<{ sessionId: string; blockId: string; groupId?: string | null }>()
 /** Sahifa sarlavhasidagi ogohlantirishlar ro'yxati uchun holat (yangi so'rov yo'q) */
 interface Warn {
   tone: 'warn' | 'bad'
@@ -78,7 +78,7 @@ async function load() {
   loading.value = true
   loadError.value = ''
   try {
-    adopt(await examsApi.fileTest(props.sessionId, props.blockId))
+    adopt(await examsApi.fileTest(props.sessionId, props.blockId, props.groupId))
   } catch (e) {
     loadError.value = detailedErrorMessage(e, t)
   } finally {
@@ -111,7 +111,13 @@ async function replaceFile(f: FileTestFileInfo, e: Event) {
   uploading.value = true
   try {
     const keepDirty = dirty.value
-    const v = await examsApi.replaceTestFile(props.sessionId, props.blockId, f.id, file)
+    const v = await examsApi.replaceTestFile(
+      props.sessionId,
+      props.blockId,
+      f.id,
+      file,
+      props.groupId,
+    )
     const local = clone(vars.value)
     adopt(v)
     if (keepDirty) {
@@ -183,7 +189,9 @@ async function onFiles(e: Event) {
   try {
     const added: FileTestFileInfo[] = []
     for (const f of list)
-      added.push((await examsApi.uploadTestFile(props.sessionId, props.blockId, f)).file)
+      added.push(
+        (await examsApi.uploadTestFile(props.sessionId, props.blockId, f, props.groupId)).file,
+      )
     const kinds = new Set(added.map((a) => a.kind))
     if (v.kind === 'pdf') v.files = added.slice(0, 1)
     else v.files = [...v.files, ...added]
@@ -303,11 +311,16 @@ async function applyPaste() {
   const v = current.value
   if (!v || !pasteText.value.trim()) return
   try {
-    const r = await examsApi.parseFileKey(props.sessionId, props.blockId, {
-      text: pasteText.value,
-      options: defaults.value.options,
-      points: defaults.value.points,
-    })
+    const r = await examsApi.parseFileKey(
+      props.sessionId,
+      props.blockId,
+      {
+        text: pasteText.value,
+        options: defaults.value.options,
+        points: defaults.value.points,
+      },
+      props.groupId,
+    )
     pasteMsg.value = { errors: r.errors, warnings: r.warnings }
     if (r.errors.length || !r.items.length) return
     if (v.key.length) {
@@ -374,15 +387,20 @@ watch(warnings, (w) => emit('state', w), { immediate: true, deep: true })
 async function save() {
   saving.value = true
   try {
-    const saved = await examsApi.saveFileTest(props.sessionId, props.blockId, {
-      delivery: delivery.value,
-      variants: vars.value.map((v) => ({
-        letter: v.letter,
-        kind: v.kind,
-        files: v.files.map((f) => f.id),
-        key: v.key,
-      })),
-    })
+    const saved = await examsApi.saveFileTest(
+      props.sessionId,
+      props.blockId,
+      {
+        delivery: delivery.value,
+        variants: vars.value.map((v) => ({
+          letter: v.letter,
+          kind: v.kind,
+          files: v.files.map((f) => f.id),
+          key: v.key,
+        })),
+      },
+      props.groupId,
+    )
     adopt(saved)
     toast.success(t('fileTest.saved'))
     emit('changed')
@@ -443,6 +461,9 @@ defineExpose({ save, dirty })
                     : 'fileTest.deliveryPaperHelp',
                 )
               }}
+            </p>
+            <p v-if="groupId" class="mt-1 text-xs text-warning" data-testid="delivery-shared-note">
+              {{ t('examBlocks.groups.fileDeliveryShared') }}
             </p>
           </div>
 
@@ -706,6 +727,7 @@ defineExpose({ save, dirty })
                 v-if="current.files.length && !current.files.some((f) => f.state === 'expired')"
                 :session-id="sessionId"
                 :block-id="blockId"
+                :group-id="groupId"
                 :kind="current.kind"
                 :files="current.files"
               />

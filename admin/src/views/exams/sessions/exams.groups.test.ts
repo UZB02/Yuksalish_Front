@@ -19,6 +19,7 @@ import type {
 
 const api = {
   myBlock: vi.fn(),
+  fileTest: vi.fn(),
   blockGroups: vi.fn(),
   blockGroupsSettings: vi.fn(),
   updateBlockGroup: vi.fn(),
@@ -496,14 +497,152 @@ describe('BlocksEditor: guruhlarga bo`lish sozlamasi', () => {
     expect(w.get('[data-testid="block-groups-error-0"]').text()).toContain('guruhlarni o‘chiring')
   })
 
-  it('fayl blokida kalit o`chiq', () => {
+  it('fayl blokida guruhlarni yoqish mumkin (kalit faol, eski taqiq matni yo`q)', () => {
     const w = mountEditor(
       [input({ blockId: 'b1' })],
       [server({ content: 'file', groupsEnabled: false })],
     )
     const sw = w.get('[data-testid="block-groups-enabled-0"] button')
-    expect(sw.attributes('disabled')).toBeDefined()
-    expect(w.text()).toContain("Fayl + kalit blokida guruhlarni yoqib bo'lmaydi")
+    expect(sw.attributes('disabled')).toBeUndefined()
+    expect(w.text()).not.toContain("yoqib bo'lmaydi")
+  })
+
+  it('guruhli fayl blokida "teng" kaliti ko`rinadi va fayl matnini ko`rsatadi', () => {
+    const w = mountEditor(
+      [input({ blockId: 'b1', groupsEnabled: true })],
+      [server({ content: 'file', groupsEnabled: true })],
+    )
+    expect(w.find('[data-testid="block-groups-equal-0"]').exists()).toBe(true)
+    expect(w.text()).toContain('umumiy ball bir xil')
+  })
+})
+
+describe('MyBlockView: guruhli fayl + kalit bloki', () => {
+  const ov = (id: string, questions: number, points: number, complete = true) => ({
+    id,
+    name: id === 'g1' ? '1-guruh' : '2-guruh',
+    teacherId: id === 'g1' ? 'u1' : 'u2',
+    mine: id === 'g1',
+    canEdit: id === 'g1',
+    delivery: 'screen',
+    variants: [{ letter: 'A', kind: 'pdf', files: 1, questions, points }],
+    questions,
+    complete,
+  })
+  const fileView = (groups: unknown[]) => ({
+    role: 'contributor',
+    content: 'file',
+    locked: false,
+    lockReason: null,
+    status: 'open',
+    hasBank: false,
+    hasFile: true,
+    groupsEnabled: true,
+    groupsEqual: true,
+    groupId: null,
+    delivery: 'screen',
+    variants: [],
+    questions: 0,
+    groups,
+  })
+  const EditorStub = {
+    props: ['sessionId', 'blockId', 'groupId'],
+    emits: ['changed', 'state'],
+    setup(_p: unknown, { expose }: { expose: (x: object) => void }) {
+      expose({ save: vi.fn(), dirty: false })
+    },
+    template: '<div data-testid="editor-stub" :data-gid="groupId" />',
+  }
+  async function mountFile(groups: unknown[], viewOver: Partial<BlockGroupsView> = {}) {
+    api.myBlock.mockResolvedValue(myBlock({ content: 'file' }))
+    api.blockGroups.mockResolvedValue(
+      view({ block: { ...view().block, content: 'file' }, ...viewOver }),
+    )
+    api.fileTest.mockResolvedValue(fileView(groups))
+    const pinia = createPinia()
+    setActivePinia(pinia)
+    const { useAuthStore } = await import('@/stores/auth')
+    useAuthStore().setSession('t', {
+      id: 'u1',
+      role: 'teacher',
+      schoolId: 's1',
+      permissions: [],
+    } as unknown as User)
+    const empty = { template: '<div />' }
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [
+        { path: ROUTE, name: 'cur', component: MyBlockView },
+        { path: '/exams/tasks', name: 'exam-tasks', component: empty },
+        { path: '/exams/sessions/:id', name: 'exam-session', component: empty },
+      ],
+    })
+    await router.push('/exams/blocks/e1/b1')
+    await router.isReady()
+    const w = mount(
+      { template: '<RouterView />' },
+      {
+        global: { plugins: [pinia, i18n, router], stubs: { FileTestEditor: EditorStub } },
+        attachTo: document.body,
+      },
+    )
+    mounted.push(w)
+    await flushPromises()
+    return w
+  }
+
+  it('fayl rejimida ham guruh kartalari; editorga tanlangan groupId beriladi; guruh almashganda qayta yuklanadi', async () => {
+    const w = await mountFile([ov('g1', 5, 10), ov('g2', 5, 10)], {
+      groups: [grp(), grp({ id: 'g2', name: '2-guruh', mine: false, canEdit: true })],
+    })
+    expect(api.blockGroups).toHaveBeenCalledWith('my', 'e1', 'b1')
+    expect(api.fileTest).toHaveBeenCalledWith('e1', 'b1') // groupId siz: xulosa
+    expect(w.get('[data-testid="group-card-g1"]').text()).toContain('10 ball')
+    expect(w.find('[data-testid="groups-tabs"]').exists()).toBe(true)
+    expect(w.get('[data-testid="editor-stub"]').attributes('data-gid')).toBe('g1')
+    const first = w.get('[data-testid="editor-stub"]').element
+    await w.get('[data-testid="group-card-g2"]').trigger('click')
+    await flushPromises()
+    const second = w.get('[data-testid="editor-stub"]')
+    expect(second.attributes('data-gid')).toBe('g2')
+    expect(second.element).not.toBe(first) // key: yangidan o'rnatilgan = qayta yuklash
+  })
+
+  it('boshqa o`qituvchi guruhi: tahrirlagich o`rniga faqat ko`rish xabari', async () => {
+    const w = await mountFile([ov('g1', 5, 10), ov('g2', 5, 10)])
+    await w.get('[data-testid="group-card-g2"]').trigger('click')
+    await flushPromises()
+    expect(w.find('[data-testid="file-group-readonly"]').exists()).toBe(true)
+    expect(w.find('[data-testid="editor-stub"]').exists()).toBe(false)
+  })
+
+  it('teng rejimda guruhlar savollar soni/ball bo`yicha farq qilsa ogohlantirish; teng bo`lsa yo`q', async () => {
+    const w = await mountFile([ov('g1', 5, 10), ov('g2', 6, 12)])
+    expect(w.find('[data-testid="groups-file-unequal"]').exists()).toBe(true)
+    mounted.pop()!.unmount()
+    document.body.innerHTML = ''
+    const w2 = await mountFile([ov('g1', 5, 10), ov('g2', 5, 10)])
+    expect(w2.find('[data-testid="groups-file-unequal"]').exists()).toBe(false)
+  })
+
+  it('"Guruh tarkibi" yorlig`i fayl rejimida ham ishlaydi (tahrirlagich yashirinadi)', async () => {
+    const w = await mountFile([ov('g1', 5, 10), ov('g2', 5, 10)])
+    await w.get('[data-testid="groups-tab-m"]').trigger('click')
+    await flushPromises()
+    expect(w.find('[data-testid="myblock-members"]').exists()).toBe(true)
+    expect(w.find('[data-testid="editor-stub"]').exists()).toBe(false)
+  })
+
+  it('fayl/kaliti bor guruhni tahrirlash oynasidan o`chirib bo`lmaydi: so`rov yuborilmaydi', async () => {
+    const w = await mountFile([ov('g1', 5, 10), ov('g2', 5, 10)], {
+      groups: [grp({ hasFileTest: true }), grp({ id: 'g2', mine: false, canEdit: false })],
+    })
+    await w.get('[data-testid="group-edit-g1"]').trigger('click')
+    await flushPromises()
+    const btn = document.body.querySelector('[data-testid="group-delete"]') as HTMLElement | null
+    btn?.click()
+    await flushPromises()
+    expect(api.deleteBlockGroup).not.toHaveBeenCalled()
   })
 })
 

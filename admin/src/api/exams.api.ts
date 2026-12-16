@@ -77,6 +77,8 @@ export interface SessionListParams {
 const SID = (id: string) => `/exams/sessions/${id}`
 /** Blok guruhlari: 'my' = /my-blocks (o'qituvchi/ma'muriyat), 'session' = /sessions/:id/blocks (tuzuvchi) */
 export type GroupScope = 'my' | 'session'
+/** Fayl testi chaqiruvlarida guruh (query): guruhsiz blokda bo'sh */
+const gq = (groupId?: string | null) => (groupId ? `?groupId=${encodeURIComponent(groupId)}` : '')
 const groupBase = (scope: GroupScope, sessionId: string, blockId: string) =>
   scope === 'my'
     ? `/exams/my-blocks/${sessionId}/${blockId}`
@@ -399,10 +401,20 @@ export const examsApi = {
       `${groupBase(scope, sessionId, blockId)}/groups/suggest-previous`,
     ),
   // ---- Fayl + kalit bloki (§22) ----
-  fileTest: (sessionId: string, blockId: string) =>
-    getData<FileTestView>(`/exams/my-blocks/${sessionId}/${blockId}/file-test`),
-  saveFileTest: (sessionId: string, blockId: string, body: FileTestSaveBody) =>
-    sendData<FileTestView>('put', `/exams/my-blocks/${sessionId}/${blockId}/file-test`, body),
+  // Guruhli blokda groupId (query) majburiy; guruhsiz blokda berilmaydi
+  fileTest: (sessionId: string, blockId: string, groupId?: string | null) =>
+    getData<FileTestView>(`/exams/my-blocks/${sessionId}/${blockId}/file-test${gq(groupId)}`),
+  saveFileTest: (
+    sessionId: string,
+    blockId: string,
+    body: FileTestSaveBody,
+    groupId?: string | null,
+  ) =>
+    sendData<FileTestView>(
+      'put',
+      `/exams/my-blocks/${sessionId}/${blockId}/file-test${gq(groupId)}`,
+      body,
+    ),
   setBlockContent: (
     sessionId: string,
     blockId: string,
@@ -414,11 +426,12 @@ export const examsApi = {
     blockId: string,
     fileId: string,
     file: File,
+    groupId?: string | null,
   ): Promise<FileTestView> {
     const form = new FormData()
     form.append('file', file)
     const res = await http.post<ApiSuccess<FileTestView>>(
-      `/exams/my-blocks/${sessionId}/${blockId}/files/${fileId}/replace`,
+      `/exams/my-blocks/${sessionId}/${blockId}/files/${fileId}/replace${gq(groupId)}`,
       form,
       { timeout: 120000 },
     )
@@ -435,32 +448,39 @@ export const examsApi = {
     sessionId: string,
     blockId: string,
     body: { text: string; options?: number; points?: number },
+    groupId?: string | null,
   ) =>
     sendData<FileKeyParse>(
       'post',
-      `/exams/my-blocks/${sessionId}/${blockId}/file-test/key/parse`,
+      `/exams/my-blocks/${sessionId}/${blockId}/file-test/key/parse${gq(groupId)}`,
       body,
     ),
   async uploadTestFile(
     sessionId: string,
     blockId: string,
     file: File,
+    groupId?: string | null,
   ): Promise<{ file: FileTestFileInfo }> {
     const form = new FormData()
     form.append('file', file)
     const res = await http.post<ApiSuccess<{ file: FileTestFileInfo }>>(
-      `/exams/my-blocks/${sessionId}/${blockId}/files`,
+      `/exams/my-blocks/${sessionId}/${blockId}/files${gq(groupId)}`,
       form,
       { timeout: 120000 },
     )
     return res.data.data
   },
   /** Fayl token talab qiladi (<img src>/pdfjs bevosita ocholmaydi): blob sifatida olinadi */
-  async fetchTestFile(sessionId: string, blockId: string, fileId: string): Promise<Blob> {
-    const res = await http.get<Blob>(`/exams/my-blocks/${sessionId}/${blockId}/files/${fileId}`, {
-      responseType: 'blob',
-      timeout: 120000,
-    })
+  async fetchTestFile(
+    sessionId: string,
+    blockId: string,
+    fileId: string,
+    groupId?: string | null,
+  ): Promise<Blob> {
+    const res = await http.get<Blob>(
+      `/exams/my-blocks/${sessionId}/${blockId}/files/${fileId}${gq(groupId)}`,
+      { responseType: 'blob', timeout: 120000 },
+    )
     return res.data
   },
   // ---- Daraja bo'yicha tasodifiy tanlash (E8) ----

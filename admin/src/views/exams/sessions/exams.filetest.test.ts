@@ -104,10 +104,10 @@ const PreviewStub = defineComponent({
     h('div', { 'data-testid': 'file-preview-stub' }, `${p.kind}:${p.files.length}`),
 })
 
-function mountEditor(v: FileTestView = view()) {
+function mountEditor(v: FileTestView = view(), groupId: string | null = null) {
   api.fileTest.mockResolvedValue(v)
   const w = mount(FileTestEditor, {
-    props: { sessionId: 's1', blockId: 'b1' },
+    props: { sessionId: 's1', blockId: 'b1', groupId },
     global: { plugins: [i18n], stubs: { FilePreview: PreviewStub } },
     attachTo: document.body,
   })
@@ -118,6 +118,43 @@ function mountEditor(v: FileTestView = view()) {
 beforeEach(() => {
   for (const f of Object.values(api)) f.mockReset()
   for (const t of [...useToast().toasts]) useToast().dismiss(t.id)
+})
+
+describe('FileTestEditor: guruh (groupId) hamma chaqiruvga uzatiladi', () => {
+  it('yuklash va saqlash groupId bilan; guruhsizda groupId yo`q', async () => {
+    mountEditor(view(), 'g2')
+    await flushPromises()
+    expect(api.fileTest).toHaveBeenCalledWith('s1', 'b1', 'g2')
+    expect($('delivery-shared-note')).toBeTruthy()
+    await type($('key-points-1'), '3', 'change')
+    api.saveFileTest.mockResolvedValue(view())
+    await click('filetest-save')
+    expect(api.saveFileTest.mock.calls[0]![3]).toBe('g2')
+    mounted.pop()!.unmount()
+    document.body.innerHTML = ''
+    api.fileTest.mockClear()
+    mountEditor(view(), null)
+    await flushPromises()
+    expect(api.fileTest).toHaveBeenCalledWith('s1', 'b1', null)
+    expect($('delivery-shared-note')).toBeNull()
+  })
+
+  it('fayl yuklash va kalit tahlili groupId bilan', async () => {
+    mountEditor(view({ variants: [{ letter: 'A', kind: 'pdf', files: [], key: [] }] }), 'g1')
+    await flushPromises()
+    api.uploadTestFile.mockResolvedValue({ file: file('f9') })
+    const input = $$('input[type="file"]')[0]!
+    Object.defineProperty(input, 'files', {
+      value: [new File(['x'], 'a.pdf', { type: 'application/pdf' })],
+    })
+    input.dispatchEvent(new Event('change', { bubbles: true }))
+    await flushPromises()
+    expect(api.uploadTestFile.mock.calls[0]![3]).toBe('g1')
+    api.parseFileKey.mockResolvedValueOnce({ items: [], errors: ['xato'], warnings: [] })
+    await type($('key-paste-text'), '1-A')
+    await click('key-paste-apply')
+    expect(api.parseFileKey.mock.calls[0]![3]).toBe('g1')
+  })
 })
 
 describe('FileTestEditor: variantlar, fayl, kalit', () => {
@@ -213,11 +250,16 @@ describe('FileTestEditor: variantlar, fayl, kalit', () => {
     })
     await type($('key-paste-text'), '1-C 2-B,D 4-25')
     await click('key-paste-apply')
-    expect(api.parseFileKey).toHaveBeenLastCalledWith('s1', 'b1', {
-      text: '1-C 2-B,D 4-25',
-      options: 4,
-      points: 1,
-    })
+    expect(api.parseFileKey).toHaveBeenLastCalledWith(
+      's1',
+      'b1',
+      {
+        text: '1-C 2-B,D 4-25',
+        options: 4,
+        points: 1,
+      },
+      null,
+    )
     expect($('key-paste-warnings').textContent).toContain('3')
     // raqamlar 1..N ga tartiblanadi
     expect($$('[data-testid^="key-row-"]').length).toBe(3)
@@ -241,7 +283,7 @@ describe('FileTestEditor: variantlar, fayl, kalit', () => {
     })
     input.dispatchEvent(new Event('change', { bubbles: true }))
     await flushPromises()
-    expect(api.uploadTestFile).toHaveBeenCalledWith('s1', 'b1', expect.any(File))
+    expect(api.uploadTestFile).toHaveBeenCalledWith('s1', 'b1', expect.any(File), null)
     expect($('file-item-0').textContent).toContain('PDF')
     // rasm rejimi: bir nechta rasm, tartib
     await click('file-kind-image')
@@ -557,7 +599,7 @@ describe('FileTestEditor: yetkazish (ekranda/qog`ozda), muddati tugagan fayl', (
     })
     input.dispatchEvent(new Event('change', { bubbles: true }))
     await flushPromises()
-    expect(api.replaceTestFile).toHaveBeenCalledWith('s1', 'b1', 'f1', expect.any(File))
+    expect(api.replaceTestFile).toHaveBeenCalledWith('s1', 'b1', 'f1', expect.any(File), null)
     expect($('file-expired-0')).toBeNull()
     expect($('key-row-2')).toBeTruthy()
     mounted.pop()!.unmount()

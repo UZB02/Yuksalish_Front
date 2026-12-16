@@ -9,15 +9,20 @@ import { groupIsFull, groupQuestionLabel } from '@/utils/examGroups'
  * Fan bloki guruhlari kartochkalari: nom, o'qituvchi, o'quvchilar soni, savollar soni (teng bo'lsa `N/maqsad`) va holat.
  * Kartochka tanlanadi; "Guruh qo'shish" tugmasi (ruxsat bo'lsa) va tahrirlash tugmasi (guruhni tahrirlay oladiganga).
  */
-defineProps<{
+const props = defineProps<{
   groups: BlockGroup[]
   selectedId: string | null
   equal: boolean
   target: number
   canAdd: boolean
+  /** Fayl + kalit rejimi: guruh bo'yicha umumiy ball va to'liqlik (kalit xulosasidan) */
+  points?: Record<string, { points: number; complete: boolean }>
 }>()
 const emit = defineEmits<{ select: [id: string]; add: []; edit: [id: string] }>()
 const { t } = useI18n()
+/** "Yetarli": fayl rejimida kalit to'liqligi, bankda savollar soni */
+const isFull = (g: BlockGroup) =>
+  props.points ? !!props.points[g.id]?.complete : groupIsFull(g, props.equal, props.target)
 </script>
 
 <template>
@@ -37,9 +42,9 @@ const { t } = useI18n()
       >
         <span class="flex items-center justify-between gap-2 pr-8">
           <span class="min-w-0 truncate font-semibold text-fg">{{ g.name }}</span>
-          <BaseBadge :tone="groupIsFull(g, equal, target) ? 'success' : 'warning'">
-            <Check v-if="groupIsFull(g, equal, target)" class="h-3 w-3" aria-hidden="true" />
-            {{ t(groupIsFull(g, equal, target) ? 'examBlocks.groups.full' : 'examBlocks.groups.collecting') }}
+          <BaseBadge :tone="isFull(g) ? 'success' : 'warning'">
+            <Check v-if="isFull(g)" class="h-3 w-3" aria-hidden="true" />
+            {{ t(isFull(g) ? 'examBlocks.groups.full' : 'examBlocks.groups.collecting') }}
           </BaseBadge>
         </span>
         <span class="mt-0.5 block truncate text-sm text-fg-muted" data-testid="group-teacher">
@@ -53,11 +58,14 @@ const { t } = useI18n()
           </span>
           <span
             class="inline-flex items-center gap-1"
-            :class="groupIsFull(g, equal, target) ? 'text-success' : 'text-warning'"
+            :class="isFull(g) ? 'text-success' : 'text-warning'"
             data-testid="group-questions"
           >
             <FileText class="h-3.5 w-3.5" aria-hidden="true" />
             {{ groupQuestionLabel(g, equal, target) }} {{ t('examBlocks.myBlock.questionsUnit') }}
+            <template v-if="points?.[g.id]"
+              >· {{ points[g.id]!.points }} {{ t('examBlocks.groups.pointsUnit') }}</template
+            >
           </span>
         </span>
       </button>

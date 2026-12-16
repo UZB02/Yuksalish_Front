@@ -12,6 +12,7 @@ import { errorMessage } from '@/utils/errors'
 const props = defineProps<{
   sessionId: string
   blockId: string
+  groupId?: string | null
   kind: 'pdf' | 'image'
   files: FileTestFileInfo[]
 }>()
@@ -75,14 +76,24 @@ async function load() {
   error.value = ''
   try {
     if (props.kind === 'pdf') {
-      const blob = await examsApi.fetchTestFile(props.sessionId, props.blockId, props.files[0]!.id)
+      const blob = await examsApi.fetchTestFile(
+        props.sessionId,
+        props.blockId,
+        props.files[0]!.id,
+        props.groupId,
+      )
       if (my !== seq) return
       status.value = 'ready'
       await renderPdf(blob, my)
     } else {
       const out: string[] = []
       for (const f of props.files) {
-        const blob = await examsApi.fetchTestFile(props.sessionId, props.blockId, f.id)
+        const blob = await examsApi.fetchTestFile(
+          props.sessionId,
+          props.blockId,
+          f.id,
+          props.groupId,
+        )
         out.push(URL.createObjectURL(blob))
       }
       if (my !== seq) {

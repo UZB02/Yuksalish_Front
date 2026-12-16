@@ -402,28 +402,27 @@ async function setReady(blockId: string, ready: boolean) {
           class="space-y-3 rounded-lg border border-border p-3"
           :data-testid="`block-groups-${i}`"
         >
-          <div :class="isFileBlock(i) ? 'opacity-60' : ''">
+          <div>
             <BaseSwitch
               :model-value="!!b.groupsEnabled"
-              :disabled="isFileBlock(i) || groupBusy[i]"
+              :disabled="groupBusy[i]"
               :label="t('examBlocks.groups.enable')"
               :data-testid="`block-groups-enabled-${i}`"
               @update:model-value="setGroupSetting(i, 'groupsEnabled', $event)"
             />
             <p class="mt-1 text-xs text-fg-muted">
               {{
-                isFileBlock(i)
-                  ? t('examBlocks.groups.fileOff')
-                  : b.groupsEnabled
-                    ? t('examBlocks.groups.enableHint')
-                    : t('examBlocks.groups.disabledHint')
+                b.groupsEnabled
+                  ? t(
+                      isFileBlock(i)
+                        ? 'examBlocks.groups.fileOnHint'
+                        : 'examBlocks.groups.enableHint',
+                    )
+                  : t('examBlocks.groups.disabledHint')
               }}
             </p>
           </div>
-          <div
-            v-if="b.groupsEnabled && !isFileBlock(i)"
-            class="ml-2 space-y-2 border-l-2 border-border pl-4 sm:ml-6"
-          >
+          <div v-if="b.groupsEnabled" class="ml-2 space-y-2 border-l-2 border-border pl-4 sm:ml-6">
             <BaseSwitch
               :model-value="equalOf(b)"
               :disabled="groupBusy[i]"
@@ -433,9 +432,15 @@ async function setReady(blockId: string, ready: boolean) {
             />
             <p class="text-xs text-fg-muted">
               {{
-                equalOf(b)
-                  ? t('examBlocks.groups.equalOnHint', { n: b.targetCount })
-                  : t('examBlocks.groups.equalOffHint')
+                isFileBlock(i)
+                  ? t(
+                      equalOf(b)
+                        ? 'examBlocks.groups.fileEqualOnHint'
+                        : 'examBlocks.groups.equalOffHint',
+                    )
+                  : equalOf(b)
+                    ? t('examBlocks.groups.equalOnHint', { n: b.targetCount })
+                    : t('examBlocks.groups.equalOffHint')
               }}
             </p>
             <p
