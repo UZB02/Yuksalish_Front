@@ -423,6 +423,9 @@ async function setReady(blockId: string, ready: boolean) {
             </p>
           </div>
           <div v-if="b.groupsEnabled" class="ml-2 space-y-2 border-l-2 border-border pl-4 sm:ml-6">
+            <p class="text-xs text-fg-muted" :data-testid="`block-groups-method-${i}`">
+              {{ t('examBlocks.groups.methodHint') }}
+            </p>
             <BaseSwitch
               :model-value="equalOf(b)"
               :disabled="groupBusy[i]"

@@ -364,6 +364,30 @@ describe('fayl + kalit: ko`rsatkich va javob varaqasi', () => {
     expect(w.find('[data-testid="file-exam"]').exists()).toBe(true)
   })
 
+  it('aralash guruh usullari: 1-blok o`quvchisi bank guruhida (savollar, fayl yo`q), 2-blok fayl guruhida; fayl faqat o`z blokiga bog`lanadi', async () => {
+    const bankInF1: ClientQuestion = { ...bankQ, id: 'l2', blockId: 'F1' }
+    const fileInB2: ClientQuestion = { ...fq(1, 'single'), id: 'fk:B2:A:1', blockId: 'B2' }
+    const { s } = await started(
+      view({
+        timingMode: 'common',
+        block: null,
+        questions: [bankInF1, fileInB2],
+        files: [{ ...pdfFile, blockId: 'B2' }],
+      }),
+    )
+    const w = mountWith(s)
+    await flushPromises()
+    expect(w.find('[data-testid="file-exam"]').exists()).toBe(false)
+    expect(w.get('[data-testid="question"]').text()).toContain('Lang 1')
+    s.goto(1)
+    await flushPromises()
+    expect(w.find('[data-testid="file-exam"]').exists()).toBe(true)
+    expect(w.findAll('[data-testid^="sheet-row-"]')).toHaveLength(1)
+    s.goto(0)
+    await flushPromises()
+    expect(w.find('[data-testid="file-exam"]').exists()).toBe(false)
+  })
+
   it('eski imtihon (files yo`q): oddiy savol ko`rinishi o`zgarmagan', async () => {
     const { s } = await started(
       view({

@@ -93,3 +93,19 @@ describe('guruh marshrutlari: my-blocks va sessions/:id/blocks', () => {
     expect(getData).toHaveBeenLastCalledWith('/exams/my-blocks/s/b/groups/suggest-previous')
   })
 })
+
+describe('setGroupContent: guruh usulini almashtirish', () => {
+  it('my va session yo`llari; body content+from', async () => {
+    await examsApi.setGroupContent('my', 's', 'b', 'g1', { content: 'file', from: 'bank' })
+    expect(sendData).toHaveBeenLastCalledWith('patch', '/exams/my-blocks/s/b/groups/g1/content', {
+      content: 'file',
+      from: 'bank',
+    })
+    await examsApi.setGroupContent('session', 's', 'b', 'g1', { content: 'bank', from: 'file' })
+    expect(sendData).toHaveBeenLastCalledWith(
+      'patch',
+      '/exams/sessions/s/blocks/b/groups/g1/content',
+      { content: 'bank', from: 'file' },
+    )
+  })
+})

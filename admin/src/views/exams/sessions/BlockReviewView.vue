@@ -49,6 +49,8 @@ const draft = computed(() => session.value?.status === 'draft')
 const editable = computed(() => draft.value && !!session.value?.canEdit)
 /** "Fayl + kalit" bloki: savollar o'rniga fayl testi (variantlar, fayl va kalit) ko'riladi/tahrirlanadi */
 const isFile = computed(() => block.value?.content === 'file')
+/** Fayl bloki standartida ham ayrim guruhlar bank usulida bo'lishi mumkin */
+const hasBankGroup = computed(() => !!block.value?.groups?.some((g) => g.content === 'bank'))
 const rows = computed(() => list.value?.questions ?? [])
 
 /** To'liq savollarni (javob kaliti bilan) cheklangan parallellikda yuklaydi */
@@ -256,7 +258,7 @@ const stateTone = {
     </div>
 
     <ul
-      v-if="block.groupsEnabled && !isFile && block.groups?.length"
+      v-if="block.groupsEnabled && block.groups?.length && (!isFile || hasBankGroup)"
       class="flex flex-wrap gap-2 text-sm"
       data-testid="review-groups"
     >
@@ -269,12 +271,17 @@ const stateTone = {
         <span class="text-fg-muted">{{ g.teacherName ?? t('examBlocks.groups.noTeacher') }}</span>
         <span class="text-xs text-fg-muted">
           {{ t('examBlocks.groups.studentsN', { n: g.memberCount }) }} ·
-          {{
-            block.groupsEqual !== false
-              ? `${g.questionCount}/${block.targetCount}`
-              : g.questionCount
-          }}
-          {{ t('examBlocks.myBlock.questionsUnit') }}
+          <template v-if="(g.content ?? block.content) === 'file'">{{
+            t('examBlocks.groups.methodFileFull')
+          }}</template>
+          <template v-else>
+            {{
+              block.groupsEqual !== false
+                ? `${g.questionCount}/${block.targetCount}`
+                : g.questionCount
+            }}
+            {{ t('examBlocks.myBlock.questionsUnit') }}
+          </template>
         </span>
       </li>
     </ul>

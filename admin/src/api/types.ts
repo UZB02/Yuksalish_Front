@@ -2074,6 +2074,8 @@ export interface ExamBlock {
     teacherName: string | null
     memberCount: number
     questionCount: number
+    content?: ExamBlockContent
+    ownContent?: ExamBlockContent | null
   }[]
   /** Tasodifiy tanlash qoidalari (har o'quvchiga boshqacha) */
   contribRules?: {
@@ -2400,6 +2402,10 @@ export interface BlockGroup {
   /** Guruh hozirgi foydalanuvchiniki */
   mine: boolean
   canEdit: boolean
+  /** Guruhning samarali usuli (eski serverda yo'q = blok usuli) */
+  content?: ExamBlockContent
+  /** Guruhning o'z usuli; null = blok standartiga ergashadi */
+  ownContent?: ExamBlockContent | null
 }
 export interface BlockGroupParticipant {
   key: string
@@ -2562,6 +2568,8 @@ export interface FileTestGroupSummary {
   teacherId: string | null
   mine: boolean
   canEdit: boolean
+  content?: ExamBlockContent
+  ownContent?: ExamBlockContent | null
   delivery: FileDelivery
   variants: {
     letter: FileTestVariant['letter']
@@ -2591,6 +2599,9 @@ export interface FileTestView {
   groupsEqual?: boolean
   /** Ko'rilayotgan guruh (guruhli blokda); guruhsiz blokda null */
   groupId?: string | null
+  /** Tanlangan guruhning samarali / o'z usuli */
+  groupContent?: ExamBlockContent
+  groupOwnContent?: ExamBlockContent | null
   /** Guruhli blokda barcha guruhlar xulosasi (groupId siz GET da variants bo'sh) */
   groups?: FileTestGroupSummary[]
 }

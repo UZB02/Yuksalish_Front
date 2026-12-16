@@ -118,9 +118,12 @@ const fileInfo = computed(() => {
   return m
 })
 /** Teng rejimda guruhlar savollar soni yoki umumiy ball bo'yicha farq qiladi (ochishda server tekshiradi) */
+const fileOverviewFiles = computed(() =>
+  fileOverview.value.filter((g) => groupMode(g.id) === 'file'),
+)
 const fileUnequal = computed(() => {
-  if (!isFile.value || !groupsEqual.value || fileOverview.value.length < 2) return false
-  const [f, ...rest] = fileOverview.value
+  if (!grouped.value || !groupsEqual.value || fileOverviewFiles.value.length < 2) return false
+  const [f, ...rest] = fileOverviewFiles.value
   return rest.some(
     (g) =>
       g.questions !== f!.questions ||
@@ -130,6 +133,14 @@ const fileUnequal = computed(() => {
 const groupTab = ref<'q' | 'm'>(route.query.tab === 'm' ? 'm' : 'q')
 const selectedGroupId = ref<string | null>(null)
 const groupList = computed<BlockGroup[]>(() => groupsView.value?.groups ?? [])
+/** Blok usuli: guruhli blokda "standart usul" (o'z usuli tanlanmagan guruhlar uchun) */
+const blockMode = computed<'bank' | 'file'>(() =>
+  data.value?.block.content === 'file' ? 'file' : 'bank',
+)
+/** Guruhning samarali usuli (eski serverda `content` yo'q = blok usuli) */
+function groupMode(id: string): 'bank' | 'file' {
+  return groupList.value.find((g) => g.id === id)?.content ?? blockMode.value
+}
 const selGroup = computed(() => groupList.value.find((g) => g.id === selectedGroupId.value) ?? null)
 const groupsEqual = computed(() => data.value?.block.groupsEqual !== false)
 async function loadGroups() {
@@ -138,13 +149,13 @@ async function loadGroups() {
     fileOverview.value = []
     return
   }
-  if (isFile.value) {
+  groupsView.value = await examsApi.blockGroups('my', sessionId.value, blockId.value)
+  const list = groupsView.value.groups
+  if (list.some((g) => (g.content ?? blockMode.value) === 'file')) {
     // groupId siz GET: faqat xulosa (savollar soni, ball, to'liqlik)
     fileOverview.value =
       (await examsApi.fileTest(sessionId.value, blockId.value).catch(() => null))?.groups ?? []
   } else fileOverview.value = []
-  groupsView.value = await examsApi.blockGroups('my', sessionId.value, blockId.value)
-  const list = groupsView.value.groups
   if (!list.some((g) => g.id === selectedGroupId.value)) {
     const wanted = String(route.query.group ?? '')
     selectedGroupId.value =
@@ -383,12 +394,16 @@ const isComposer = computed(() => data.value?.role === 'composer')
 /** "Tayyor" belgisi: o'qituvchi muddatgacha qaytara oladi; tuzuvchi qo'ygan belgini faqat tuzuvchi qaytaradi */
 const isReady = computed(() => data.value?.block.status === 'ready')
 /** "Fayl + kalit" bloki (§22): savollar banki o'rniga fayl testi tahrirlanadi */
-const isFile = computed(() => data.value?.block.content === 'file')
+const isFile = computed(() =>
+  grouped.value && selGroup.value
+    ? groupMode(selGroup.value.id) === 'file'
+    : blockMode.value === 'file',
+)
 /** Usulni almashtirish (savollar banki <-> fayl+kalit): tahrir ochiq bo'lganda; boshqa usul mazmuni o'chmaydi */
 async function switchMode(to: 'bank' | 'file') {
   const d = data.value
   if (!d || busy.value) return
-  const from = d.block.content === 'file' ? 'file' : 'bank'
+  const from = blockMode.value
   if (to === from) return
   if (d.block.hasBank || d.block.hasFile || d.block.count > 0) {
     const ok = await confirm({
@@ -411,6 +426,39 @@ async function switchMode(to: 'bank' | 'file') {
   }
 }
 const fileEditor = ref<InstanceType<typeof FileTestEditor> | null>(null)
+/** Guruh usulini almashtirish (tuzuvchi: hamma guruh; o'qituvchi: o'z guruhi). Boshqa usul mazmuni o'chmaydi */
+async function switchGroupContent(id: string) {
+  const g = groupList.value.find((x) => x.id === id)
+  if (!g || busy.value) return
+  const from = groupMode(id)
+  const to = from === 'file' ? 'bank' : 'file'
+  const dirty = id === selectedGroupId.value && isFile.value && !!fileEditor.value?.dirty
+  const ok = await confirm({
+    title: t('examBlocks.groups.switchTitle'),
+    message:
+      (dirty ? t('examBlocks.groups.switchDirty') : '') +
+      t(to === 'file' ? 'examBlocks.groups.switchToFile' : 'examBlocks.groups.switchToBank', {
+        name: g.name,
+      }),
+    confirmText: t('fileTest.switchConfirm'),
+  })
+  if (!ok) return
+  busy.value = true
+  try {
+    groupsView.value = await examsApi.setGroupContent('my', sessionId.value, blockId.value, id, {
+      content: to,
+      from,
+    })
+    toast.success(t('examBlocks.groups.switched'))
+    await load()
+  } catch (e) {
+    toast.error(detailedErrorMessage(e, t))
+    // 409 (usul boshqa joyda o'zgargan) va boshqalar: holatni qayta yuklaymiz
+    await load()
+  } finally {
+    busy.value = false
+  }
+}
 async function toggleReady() {
   if (!data.value) return
   busy.value = true
@@ -490,10 +538,15 @@ const bankWarnings = computed<Warn[]>(() => {
   const { targetCount } = d.block
   const count = listCount.value
   if (grouped.value) {
-    if (groupsEqual.value && count < targetCount)
+    // Faqat bank usulidagi guruhlar: tanlangani qisqa bo'lsa o'shani, aks holda birinchi qisqasini ko'rsatadi
+    const short = groupList.value.filter(
+      (g) => groupMode(g.id) !== 'file' && g.questionCount < targetCount,
+    )
+    const shown = short.find((g) => g.id === selectedGroupId.value) ?? short[0]
+    if (groupsEqual.value && shown)
       w.push({
         tone: 'warn',
-        text: t('examBlocks.myBlock.warnShort', { n: count, target: targetCount }),
+        text: t('examBlocks.myBlock.warnShort', { n: shown.questionCount, target: targetCount }),
       })
     if ((groupsView.value?.ungrouped ?? 0) > 0)
       w.push({
@@ -522,14 +575,20 @@ const fileGroupWarnings = computed<Warn[]>(() => {
   if (!grouped.value) return []
   const w: Warn[] = []
   if (fileUnequal.value) w.push({ tone: 'bad', text: t('examBlocks.groups.fileUnequal') })
-  const bad = fileOverview.value.filter((g) => !g.complete).map((g) => g.name)
+  const bad = fileOverviewFiles.value.filter((g) => !g.complete).map((g) => g.name)
   if (bad.length)
     w.push({ tone: 'warn', text: t('examBlocks.groups.fileNoKey'), sub: bad.join(', ') })
   return w
 })
 const warnings = computed<Warn[]>(() => {
   if (!canEdit.value) return []
-  return isFile.value ? [...fileWarnings.value, ...fileGroupWarnings.value] : bankWarnings.value
+  if (grouped.value)
+    return [
+      ...(isFile.value ? fileWarnings.value : []),
+      ...fileGroupWarnings.value,
+      ...(groupList.value.some((g) => groupMode(g.id) !== 'file') ? bankWarnings.value : []),
+    ]
+  return isFile.value ? fileWarnings.value : bankWarnings.value
 })
 const readyLabel = computed(() =>
   isComposer.value
@@ -654,21 +713,26 @@ onMounted(() => void loadTopics().catch(() => undefined))
           v-if="!data.block.locked"
           class="order-last inline-flex w-full rounded-lg border border-border bg-surface-muted p-0.5 md:order-none md:w-auto"
           role="radiogroup"
-          :aria-label="t('fileTest.modeTitle')"
+          :aria-label="grouped ? t('examBlocks.groups.defaultModeLabel') : t('fileTest.modeTitle')"
+          :title="grouped ? t('examBlocks.groups.defaultModeHint') : undefined"
           data-testid="myblock-mode"
         >
+          <span
+            v-if="grouped"
+            class="hidden items-center px-2 text-xs text-fg-muted md:inline-flex"
+            data-testid="myblock-mode-default"
+            >{{ t('examBlocks.groups.defaultModeLabel') }}</span
+          >
           <button
             v-for="m in ['bank', 'file'] as const"
             :key="m"
             type="button"
             role="radio"
-            :aria-checked="(isFile ? 'file' : 'bank') === m"
+            :aria-checked="blockMode === m"
             :disabled="busy"
             class="inline-flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-medium disabled:opacity-60"
             :class="
-              (isFile ? 'file' : 'bank') === m
-                ? 'bg-surface text-fg shadow-sm'
-                : 'text-fg-muted hover:text-fg'
+              blockMode === m ? 'bg-surface text-fg shadow-sm' : 'text-fg-muted hover:text-fg'
             "
             :data-testid="`mode-${m}`"
             @click="switchMode(m)"
@@ -776,12 +840,14 @@ onMounted(() => void loadTopics().catch(() => undefined))
         :groups="groupList"
         :selected-id="selectedGroupId"
         :equal="groupsEqual"
-        :target="isFile ? 0 : data.block.targetCount"
-        :points="isFile ? fileInfo : undefined"
+        :target="data.block.targetCount"
+        :points="fileInfo"
         :can-add="canAddGroup"
+        :can-switch="!data.block.locked"
         @select="selectGroup"
         @add="groupModal = { mode: 'create' }"
         @edit="groupModal = { mode: 'edit', id: $event }"
+        @switch-content="switchGroupContent"
       />
       <p v-if="groupList.length === 0" class="text-sm text-fg-muted" data-testid="groups-empty">
         {{ t(canAddGroup ? 'examBlocks.groups.emptyCreate' : 'examBlocks.groups.emptyWait') }}

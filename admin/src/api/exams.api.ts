@@ -383,6 +383,19 @@ export const examsApi = {
       `${groupBase(scope, sessionId, blockId)}/groups/${groupId}`,
       body,
     ),
+  /** Guruh usulini almashtirish; `from` = guruhning hozirgi samarali usuli (mos kelmasa 409) */
+  setGroupContent: (
+    scope: GroupScope,
+    sessionId: string,
+    blockId: string,
+    groupId: string,
+    body: { content: ExamBlockContent; from: ExamBlockContent },
+  ) =>
+    sendData<BlockGroupsView>(
+      'patch',
+      `${groupBase(scope, sessionId, blockId)}/groups/${groupId}/content`,
+      body,
+    ),
   deleteBlockGroup: (scope: GroupScope, sessionId: string, blockId: string, groupId: string) =>
     deleteData<
       BlockGroupsView & { removed: boolean; removedQuestions: number; removedRules: number }

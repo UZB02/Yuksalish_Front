@@ -252,7 +252,7 @@ const hasBlocks = computed(() => realBlocks.value.length > 0)
 /** Guruhga bo'lingan bloklar: guruhsiz o'quvchilarni bir bosishda guruhga qo'yish uchun */
 const groupBlocks = computed(() =>
   realBlocks.value
-    .filter((b) => b.groupsEnabled && b.content !== 'file')
+    .filter((b) => b.groupsEnabled)
     .map((b) => ({ id: b.id, title: b.subjectName ?? b.title })),
 )
 const flow = computed(() => (s.value && hasBlocks.value ? examFlow(s.value) : null))
