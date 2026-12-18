@@ -1,35 +1,14 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useStore } from '../inject'
+import { fmtDateTime as fmt, initialsOf } from '../lib/format'
 import Icon from './Icon.vue'
 import ScreenShell from './ScreenShell.vue'
 
 const store = useStore()
 const p = computed(() => store.state.pending)
 
-/** Toshkent vaqti: "25.11.2026 09:00" */
-function fmt(iso: string): string {
-  const d = new Date(iso)
-  const parts = new Intl.DateTimeFormat('en-GB', {
-    timeZone: 'Asia/Tashkent',
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: false,
-  }).formatToParts(d)
-  const g = (t: string) => parts.find((x) => x.type === t)?.value ?? ''
-  return `${g('day')}.${g('month')}.${g('year')} ${g('hour')}:${g('minute')}`
-}
-const initials = computed(() =>
-  (p.value?.participant.fullName ?? '')
-    .split(' ')
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => w[0]!.toUpperCase())
-    .join(''),
-)
+const initials = computed(() => initialsOf(p.value?.participant.fullName))
 const blocked = computed(() => p.value?.exam.phase === 'ended')
 const waiting = computed(() => p.value?.exam.phase === 'upcoming')
 </script>

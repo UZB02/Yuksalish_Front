@@ -611,7 +611,31 @@ describe('telefon tuzatishlari: pastki qator, yorliqlar, xarita paneli, o`nlik v
     expect(w.get('[data-testid="result-score"]').text()).toContain('6,75')
     expect(w.get('[data-testid="result-score"]').text()).toContain('10,4')
     expect(w.get('[data-testid="result-score"]').text()).not.toContain('.')
-    expect(w.text()).not.toMatch(/\d\.\d/)
+    const time = w.get('[data-testid="result-time"]').text() // sana nuqtali: 01.12.2026
+    expect(w.text().replace(time, '')).not.toMatch(/\d\.\d/)
+  })
+
+  it('natija: tepada o`quvchi ismi, sinfi, imtihon nomi va topshirilgan vaqt; Chiqishdan keyin ism qolmaydi', async () => {
+    const { s } = await started('common')
+    s.state.result = result()
+    const w = mountWith(s as never, ResultScreen)
+    expect(w.get('[data-testid="result-name"]').text()).toBe('Aliyev Bobur')
+    expect(w.get('[data-testid="result-exam"]').text()).toBe('7-A · DTM sinov')
+    expect(w.get('[data-testid="result-time"]').text()).toContain('01.12.2026 15:00') // Toshkent vaqti
+    expect(w.get('[data-testid="result-who"]').text()).toContain('AB')
+    await w.get('[data-testid="leave"]').trigger('click')
+    expect(s.state.join).toBeNull()
+    expect(storage.getItem('exam.info')).toBeNull()
+  })
+
+  it('natija: sinf bo`lmasa faqat imtihon nomi; natija ko`rsatilmasa ham ism ko`rinadi', async () => {
+    const { s } = await started('common')
+    s.state.join!.participant.className = null
+    s.state.result = result({ available: false, mode: 'after_publish', score: undefined })
+    const w = mountWith(s as never, ResultScreen)
+    expect(w.get('[data-testid="result-name"]').text()).toBe('Aliyev Bobur')
+    expect(w.get('[data-testid="result-exam"]').text()).toBe('DTM sinov')
+    expect(w.find('[data-testid="result-note"]').exists()).toBe(true)
   })
 })
 

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useStore } from '../inject'
+import { fmtDateTime, initialsOf } from '../lib/format'
 import type { Block, ClientQuestion, ReviewItem } from '../lib/types'
 import Icon from './Icon.vue'
 import RichBlocks from './RichBlocks.vue'
@@ -74,11 +75,54 @@ const rows = computed(() => {
   })
 })
 const hasBlocks = computed(() => !!r.value?.blocks?.length)
+
+/** O'quvchi: ism, sinf va imtihon nomi (kirishda kelgan; "Chiqish" bosilganda qurilmadan o'chadi) */
+const who = computed(() => {
+  const j = store.state.join
+  if (!j?.participant.fullName) return null
+  return {
+    name: j.participant.fullName,
+    className: j.participant.className,
+    exam: j.exam.title,
+    initials: initialsOf(j.participant.fullName),
+  }
+})
+const submittedAt = computed(() => (r.value?.submittedAt ? fmtDateTime(r.value.submittedAt) : ''))
 </script>
 
 <template>
   <div v-if="r" class="w-full space-y-6" data-testid="result">
     <ScreenShell>
+      <template v-if="who" #head>
+        <div
+          class="flex items-center gap-3 border-b border-line px-5 py-4 sm:gap-4 sm:px-8 lg:px-10"
+          data-testid="result-who"
+        >
+          <span
+            class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand text-base font-bold text-brand-fg sm:h-12 sm:w-12 sm:text-xl"
+            aria-hidden="true"
+            >{{ who.initials }}</span
+          >
+          <div class="min-w-0">
+            <p
+              class="break-words text-xl font-bold leading-tight sm:text-2xl"
+              data-testid="result-name"
+            >
+              {{ who.name }}
+            </p>
+            <p class="break-words text-fg-soft" data-testid="result-exam">
+              <template v-if="who.className">{{ who.className }} · </template>{{ who.exam }}
+            </p>
+          </div>
+          <p
+            v-if="submittedAt"
+            class="ml-auto hidden shrink-0 text-right text-sm text-fg-soft sm:block"
+            data-testid="result-time"
+          >
+            Topshirildi<br />{{ submittedAt }}
+          </p>
+        </div>
+      </template>
       <template #side>
         <div class="flex flex-col items-center gap-4 text-center">
           <div
