@@ -454,6 +454,61 @@ describe('Usta (ma`muriyat): Umumiy -> Fanlar va o`qituvchilar -> Vaqt', () => {
     expect(router.currentRoute.value.name).toBe('exam-session')
   })
 
+  it('qadam chiplari: oldinga faqat tekshiruvdan o`tib, xato qadamda to`xtaydi; orqaga erkin; ma`lumot saqlanadi', async () => {
+    const { w } = await mountView(SessionWizardView, '/exams/sessions/new', '/exams/sessions/new')
+    const chip = (i: number) => w.get(`[data-testid="wz-step-${i}"]`)
+    expect(chip(0).element.tagName).toBe('BUTTON')
+    expect(chip(0).attributes('aria-current')).toBe('step')
+    expect(chip(2).attributes('aria-current')).toBeUndefined()
+    // Umumiy to'ldirilmagan: Vaqt chipi o'tkazmaydi, xato ko'rsatiladi
+    await chip(2).trigger('click')
+    await flushPromises()
+    expect(w.find('[data-testid="step-basic"]').exists()).toBe(true)
+    expect(w.get('[data-testid="step-basic"]').text()).toContain('Nomni kiriting')
+    await w.get('[data-testid="wz-title"]').setValue('Chip sinov')
+    await w.get('[data-testid="wz-class-c1"] input').setValue(true)
+    // Fanlar qadami to'liq emas: Vaqtga o'tib ketmaydi, Fanlar qadamida xato bilan to'xtaydi
+    await chip(2).trigger('click')
+    await flushPromises()
+    expect(w.find('[data-testid="step-questions"]').exists()).toBe(true)
+    expect(w.find('[data-testid="err-sections"]').exists()).toBe(true)
+    expect(chip(1).attributes('aria-current')).toBe('step')
+    await w.get('[data-testid="block-subject-0"]').setValue('math')
+    await flushPromises()
+    await chip(2).trigger('click')
+    await flushPromises()
+    expect(w.find('[data-testid="step-time"]').exists()).toBe(true)
+    expect(api.createSession).not.toHaveBeenCalled()
+    // Orqaga: Umumiyga to'g'ridan-to'g'ri, kiritilgan ma'lumot joyida
+    await chip(0).trigger('click')
+    await flushPromises()
+    expect((w.get('[data-testid="wz-title"]').element as HTMLInputElement).value).toBe('Chip sinov')
+    await chip(1).trigger('click')
+    await flushPromises()
+    expect((w.get('[data-testid="block-subject-0"]').element as HTMLSelectElement).value).toBe(
+      'math',
+    )
+  })
+
+  it('tahrirlashda to`liq qoralama: chiplar bilan istalgan qadamga erkin o`tiladi', async () => {
+    api.getSession.mockResolvedValue(baseSession())
+    const { w } = await mountView(
+      SessionWizardView,
+      '/exams/sessions/e1/edit',
+      '/exams/sessions/:id/edit',
+    )
+    await flushPromises()
+    expect(w.find('[data-testid="step-time"]').exists()).toBe(true)
+    await w.get('[data-testid="wz-step-0"]').trigger('click')
+    await flushPromises()
+    expect(w.find('[data-testid="step-basic"]').exists()).toBe(true)
+    await w.get('[data-testid="wz-step-2"]').trigger('click')
+    await flushPromises()
+    expect(w.find('[data-testid="step-time"]').exists()).toBe(true)
+    expect(w.find('[data-testid="err-sections"]').exists()).toBe(false)
+    expect(api.updateSession).not.toHaveBeenCalled()
+  })
+
   it('sinflar o`zgarganda tegilmagan yangi fan uchun taklif qayta hisoblanadi', async () => {
     const { w } = await mountView(SessionWizardView, '/exams/sessions/new', '/exams/sessions/new')
     await w.get('[data-testid="wz-title"]').setValue('X')

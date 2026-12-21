@@ -581,6 +581,30 @@ function back() {
   if (step.value > 0) step.value--
 }
 
+/**
+ * Qadam chipi bosilganda: orqaga har doim mumkin; oldinga esa "Keyingi" orqali birma-bir o'tiladi
+ * (har qadam tekshiriladi, Vaqt qadamidan o'tishda qoralama saqlanadi). Xato bo'lgan qadamda to'xtaydi.
+ */
+const jumping = ref(false)
+async function goToStep(target: number) {
+  if (jumping.value || saving.value || target === step.value) return
+  if (target < step.value) {
+    clearErrors()
+    step.value = target
+    return
+  }
+  jumping.value = true
+  try {
+    while (step.value < target) {
+      const before = step.value
+      await next()
+      if (step.value === before) return
+    }
+  } finally {
+    jumping.value = false
+  }
+}
+
 async function doSaveTemplate() {
   if (!templateName.value.trim()) {
     errors.templateName = t('examSessions.errors.titleRequired')
@@ -686,20 +710,24 @@ const classNames = computed(() =>
 
   <template v-else>
     <ol class="mb-5 flex flex-wrap gap-2 text-sm" data-testid="wizard-steps">
-      <li
-        v-for="(s, i) in steps"
-        :key="s"
-        class="rounded-full px-3 py-1"
-        :class="
-          i === step
-            ? 'bg-primary-600 text-white'
-            : i < step
-              ? 'bg-primary-100 text-primary-700'
-              : 'bg-surface-muted text-fg-muted'
-        "
-        :aria-current="i === step ? 'step' : undefined"
-      >
-        {{ i + 1 }}. {{ t(`examSessions.wizard.steps.${s}`) }}
+      <li v-for="(s, i) in steps" :key="s">
+        <button
+          type="button"
+          class="rounded-full px-3 py-1 transition-colors disabled:cursor-not-allowed"
+          :class="
+            i === step
+              ? 'bg-primary-600 text-white'
+              : i < step
+                ? 'bg-primary-100 text-primary-700 hover:bg-primary-200'
+                : 'bg-surface-muted text-fg-muted hover:bg-primary-100 hover:text-primary-700'
+          "
+          :aria-current="i === step ? 'step' : undefined"
+          :disabled="saving || jumping"
+          :data-testid="`wz-step-${i}`"
+          @click="goToStep(i)"
+        >
+          {{ i + 1 }}. {{ t(`examSessions.wizard.steps.${s}`) }}
+        </button>
       </li>
     </ol>
 
