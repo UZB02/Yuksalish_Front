@@ -23,7 +23,13 @@ import FilePreview from './FilePreview.vue'
  * "Fayl + kalit" blokini tahrirlash (o'qituvchi yoki tuzuvchi): variantlar (A-D), har birida PDF yoki tartiblangan
  * rasmlar va javob kaliti. Fayl va kalit yonma-yon ko'rinadi. Kalitni tez kiritish: "1-C 2-A 3-25 4-B,D" matni yoki jadval.
  */
-const props = defineProps<{ sessionId: string; blockId: string; groupId?: string | null }>()
+const props = defineProps<{
+  sessionId: string
+  blockId: string
+  groupId?: string | null
+  /** Faqat ko'rish: yuklash, almashtirish, saqlash va tahrirlash yo'q (ko'rib chiqish sahifasi) */
+  readonly?: boolean
+}>()
 /** Sahifa sarlavhasidagi ogohlantirishlar ro'yxati uchun holat (yangi so'rov yo'q) */
 interface Warn {
   tone: 'warn' | 'bad'
@@ -61,7 +67,7 @@ const pasteMsg = ref<{ errors: string[]; warnings: string[] } | null>(null)
 const defaults = ref({ options: 4, points: 1 })
 const fileInput = ref<HTMLInputElement | null>(null)
 
-const locked = computed(() => !view.value || view.value.locked)
+const locked = computed(() => !view.value || view.value.locked || !!props.readonly)
 const current = computed(() => vars.value.find((v) => v.letter === active.value) ?? null)
 const clone = <T,>(x: T): T => JSON.parse(JSON.stringify(x)) as T
 
@@ -675,7 +681,7 @@ defineExpose({ save, dirty })
                     {{ t('fileTest.expired') }}
                   </span>
                   <label
-                    v-if="f.state === 'expired' && view?.role === 'composer'"
+                    v-if="f.state === 'expired' && view?.role === 'composer' && !readonly"
                     class="cursor-pointer rounded-lg border border-border bg-surface px-2 py-1 text-xs hover:bg-surface-muted"
                   >
                     {{ t('fileTest.replace') }}

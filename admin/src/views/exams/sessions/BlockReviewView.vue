@@ -4,7 +4,13 @@ import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { ArrowLeft, Check, Pencil, Plus, Trash2 } from 'lucide-vue-next'
 import { examsApi } from '@/api/exams.api'
-import type { BlockQuestionList, ExamBlock, ExamSession, Question } from '@/api/types'
+import type {
+  BlockGroupsView,
+  BlockQuestionList,
+  ExamBlock,
+  ExamSession,
+  Question,
+} from '@/api/types'
 import BlocksView from '@/components/exams/BlocksView.vue'
 import FileTestEditor from '@/components/exams/FileTestEditor.vue'
 import UngroupedAssign from '@/components/exams/groups/UngroupedAssign.vue'
@@ -49,9 +55,53 @@ const draft = computed(() => session.value?.status === 'draft')
 const editable = computed(() => draft.value && !!session.value?.canEdit)
 /** "Fayl + kalit" bloki: savollar o'rniga fayl testi (variantlar, fayl va kalit) ko'riladi/tahrirlanadi */
 const isFile = computed(() => block.value?.content === 'file')
-/** Fayl bloki standartida ham ayrim guruhlar bank usulida bo'lishi mumkin */
-const hasBankGroup = computed(() => !!block.value?.groups?.some((g) => g.content === 'bank'))
 const rows = computed(() => list.value?.questions ?? [])
+
+/** Guruhli blok: chiplar, tanlangan guruh va uning tabi (faqat o'qish) */
+const groupsView = ref<BlockGroupsView | null>(null)
+const selectedGroupId = ref<string | null>(null)
+const groupTab = ref<'students' | 'content'>('content')
+const showGrouped = computed(() => !!block.value?.groupsEnabled && !!block.value.groups?.length)
+const selGroup = computed(
+  () => block.value?.groups?.find((g) => g.id === selectedGroupId.value) ?? null,
+)
+const selMethod = computed(() => selGroup.value?.content ?? block.value?.content ?? 'bank')
+const selMembers = computed(() => {
+  const keys = new Set(
+    groupsView.value?.groups.find((g) => g.id === selectedGroupId.value)?.memberKeys ?? [],
+  )
+  return (groupsView.value?.participants ?? []).filter((p) => keys.has(p.key))
+})
+const showFile = computed(() =>
+  showGrouped.value ? groupTab.value === 'content' && selMethod.value === 'file' : isFile.value,
+)
+const showStudents = computed(() => showGrouped.value && groupTab.value === 'students')
+const showBank = computed(() => !showFile.value && !showStudents.value)
+/** Umumiy (groupId yo'q) savollar har guruhda ko'rinadi, guruhniki faqat o'z guruhida */
+const shownRows = computed(() =>
+  showGrouped.value
+    ? rows.value.filter((r) => !r.groupId || r.groupId === selectedGroupId.value)
+    : rows.value,
+)
+const shownRules = computed(() =>
+  showGrouped.value
+    ? (list.value?.rules ?? []).filter((r) => !r.groupId || r.groupId === selectedGroupId.value)
+    : (list.value?.rules ?? []),
+)
+
+async function loadGroups() {
+  const b = session.value?.blocks?.find((x) => x.id === blockId.value && !x.legacy)
+  groupsView.value = null
+  if (b?.groupsEnabled && b.groups?.length) {
+    try {
+      groupsView.value = await examsApi.blockGroups('session', sessionId.value, blockId.value)
+    } catch {
+      groupsView.value = null
+    }
+  }
+  if (!b?.groups?.some((g) => g.id === selectedGroupId.value))
+    selectedGroupId.value = b?.groups?.[0]?.id ?? null
+}
 
 /** To'liq savollarni (javob kaliti bilan) cheklangan parallellikda yuklaydi */
 async function loadQuestions(ids: string[]) {
@@ -82,6 +132,7 @@ async function load() {
     ])
     session.value = s
     list.value = l
+    await loadGroups()
     await loadQuestions(l.questions.filter((q) => !q.missing).map((q) => q.id))
   } catch (e) {
     session.value = null
@@ -99,6 +150,7 @@ async function reloadState() {
   ])
   session.value = s
   list.value = l
+  await loadGroups()
   await loadQuestions(l.questions.filter((q) => !q.missing).map((q) => q.id))
 }
 
@@ -257,15 +309,27 @@ const stateTone = {
       </div>
     </div>
 
-    <ul
-      v-if="block.groupsEnabled && block.groups?.length && (!isFile || hasBankGroup)"
+    <div
+      v-if="showGrouped"
       class="flex flex-wrap gap-2 text-sm"
+      role="tablist"
+      :aria-label="t('examBlocks.groups.countN', { n: block.groups!.length })"
       data-testid="review-groups"
     >
-      <li
+      <button
         v-for="g in block.groups"
         :key="g.id"
-        class="card flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2"
+        type="button"
+        role="tab"
+        :aria-selected="g.id === selectedGroupId"
+        class="card flex min-w-0 max-w-full flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2 text-left transition-colors"
+        :class="
+          g.id === selectedGroupId
+            ? 'border-primary-600 bg-primary-50 dark:bg-primary-900/40'
+            : 'hover:bg-surface-muted'
+        "
+        :data-testid="`review-group-${g.id}`"
+        @click="selectedGroupId = g.id"
       >
         <span class="font-medium text-fg">{{ g.name }}</span>
         <span class="text-fg-muted">{{ g.teacherName ?? t('examBlocks.groups.noTeacher') }}</span>
@@ -283,8 +347,40 @@ const stateTone = {
             {{ t('examBlocks.myBlock.questionsUnit') }}
           </template>
         </span>
-      </li>
-    </ul>
+      </button>
+    </div>
+    <div
+      v-if="showGrouped && selGroup"
+      class="flex gap-1 overflow-x-auto border-b border-border"
+      role="tablist"
+      data-testid="review-group-tabs"
+    >
+      <button
+        v-for="k in ['students', 'content'] as const"
+        :key="k"
+        type="button"
+        role="tab"
+        :aria-selected="groupTab === k"
+        class="-mb-px whitespace-nowrap border-b-2 px-3 py-2 text-sm font-medium"
+        :class="
+          groupTab === k
+            ? 'border-primary-600 text-primary-700 dark:text-primary-200'
+            : 'border-transparent text-fg-muted hover:text-fg'
+        "
+        :data-testid="`review-group-tab-${k}`"
+        @click="groupTab = k"
+      >
+        {{
+          k === 'students'
+            ? t('examBlocks.groups.tabStudents')
+            : t(
+                selMethod === 'file'
+                  ? 'examBlocks.groups.tabFile'
+                  : 'examBlocks.groups.tabQuestions',
+              )
+        }}
+      </button>
+    </div>
     <UngroupedAssign
       v-if="block.groupsEnabled && !isFile"
       :session-id="sessionId"
@@ -308,25 +404,54 @@ const stateTone = {
       {{ t('examFlow.review.lockedNote') }}
     </p>
 
+    <ul
+      v-if="showStudents"
+      class="card divide-y divide-border text-sm"
+      data-testid="review-members"
+    >
+      <li v-if="!groupsView" class="p-4 text-fg-muted">
+        {{ t('examBlocks.groups.membersUnavailable') }}
+      </li>
+      <li
+        v-else-if="!selMembers.length"
+        class="p-4 text-fg-muted"
+        data-testid="review-members-empty"
+      >
+        {{ t('examBlocks.groups.membersNone') }}
+      </li>
+      <li
+        v-for="(p, i) in selMembers"
+        :key="p.key"
+        class="flex flex-wrap items-center gap-x-3 px-4 py-2"
+        :data-testid="`review-member-${i}`"
+      >
+        <span class="min-w-0 flex-1 break-words text-fg">{{ p.fullName }}</span>
+        <span v-if="p.className" class="text-xs text-fg-muted">{{ p.className }}</span>
+      </li>
+    </ul>
+
     <FileTestEditor
-      v-if="isFile"
+      v-if="showFile"
+      :key="`ft-${selectedGroupId ?? 'all'}`"
       :session-id="sessionId"
       :block-id="blockId"
+      :group-id="showGrouped ? selectedGroupId : undefined"
+      :readonly="showGrouped"
       data-testid="review-filetest"
       @changed="reloadState"
     />
 
     <p
-      v-else-if="rows.length === 0"
+      v-else-if="showBank && shownRows.length === 0"
       class="card p-6 text-center text-sm text-fg-muted"
       data-testid="review-empty"
     >
       {{ t('examBlocks.myBlock.empty') }}
     </p>
 
-    <ol v-else-if="!isFile" class="space-y-3" data-testid="review-list">
+    <ol v-else-if="showBank" class="space-y-3" data-testid="review-list">
       <li
-        v-for="(r, i) in rows"
+        v-for="(r, i) in shownRows"
         :key="r.id"
         class="card space-y-3 p-4"
         :data-testid="`review-q-${i}`"
@@ -400,12 +525,12 @@ const stateTone = {
     </ol>
 
     <ul
-      v-if="!isFile && list && list.rules.length"
+      v-if="showBank && shownRules.length"
       class="card space-y-2 p-4 text-sm text-fg-muted"
       data-testid="review-rules"
     >
       <li
-        v-for="(rule, i) in list.rules"
+        v-for="(rule, i) in shownRules"
         :key="rule.ruleId ?? `w${i}`"
         class="flex flex-wrap items-center gap-2"
         :data-testid="`review-rule-${i}`"
