@@ -1,5 +1,5 @@
 /**
- * Zaxira kalitini yaratish va shifrlangan zaxirani ochish (faqat brauzerda).
+ * Zaxira kalitini yaratish va shifrlangan zaxirani ochish (oqim bilan; faqat brauzerda).
  * Yopiq kalit hech qayerga saqlanmaydi va serverga yuborilmaydi.
  * age-encryption faqat dinamik import qilinadi: asosiy bundle'ga kirmaydi.
  */
@@ -12,6 +12,7 @@ export type BackupCryptoError =
   | 'missingPart'
   | 'badPartName'
   | 'decryptFailed'
+  | 'cancelled'
 
 export class BackupCryptoException extends Error {
   constructor(
@@ -84,10 +85,31 @@ export function orderParts(files: File[]): OrderedParts {
   return { files: parsed.map((p) => p.f), outputName: parsed[0]!.base.replace(/\.age$/i, '') }
 }
 
-export async function sha256Hex(blob: Blob): Promise<string> {
-  const buf = await blob.arrayBuffer()
-  const hash = await crypto.subtle.digest('SHA-256', buf)
-  return Array.from(new Uint8Array(hash), (b) => b.toString(16).padStart(2, '0')).join('')
+/** Bu hajmdan kattasi Blob (xotira) usulida ochilsa ogohlantiriladi */
+export const LARGE_FALLBACK_BYTES = 500 * 1024 * 1024
+
+export type ProgressFn = (doneBytes: number) => void
+
+interface SavePickerWindow {
+  showSaveFilePicker?: (opts?: {
+    suggestedName?: string
+  }) => Promise<{ createWritable: () => Promise<FileSystemWritableFileStream> }>
+}
+
+/** Chromium: diskka to'g'ridan-to'g'ri oqim bilan yozish mumkinmi */
+export function supportsStreamSave(): boolean {
+  return typeof (window as unknown as SavePickerWindow).showSaveFilePicker === 'function'
+}
+
+/** Chiqish fayli turi: yo'riqnoma tanlash uchun */
+export type OutputKind = 'full' | 'diff' | 'mongo' | 'tar' | 'archive' | 'other'
+export function outputKind(name: string): OutputKind {
+  if (/_F\.tar$/i.test(name)) return 'full'
+  if (/_D\.tar$/i.test(name)) return 'diff'
+  if (/_M\.tar$/i.test(name)) return 'mongo'
+  if (/\.tar$/i.test(name)) return 'tar'
+  if (/\.archive\.gz$/i.test(name)) return 'archive'
+  return 'other'
 }
 
 /** Blob.stream() bo'lmasa (eski muhit/jsdom) bayt oqimiga o'tkaziladi */
@@ -101,16 +123,128 @@ function blobStream(blob: Blob): ReadableStream<Uint8Array> {
   })
 }
 
-export async function decryptBackup(parts: Blob[], identities: string[]): Promise<Blob> {
+/** Qismlarni ketma-ket bitta oqimga ulaydi; butun fayl xotiraga yuklanmaydi */
+export function concatStream(
+  parts: Blob[],
+  onProgress?: ProgressFn,
+  signal?: AbortSignal,
+): ReadableStream<Uint8Array> {
+  let idx = 0
+  let reader: ReadableStreamDefaultReader<Uint8Array> | null = null
+  let done = 0
+  return new ReadableStream<Uint8Array>({
+    async pull(controller) {
+      for (;;) {
+        if (signal?.aborted) {
+          controller.error(new DOMException('Aborted', 'AbortError'))
+          return
+        }
+        if (!reader) {
+          if (idx >= parts.length) {
+            controller.close()
+            return
+          }
+          reader = blobStream(parts[idx++]!).getReader()
+        }
+        const r = await reader.read()
+        if (r.done) {
+          reader = null
+          continue
+        }
+        done += r.value.byteLength
+        onProgress?.(done)
+        controller.enqueue(r.value)
+        return
+      }
+    },
+    cancel() {
+      return reader?.cancel()
+    },
+  })
+}
+
+export async function sha256Stream(
+  parts: Blob[],
+  onProgress?: ProgressFn,
+  signal?: AbortSignal,
+): Promise<string> {
+  const [{ sha256 }, { bytesToHex }] = await Promise.all([
+    import('@noble/hashes/sha2.js'),
+    import('@noble/hashes/utils.js'),
+  ])
+  const h = sha256.create()
+  const reader = concatStream(parts, onProgress, signal).getReader()
+  for (;;) {
+    const r = await reader.read()
+    if (r.done) break
+    h.update(r.value)
+  }
+  return bytesToHex(h.digest())
+}
+
+/** Kichik Blob uchun qulay yordamchi (bo'laklab hisoblaydi) */
+export const sha256Hex = (blob: Blob, onProgress?: ProgressFn) => sha256Stream([blob], onProgress)
+
+async function openDecryptedStream(
+  parts: Blob[],
+  identities: string[],
+  onProgress?: ProgressFn,
+  signal?: AbortSignal,
+): Promise<ReadableStream<Uint8Array>> {
   const age = await loadAge()
   const d = new age.Decrypter()
   for (const id of identities) d.addIdentity(id)
-  const input = blobStream(new Blob(parts))
   try {
-    const out = await d.decrypt(input)
+    return (await d.decrypt(concatStream(parts, onProgress, signal))) as ReadableStream<Uint8Array>
+  } catch (e) {
+    if (signal?.aborted) throw new BackupCryptoException('cancelled')
+    throw e instanceof BackupCryptoException ? e : new BackupCryptoException('decryptFailed')
+  }
+}
+
+/** Blob usuli (xotirada) — kichik hajm yoki Chromium bo'lmagan brauzer */
+export async function decryptBackup(
+  parts: Blob[],
+  identities: string[],
+  onProgress?: ProgressFn,
+  signal?: AbortSignal,
+): Promise<Blob> {
+  const out = await openDecryptedStream(parts, identities, onProgress, signal)
+  try {
     return await new Response(out).blob()
   } catch {
-    throw new BackupCryptoException('decryptFailed')
+    throw new BackupCryptoException(signal?.aborted ? 'cancelled' : 'decryptFailed')
+  }
+}
+
+/**
+ * Oqim usuli (Chromium): shifrni ochib to'g'ridan-to'g'ri tanlangan faylga yozadi.
+ * Xato yoki bekor qilishda yarim yozilgan fayl abort() bilan yopiladi.
+ * Foydalanuvchi saqlash oynasini yopsa `false` qaytadi.
+ */
+export async function decryptBackupToDisk(
+  parts: Blob[],
+  identities: string[],
+  suggestedName: string,
+  opts: { onProgress?: ProgressFn; signal?: AbortSignal } = {},
+): Promise<boolean> {
+  const w = window as unknown as SavePickerWindow
+  let handle
+  try {
+    handle = await w.showSaveFilePicker!({ suggestedName })
+  } catch (e) {
+    if ((e as DOMException)?.name === 'AbortError') return false
+    throw e
+  }
+  const writable = await handle.createWritable()
+  try {
+    const out = await openDecryptedStream(parts, identities, opts.onProgress, opts.signal)
+    await out.pipeTo(writable, { signal: opts.signal })
+    return true
+  } catch (e) {
+    await writable.abort().catch(() => undefined)
+    if (opts.signal?.aborted) throw new BackupCryptoException('cancelled')
+    throw e instanceof BackupCryptoException ? e : new BackupCryptoException('decryptFailed')
   }
 }
 

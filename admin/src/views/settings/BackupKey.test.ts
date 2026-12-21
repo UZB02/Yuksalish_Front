@@ -199,6 +199,50 @@ describe('Zaxirani ochish', () => {
     expect(orderParts([file('a.gz.age', '')]).outputName).toBe('a.gz')
   })
 
+  it('Chromium: oqim bilan diskka yoziladi, Blob yuklash yoq; _F yoriqnomasi va .env ogohlantirishi', async () => {
+    const { id, enc } = await encrypt(plain)
+    const chunks: Uint8Array[] = []
+    ;(window as unknown as { showSaveFilePicker: unknown }).showSaveFilePicker = vi.fn(
+      async () => ({
+        createWritable: async () =>
+          new WritableStream<Uint8Array>({ write: (c) => void chunks.push(c) }),
+      }),
+    )
+    const w = await openDecrypt()
+    await setFiles('backup-decrypt-files', [file('yuksalish_2026-12-20_0300_F.tar.age', enc)])
+    await setFiles('backup-decrypt-key', [file('k.txt', id)])
+    expect(q('[data-testid="backup-decrypt-hint"]')!.textContent).toContain('tar -xf')
+    expect(q('[data-testid="backup-decrypt-hint"]')!.textContent).toContain('MAXFIY')
+    await wait(() => !!q('[data-testid="backup-decrypt-sha"]'))
+    btn('backup-decrypt-run').click()
+    await wait(() => !!q('[data-testid="backup-decrypt-done"]'))
+    expect(downloads).toHaveLength(0)
+    expect(Buffer.concat(chunks).equals(Buffer.from(plain))).toBe(true)
+    expect(q('[data-testid="backup-decrypt-large"]')).toBeNull()
+    delete (window as unknown as { showSaveFilePicker?: unknown }).showSaveFilePicker
+    w.unmount()
+  })
+
+  it('_M: fayllar yoq yoriqnomasi; picker yoq + 500 MB dan katta: ogohlantirish', async () => {
+    const w = await openDecrypt()
+    const big = file('yuksalish_2026-12-20_0300_M.tar.age', 'x')
+    Object.defineProperty(big, 'size', { value: 600 * 1024 * 1024 })
+    await setFiles('backup-decrypt-files', [big])
+    expect(q('[data-testid="backup-decrypt-hint"]')!.textContent).toContain(
+      uz.backupBot.decrypt.hintMongo,
+    )
+    expect(q('[data-testid="backup-decrypt-large"]')!.textContent).toContain('age CLI')
+    w.unmount()
+  })
+
+  it('kichik hajm, picker yoq: ogohlantirish yoq', async () => {
+    const w = await openDecrypt()
+    await setFiles('backup-decrypt-files', [file('a.archive.gz.age', 'x')])
+    expect(q('[data-testid="backup-decrypt-large"]')).toBeNull()
+    expect(q('[data-testid="backup-decrypt-hint"]')).toBeNull()
+    w.unmount()
+  })
+
   it('tarmoq chaqiruvi yoq', async () => {
     const { id, enc } = await encrypt(plain)
     const w = await openDecrypt()
