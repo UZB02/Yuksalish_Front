@@ -720,6 +720,7 @@ const router = createRouter({
               PERMISSIONS.PARENTS_MANAGE,
               PERMISSIONS.PARENTS_ANNOUNCE,
               PERMISSIONS.PARENTS_ANNOUNCE_CLASS,
+              PERMISSIONS.PARENTS_SURVEYS,
             ],
             titleKey: 'nav.parents',
           },

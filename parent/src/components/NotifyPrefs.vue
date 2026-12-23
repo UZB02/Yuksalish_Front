@@ -48,7 +48,11 @@ const kinds = computed(() =>
   NOTIFY_KINDS.filter(
     (k) =>
       prefs.value?.available?.[k] !== false &&
-      ((k !== 'finance' && k !== 'announcements' && k !== 'weekly' && k !== 'events') ||
+      ((k !== 'finance' &&
+        k !== 'announcements' &&
+        k !== 'weekly' &&
+        k !== 'events' &&
+        k !== 'surveys') ||
         typeof prefs.value?.[k] === 'boolean'),
   ),
 )

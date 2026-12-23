@@ -2077,7 +2077,8 @@
       "leads_view": "Lidlarni ko'rish (telefon to'liq)",
       "leads_manage": "Lidlarni boshqarish: yaratish, tahrir, bosqich, izoh, vazifa",
       "leads_convert": "Lidni o'quvchiga aylantirish",
-      "leads_reports": "Lidlar hisobotlari va eksport"
+      "leads_reports": "Lidlar hisobotlari va eksport",
+      "parents_surveys": "Ota-onalar so'rovnomalari: yaratish, nashr qilish va natijalarni ko'rish"
     }
   },
   "resetPassword": {
@@ -3176,7 +3177,8 @@
       "links": "Bog'lanishlar",
       "coverage": "Qamrov",
       "announcements": "E'lonlar",
-      "events": "Majlislar va tadbirlar"
+      "events": "Majlislar va tadbirlar",
+      "surveys": "So'rovnomalar"
     },
     "announcements": {
       "title": "E'lonlar",
@@ -3696,6 +3698,123 @@
         "saved": "O'zgarishlar saqlandi",
         "errorTitle": "Saqlanmadi"
       }
+    },
+    "surveys": {
+      "title": "So'rovnomalar",
+      "new": "Yangi so'rovnoma",
+      "loadFailed": "So'rovnomalarni yuklab bo'lmadi",
+      "empty": "So'rovnomalar hali yo'q",
+      "emptyText": "Ota-onalar fikrini yig'ish uchun birinchi so'rovnomani yarating.",
+      "emptyFiltered": "Bu holatda so'rovnoma yo'q",
+      "filterStatus": "Holat",
+      "allStatuses": "Barcha holatlar",
+      "status": {
+        "draft": "Qoralama",
+        "open": "Ochiq",
+        "closed": "Yopilgan"
+      },
+      "columns": {
+        "survey": "So'rovnoma",
+        "audience": "Kimga",
+        "responses": "Javoblar",
+        "status": "Holat",
+        "actions": "Amallar"
+      },
+      "questionCount": "{n} ta savol",
+      "anonymous": "Anonim",
+      "until": "{date} gacha",
+      "menuLabel": "{title}: amallar",
+      "actions": {
+        "results": "Natijalar",
+        "edit": "Tahrirlash",
+        "publish": "Nashr qilish",
+        "remind": "Eslatma yuborish",
+        "close": "Yopish",
+        "excel": "Excel",
+        "delete": "O'chirish"
+      },
+      "confirm": {
+        "publishTitle": "So'rovnoma nashr qilinsinmi?",
+        "publishText": "\"{title}\" ota-onalarga ko'rinadi va Telegram xabari yuboriladi.",
+        "closeTitle": "So'rovnoma yopilsinmi?",
+        "closeText": "\"{title}\" uchun javob qabul qilish to'xtaydi. Qayta ochib bo'lmaydi.",
+        "remindTitle": "Eslatma yuborilsinmi?",
+        "remindText": "Javob bermagan ota-onalarga Telegram eslatmasi yuboriladi. Faqat bir marta mumkin.",
+        "deleteTitle": "Qoralama o'chirilsinmi?",
+        "deleteText": "\"{title}\" butunlay o'chiriladi."
+      },
+      "toast": {
+        "created": "Qoralama saqlandi",
+        "saved": "O'zgarishlar saqlandi",
+        "published": "Nashr qilindi: {recipients} ta ota-ona, {notified} ta Telegram xabari",
+        "closed": "So'rovnoma yopildi",
+        "reminded": "{n} ta eslatma yuborildi",
+        "deleted": "Qoralama o'chirildi"
+      },
+      "form": {
+        "createTitle": "Yangi so'rovnoma",
+        "editTitle": "So'rovnomani tahrirlash",
+        "subject": "Sarlavha",
+        "description": "Izoh",
+        "anonymous": "Anonim so'rovnoma",
+        "anonymousHint": "Kim javob bergani ko'rinmaydi. Yaratilgandan keyin o'zgartirib bo'lmaydi.",
+        "perChild": "Har farzand uchun alohida",
+        "perChildHint": "Bir nechta farzandi bor ota-ona har biri uchun alohida to'ldiradi.",
+        "closesAt": "Muddat (ixtiyoriy)",
+        "closesAtHint": "Tanlangan kun oxirigacha javob qabul qilinadi",
+        "questions": "Savollar",
+        "question": "{n}-savol",
+        "questionText": "Savol matni",
+        "type": "Turi",
+        "types": {
+          "single": "Bitta tanlov",
+          "multi": "Bir nechta tanlov",
+          "scale5": "1-5 shkala",
+          "text": "Matnli javob"
+        },
+        "options": "Variantlar",
+        "option": "{n}-variant",
+        "addOption": "Variant qo'shish",
+        "removeOption": "{n}-variantni o'chirish",
+        "required": "Majburiy",
+        "addQuestion": "Savol qo'shish",
+        "removeQuestion": "{n}-savolni o'chirish",
+        "moveUp": "{n}-savolni yuqoriga",
+        "moveDown": "{n}-savolni pastga",
+        "saveDraft": "Qoralama saqlash",
+        "save": "Saqlash",
+        "cancel": "Bekor qilish",
+        "lockedResponses": "Javob kelgan: faqat muddatni o'zgartirish mumkin.",
+        "lockedOpen": "Nashr qilingan: auditoriya va farzand rejimi o'zgarmaydi.",
+        "errors": {
+          "title": "Sarlavhani kiriting",
+          "audience": "Kimga yuborilishini tanlang",
+          "count": "1 tadan 20 tagacha savol bo'lishi kerak",
+          "text": "Savol matnini kiriting",
+          "options": "Kamida 2 ta variant kerak",
+          "duplicate": "Variantlar takrorlanmasligi kerak",
+          "closesPast": "Muddat o'tgan sana bo'lmasin"
+        }
+      },
+      "results": {
+        "back": "Ro'yxatga qaytish",
+        "loadFailed": "Natijalarni yuklab bo'lmadi",
+        "responses": "Javoblar",
+        "coverage": "Qamrov ({n} dan)",
+        "average": "O'rtacha baho",
+        "texts": "Matnli izoh",
+        "empty": "Hali javob yo'q",
+        "averageOf": "o'rtacha {value}",
+        "class": "Sinf",
+        "count": "Javoblar",
+        "avg": "O'rtacha",
+        "byClass": "Sinflar bo'yicha",
+        "hidden": "yashirin ({n} tadan kam)",
+        "showAll": "Hammasini ko'rsatish ({n})",
+        "showLess": "Kamroq ko'rsatish",
+        "textCount": "{n} ta",
+        "noTexts": "Matnli javob yo'q"
+      }
     }
   },
   "settingsFinance": {
@@ -3975,6 +4094,10 @@
       "events": {
         "label": "Majlislar va tadbirlar",
         "hint": "Ota-ona ilovada majlis va tadbirlarni ko'radi va qatnashishini belgilaydi. Standart: yopiq."
+      },
+      "surveys": {
+        "label": "So'rovnomalar",
+        "hint": "Ota-onalar ilovada maktab so'rovnomalarini ko'radi va javob beradi."
       }
     },
     "options": {
@@ -5600,7 +5723,8 @@
       "parent_announcement": "Ota-onalarga e'lon",
       "finance": "Moliya",
       "teacher_activity": "O'qituvchilar faolligi",
-      "event": "Majlislar va tadbirlar"
+      "event": "Majlislar va tadbirlar",
+      "survey": "So'rovnomalar"
     },
     "entities": {
       "academic_year": "O'quv yili",
@@ -5644,7 +5768,8 @@
       "student_balance": "O'quvchi qoldig'i",
       "LedgerEntry": "Jurnal yozuvi",
       "CashDay": "Kassa kuni",
-      "school_event": "Majlis yoki tadbir"
+      "school_event": "Majlis yoki tadbir",
+      "survey": "So'rovnoma"
     },
     "actions": {
       "finance": {
@@ -5962,6 +6087,12 @@
         "create": "Majlis yoki tadbir yaratdi",
         "update": "Majlis yoki tadbirni o'zgartirdi",
         "cancel": "Majlis yoki tadbirni bekor qildi"
+      },
+      "survey": {
+        "create": "So'rovnoma yaratdi",
+        "publish": "So'rovnomani nashr qildi",
+        "close": "So'rovnomani yopdi",
+        "delete": "So'rovnoma qoralamasini o'chirdi"
       }
     },
     "verbs": {

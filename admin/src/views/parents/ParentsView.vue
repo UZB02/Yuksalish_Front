@@ -11,6 +11,7 @@ import ParentsPanel from './ParentsPanel.vue'
 import ParentsCoveragePanel from './ParentsCoveragePanel.vue'
 import ParentAnnouncementsPanel from './ParentAnnouncementsPanel.vue'
 import ParentEventsPanel from './ParentEventsPanel.vue'
+import ParentSurveysPanel from './ParentSurveysPanel.vue'
 import { computed, ref } from 'vue'
 import { usePermission } from '@/composables/usePermission'
 import { PERMISSIONS } from '@/constants/permissions'
@@ -20,13 +21,14 @@ const needsSchool = useNeedsSchool()
 const { schoolId } = storeToRefs(useSchoolContextStore())
 const wizardOpen = ref(false)
 const importOpen = ref(false)
-type TabKey = 'links' | 'coverage' | 'announcements' | 'events'
+type TabKey = 'links' | 'coverage' | 'announcements' | 'events' | 'surveys'
 const { can } = usePermission()
-// Yorliqlar ruxsat bo'yicha: Bog'lanishlar/Qamrov - parents.manage; E'lonlar va Tadbirlar - parents.announce(.class)
+// Yorliqlar ruxsat bo'yicha: Bog'lanishlar/Qamrov - parents.manage; E'lonlar va Tadbirlar - parents.announce(.class); So'rovnomalar - parents.surveys
 const canManage = computed(() => can(PERMISSIONS.PARENTS_MANAGE))
 const canAnnounce = computed(
   () => can(PERMISSIONS.PARENTS_ANNOUNCE) || can(PERMISSIONS.PARENTS_ANNOUNCE_CLASS),
 )
+const canSurvey = computed(() => can(PERMISSIONS.PARENTS_SURVEYS))
 const tabs = computed(
   () =>
     [
@@ -42,6 +44,7 @@ const tabs = computed(
             { key: 'events', label: 'parents.tabs.events' },
           ]
         : []),
+      ...(canSurvey.value ? [{ key: 'surveys', label: 'parents.tabs.surveys' }] : []),
     ] as { key: TabKey; label: string }[],
 )
 const picked = ref<TabKey | null>(null)
@@ -89,6 +92,7 @@ const tab = computed<TabKey>({
   <template v-if="!needsSchool">
     <ParentAnnouncementsPanel v-if="tab === 'announcements'" :key="`ann-${schoolId ?? 'own'}`" />
     <ParentEventsPanel v-else-if="tab === 'events'" :key="`ev-${schoolId ?? 'own'}`" />
+    <ParentSurveysPanel v-else-if="tab === 'surveys'" :key="`sur-${schoolId ?? 'own'}`" />
     <ParentsCoveragePanel v-else-if="tab === 'coverage'" :key="`cov-${schoolId ?? 'own'}`" />
     <ParentsPanel
       v-else

@@ -98,6 +98,21 @@ watch(
           <Icon name="chevron" class="text-fg-soft" />
         </RouterLink>
       </li>
+      <li v-if="kids.sections.surveys === true">
+        <RouterLink to="/surveys" class="row" data-testid="menu-surveys">
+          <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-muted text-brand"
+            ><Icon name="doc"
+          /></span>
+          <span class="flex-1 font-semibold">{{ t('surveys.title') }}</span>
+          <span
+            v-if="(kids.summary?.surveysPending ?? 0) > 0"
+            class="rounded-full bg-bad px-2 py-0.5 text-xs font-bold text-brand-fg"
+            data-testid="menu-surveys-badge"
+            >{{ kids.summary?.surveysPending }}</span
+          >
+          <Icon name="chevron" class="text-fg-soft" />
+        </RouterLink>
+      </li>
       <li>
         <RouterLink to="/add-child" class="row">
           <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-muted text-brand"

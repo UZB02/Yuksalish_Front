@@ -17,6 +17,7 @@ export type Section =
   | 'finance'
   | 'reportCard'
   | 'events'
+  | 'surveys'
 export type AttCategory = 'present' | 'late' | 'absent_excused' | 'absent_unexcused'
 export type DayStatus = AttCategory | 'partial'
 export interface AttCounts {
@@ -87,6 +88,9 @@ export interface Summary {
   reportCard?: boolean
   /** faqat maktabda tadbirlar bo'limi yoqiq bo'lsa keladi */
   events?: boolean
+  /** kalit faqat so'rovnomalar yoqilganda keladi */
+  surveys?: boolean
+  surveysPending?: number
 }
 /** GET /parent/children/:linkId/report-card. null blok ko'rsatilmaydi */
 export interface ReportCard {
@@ -263,6 +267,7 @@ export const NOTIFY_KINDS = [
   'finance',
   'announcements',
   'events',
+  'surveys',
 ] as const
 export type NotifyKind = (typeof NOTIFY_KINDS)[number]
 export type NotifyFlags = Record<NotifyKind, boolean>
@@ -278,6 +283,30 @@ export interface NotifyPrefs extends NotifyFlags {
     schoolName: string
     available?: Partial<NotifyFlags>
   } & NotifyFlags)[]
+}
+
+/** Ota-onalar so'rovnomasi (GET /parent/surveys[/:id]); `questions` faqat tafsilotda */
+export interface SurveyQuestion {
+  id: string
+  type: 'single' | 'multi' | 'scale5' | 'text'
+  text: string
+  options: string[]
+  required: boolean
+}
+export interface Survey {
+  id: string
+  title: string
+  description: string
+  anonymous: boolean
+  perChild: boolean
+  schoolName: string | null
+  closesAt: string | null
+  publishedAt: string | null
+  state: 'active' | 'ended'
+  answered: boolean
+  children: { linkId: string; fullName: string; className: string; answered: boolean }[]
+  questionCount: number
+  questions?: SurveyQuestion[]
 }
 
 /** Ota-onaga e'lon (GET /parent/announcements[/:id]). Ro'yxatda `excerpt`, tafsilotda `body` */
