@@ -108,7 +108,7 @@ function word(w: string): string {
     }
     if (ch === "'") {
       // tutuq belgisi: unlidan keyin (a'zo, ta'lim) -> ъ
-      if (prevOut && VOWELS.includes(prevOut) && next && /\p{L}/u.test(next)) out += 'ъ'
+      if (prevOut && VOWELS.includes(prevOut.toLowerCase()) && next && /\p{L}/u.test(next)) out += 'ъ'
       i += 1
       continue
     }

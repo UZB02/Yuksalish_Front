@@ -181,6 +181,20 @@ export interface Exam {
   correct?: number
   wrong?: number
   spentSeconds?: number | null
+  /** Faqat tafsilotda; maydon yo'q = sozlama o'chiq yoki natija yo'q */
+  topics?: ExamTopic[]
+}
+/** `percent` null = savol kam, foiz hisoblanmaydi */
+export interface ExamTopic {
+  name: string
+  correct: number
+  total: number
+  percent: number | null
+}
+/** GET /parent/children/:linkId/exam-topics[?subjectId=]; 404 = sozlama o'chiq */
+export interface ExamTopicsSummary {
+  subjects: { id: string; name: string }[]
+  topics: (ExamTopic & { weak: boolean; exams: number })[]
 }
 export interface Rating {
   period: { label: string }

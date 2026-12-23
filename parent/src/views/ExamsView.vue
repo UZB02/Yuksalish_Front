@@ -6,10 +6,12 @@ import Icon from '@/components/Icon.vue'
 import PageHead from '@/components/PageHead.vue'
 import ScoreRing from '@/components/ScoreRing.vue'
 import StateBox from '@/components/StateBox.vue'
+import WeakTopics from '@/components/WeakTopics.vue'
 import { dayMonth } from '@/lib/dates'
 import { useChildLoad } from '@/lib/load'
 import type { Exam } from '@/lib/types'
 import { examPill, fmtPercent } from '@/lib/ui'
+import { kids } from '@/stores/children'
 
 const { t } = useI18n()
 const { data, loading, error, hidden, reload } = useChildLoad<{ items: Exam[] }>(
@@ -76,6 +78,9 @@ const hasVerdict = computed(() => items.value.some((e) => e.passed != null))
             <span class="text-lg font-bold">{{ fmtPercent(last.percent) }}</span>
           </ScoreRing>
         </RouterLink>
+
+        <!-- :key — farzand almashganda fan tanlovi va ma'lumot noldan -->
+        <WeakTopics v-if="kids.currentId" :key="kids.currentId" :link-id="kids.currentId" />
 
         <div v-if="hasVerdict" class="flex gap-2" role="group" :aria-label="t('exams.filter')">
           <button

@@ -30,6 +30,8 @@ describe('translit', () => {
     expect(toCyrillic('sotsial')).toBe('социал')
     expect(toCyrillic("ta'lim")).toBe('таълим')
     expect(toCyrillic("a'zo")).toBe('аъзо')
+    expect(toCyrillic("E'tibor")).toBe('Эътибор')
+    expect(toCyrillic("A'lo")).toBe('Аъло')
   })
   it("raqam, tinish belgilari va {param} o'zgarmaydi", () => {
     expect(toCyrillic('{name}, 5 ta baho!')).toBe('{name}, 5 та баҳо!')

@@ -301,7 +301,18 @@
     },
     "emptyFilter": "Bu turdagi imtihon yo'q.",
     "ball": "ball",
-    "correctShort": "to'g'ri"
+    "correctShort": "to'g'ri",
+    "topics": {
+      "title": "Mavzular bo'yicha",
+      "hint": "Eng sust mavzu tepada. To'g'ri javoblar soni.",
+      "flag": "E'tibor",
+      "few": "Savol kam — foiz hisoblanmaydi",
+      "weakTitle": "E'tibor kerak bo'lgan mavzular",
+      "weakHint": "Oxirgi imtihonlar bo'yicha 60% dan past natija",
+      "subjects": "Fan",
+      "inExams": "{n} ta imtihonda",
+      "allGood": "Barcha mavzular 60% dan yuqori 👍"
+    }
   },
   "rating": {
     "inClass": "Sinfdagi o'rni",
