@@ -4,6 +4,7 @@ import { useRoute } from 'vue-router'
 import PageHead from '@/components/PageHead.vue'
 import ScoreRing from '@/components/ScoreRing.vue'
 import StateBox from '@/components/StateBox.vue'
+import TopicBar from '@/components/TopicBar.vue'
 import { weekdayDayMonth } from '@/lib/dates'
 import { useChildLoad } from '@/lib/load'
 import type { Exam } from '@/lib/types'
@@ -75,6 +76,16 @@ const { data, loading, error, hidden, reload } = useChildLoad<Exam>(
             class="inline-block rounded-full bg-brand-soft px-2 py-0.5 text-xs font-semibold text-brand"
             >{{ t(examPill(data)!.key) }}</span
           >
+        </section>
+
+        <section v-if="data.topics?.length" class="card" data-testid="exam-topics">
+          <h2 class="font-bold">{{ t('exams.topics.title') }}</h2>
+          <p class="text-xs text-fg-soft">{{ t('exams.topics.hint') }}</p>
+          <ul class="mt-3 space-y-3">
+            <li v-for="topic in data.topics" :key="topic.name">
+              <TopicBar v-bind="topic" flag />
+            </li>
+          </ul>
         </section>
 
         <p v-if="data.essayPending" class="rounded-2xl bg-warn/15 px-4 py-3 text-sm text-warn">

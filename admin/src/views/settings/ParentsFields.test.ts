@@ -26,6 +26,7 @@ describe('Ota-ona kabineti sozlamalari', () => {
     expect(DEFAULT_PARENTS_FORM).toMatchObject({
       enabled: false,
       autoLinkByPhone: true,
+      showExamTopics: false,
       showComments: false,
       showConductTeacher: false,
       showHomeroomPhone: true,
@@ -38,12 +39,12 @@ describe('Ota-ona kabineti sozlamalari', () => {
       examNotify: true,
       absenceNotify: { mode: 'delayed', delayMinutes: 15, endOfDayTime: '15:00' },
     })
-    expect(PARENTS_KEYS).toHaveLength(22)
+    expect(PARENTS_KEYS).toHaveLength(23)
   })
 
   it("barcha maydonlar o'zbekcha yorliq va izoh bilan ko'rinadi", () => {
     const w = mountFields(DEFAULT_PARENTS_FORM)
-    expect(w.findAll('[data-testid="setting-row"]')).toHaveLength(22)
+    expect(w.findAll('[data-testid="setting-row"]')).toHaveLength(23)
     const text = w.text()
     expect(text).toContain('Ota-ona kabineti yoqilgan')
     expect(text).toContain("O'qituvchi izohlari")
@@ -140,7 +141,7 @@ describe('Ota-ona kabineti sozlamalari', () => {
       expect(w.find('[data-testid="parents-switch-digestIncludeConduct"]').exists()).toBe(false)
       expect(w.find('[data-testid="parents-switch-digestIncludeAttendance"]').exists()).toBe(false)
       expect(w.find('[data-testid="parents-switch-examNotify"]').exists()).toBe(true)
-      expect(w.findAll('[data-testid="setting-row"]')).toHaveLength(19)
+      expect(w.findAll('[data-testid="setting-row"]')).toHaveLength(20)
     }
   })
 
@@ -150,6 +151,7 @@ describe('Ota-ona kabineti sozlamalari', () => {
     delete old.digestTime
     delete old.digestIncludeConduct
     delete old.examNotify
+    delete old.showExamTopics
     const w = mountFields(old as ParentsSettings)
     const time = w.get('[data-testid="parents-digest-time"]')
     const el = (time.element.tagName === 'INPUT' ? time : time.get('input'))
@@ -159,6 +161,10 @@ describe('Ota-ona kabineti sozlamalari', () => {
     expect(
       w.get('[data-testid="parents-switch-examNotify"] button').attributes('aria-checked'),
     ).toBe('true')
+    // Standarti false bo'lgan bayroq yo'q bo'lsa o'chiq ko'rinadi
+    expect(
+      w.get('[data-testid="parents-switch-showExamTopics"] button').attributes('aria-checked'),
+    ).toBe('false')
   })
 
   it("rejim va vaqt o'zgarishi payloadda, noto'g'ri vaqt xato beradi", async () => {
