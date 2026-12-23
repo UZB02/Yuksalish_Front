@@ -8,6 +8,9 @@ import BaseSwitch from '@/components/ui/BaseSwitch.vue'
 import {
   ABSENCE_MODES,
   DEFAULT_DIGEST_TIME,
+  DEFAULT_PARENTS_FORM,
+  DEFAULT_WEEKLY_DAY,
+  DEFAULT_WEEKLY_TIME,
   DEFAULT_END_OF_DAY,
   DELAY_MAX,
   DELAY_MIN,
@@ -16,6 +19,7 @@ import {
   PARENTS_KEYS,
   type ParentsFormErrors,
   type ParentsKey,
+  WEEKLY_DAYS,
 } from '@/utils/parentsSettings'
 import { formatSetting } from '@/utils/settingsFormat'
 import SettingRow from './SettingRow.vue'
@@ -59,13 +63,23 @@ const gradeModeOptions = computed(() =>
 const gradeMode = computed(() => props.modelValue.gradeNotify ?? 'digest')
 const digestOn = computed(() => hasDigest(gradeMode.value))
 const digestTime = computed(() => props.modelValue.digestTime ?? DEFAULT_DIGEST_TIME)
-/** Eski saqlangan sozlamada maydon bo'lmasa standart (true) ko'rsatiladi */
-const flagOr = (k: ParentsKey) => (props.modelValue[k] as boolean | undefined) ?? true
+/** Eski saqlangan sozlamada maydon bo'lmasa standart qiymat ko'rsatiladi */
+const flagOr = (k: ParentsKey) =>
+  (props.modelValue[k] as boolean | undefined) ?? (DEFAULT_PARENTS_FORM[k] as boolean)
+const weeklyOn = computed(() => props.modelValue.weeklyDigest ?? false)
+const weeklyDayOptions = computed(() =>
+  WEEKLY_DAYS.map((d) => ({
+    value: String(d),
+    label: t(`settingsParents.weekdayFull.${d}`),
+  })),
+)
 /** Rejimga bog'liq maydonlar: yakun rejimida bo'lmasa yashiriladi */
 const visible = (k: ParentsKey) =>
   k === 'digestTime' || k === 'digestIncludeConduct' || k === 'digestIncludeAttendance'
     ? digestOn.value
-    : true
+    : k === 'weeklyDay' || k === 'weeklyTime'
+      ? weeklyOn.value
+      : true
 const delay = computed(() => props.modelValue.absenceNotify.delayMinutes)
 const endTime = computed(() => props.modelValue.absenceNotify.endOfDayTime ?? DEFAULT_END_OF_DAY)
 function setEndTime(raw: string) {
@@ -137,6 +151,25 @@ function setDelay(raw: string) {
         :error="errors.digestTime"
         data-testid="parents-digest-time"
         @update:model-value="set('digestTime', $event)"
+      />
+      <BaseSelect
+        v-else-if="k === 'weeklyDay'"
+        :model-value="String(modelValue.weeklyDay ?? DEFAULT_WEEKLY_DAY)"
+        :options="weeklyDayOptions"
+        :disabled="!enabled(k)"
+        :aria-label="t('settingsParents.fields.weeklyDay.label')"
+        data-testid="parents-weekly-day"
+        @update:model-value="set('weeklyDay', Number($event))"
+      />
+      <BaseInput
+        v-else-if="k === 'weeklyTime'"
+        :model-value="modelValue.weeklyTime ?? DEFAULT_WEEKLY_TIME"
+        type="time"
+        :disabled="!enabled(k)"
+        :aria-label="t('settingsParents.fields.weeklyTime.label')"
+        :error="errors.weeklyTime"
+        data-testid="parents-weekly-time"
+        @update:model-value="set('weeklyTime', $event)"
       />
       <div v-else-if="k === 'absenceNotify'" class="space-y-2">
         <BaseSelect

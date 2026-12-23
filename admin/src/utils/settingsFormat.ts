@@ -28,6 +28,10 @@ export function formatSetting(t: Translate, key: string, value: unknown): string
       time: a.endOfDayTime ?? '15:00',
     })
   }
+  if (key === 'weeklyDay') {
+    const d = Number(value)
+    return t(`settingsAttendance.weekdays.${d === 0 ? 7 : d}`)
+  }
   if (key === 'gradeNotify') return t(`settingsParents.options.gradeNotify.${String(value)}`)
   if (key === 'workingWeekdays' && Array.isArray(value)) {
     return value.map((d) => t(`settingsAttendance.weekdays.${d}`)).join(', ')
