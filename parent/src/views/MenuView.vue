@@ -17,8 +17,10 @@ const { installed } = useInstall()
 // bo'lim 404 bo'lsa (sozlamada o'chiq) element chiqmaydi
 const visible = computed(() =>
   menuItems.filter((i) =>
-    // moliya: faqat summary kaliti kelgan (yoki sahifa ochilgan) bo'lsa; qolganlari 404 bo'lmaguncha ko'rinadi
-    i.section === 'finance' ? kids.sections.finance === true : sectionOn(i.section),
+    // moliya va tadbirlar: faqat summary tasdiqlagan bo'lsa; qolganlari 404 bo'lmaguncha ko'rinadi
+    i.section === 'finance' || i.section === 'events'
+      ? kids.sections[i.section] === true
+      : sectionOn(i.section),
   ),
 )
 const tiles = computed(() => visible.value.filter((i) => i.id !== 'homeroom'))

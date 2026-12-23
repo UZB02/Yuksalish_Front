@@ -16,6 +16,7 @@ export type Section =
   | 'homeroom'
   | 'finance'
   | 'reportCard'
+  | 'events'
 export type AttCategory = 'present' | 'late' | 'absent_excused' | 'absent_unexcused'
 export type DayStatus = AttCategory | 'partial'
 export interface AttCounts {
@@ -84,6 +85,8 @@ export interface Summary {
   finance?: FinanceBrief | null
   /** true = chorak tabeli yoqilgan */
   reportCard?: boolean
+  /** faqat maktabda tadbirlar bo'limi yoqiq bo'lsa keladi */
+  events?: boolean
 }
 /** GET /parent/children/:linkId/report-card. null blok ko'rsatilmaydi */
 export interface ReportCard {
@@ -259,6 +262,7 @@ export const NOTIFY_KINDS = [
   'exams',
   'finance',
   'announcements',
+  'events',
 ] as const
 export type NotifyKind = (typeof NOTIFY_KINDS)[number]
 export type NotifyFlags = Record<NotifyKind, boolean>
@@ -319,4 +323,30 @@ export interface PageMeta {
   limit: number
   total: number
   totalPages: number
+}
+
+export type EventKind = 'meeting' | 'event'
+export type RsvpAnswer = 'yes' | 'no'
+export interface EventChild {
+  linkId: string
+  fullName: string
+  className: string
+  answer: RsvpAnswer | null
+}
+/** Majlis yoki tadbir (GET /parent/events[/:id]) */
+export interface ParentEvent {
+  id: string
+  kind: EventKind
+  title: string
+  description: string
+  startsAt: string
+  endsAt: string
+  place: string
+  status: 'active' | 'cancelled'
+  past: boolean
+  rsvp: boolean
+  rsvpUntil: string | null
+  canAnswer: boolean
+  schoolName: string | null
+  children: EventChild[]
 }

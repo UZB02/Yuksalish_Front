@@ -3203,6 +3203,8 @@ export interface ParentsSettings {
   showHomeroomPhone: boolean
   showPhoto: boolean
   showFinance: boolean
+  /** Majlislar va tadbirlar bo'limi (standart o'chiq) */
+  events: boolean
   afterLeave: 'close' | 'keep'
   showPastYears: boolean
   gradeNotify: GradeNotifyMode
@@ -3331,4 +3333,58 @@ export interface LeadsSettings {
   waitlistAlert: boolean
   /** Ota-onaga qo'lda yuboriladigan xabar shablonlari: {bola} {ota_ona} {sana} {vaqt} {manzil} {maktab} */
   messageTemplates: { key: string; title: string; text: string }[]
+}
+
+// ---- Majlislar va tadbirlar (/parent-events) ----
+export type ParentEventKind = 'meeting' | 'event'
+export interface ParentEvent {
+  id: string
+  kind: ParentEventKind
+  title: string
+  description: string
+  startsAt: string
+  endsAt: string
+  place: string
+  audience: {
+    type: AnnouncementAudienceType
+    classes: { id: string; name: string | null }[]
+    students: { id: string; fullName: string | null }[]
+  }
+  rsvp: boolean
+  rsvpUntil: string | null
+  status: 'active' | 'cancelled'
+  createdByName: string | null
+  createdAt: string
+  updatedAt: string
+  cancelledAt: string | null
+  answers: { yes: number; no: number }
+}
+
+export interface RsvpCounts {
+  yes: number
+  no: number
+  noAnswer: number
+}
+export interface RsvpItem {
+  parentName: string
+  childName: string
+  answer: 'yes' | 'no' | null
+  at: string | null
+}
+export interface ParentEventDetail extends ParentEvent {
+  rsvpStats: RsvpCounts & {
+    classes: (RsvpCounts & { id: string; name: string; items: RsvpItem[] })[]
+  }
+}
+
+export interface ParentEventPayload {
+  kind: ParentEventKind
+  title: string
+  description: string
+  startsAt: string
+  endsAt: string
+  place: string
+  audience: AnnouncementAudiencePayload
+  rsvp: boolean
+  rsvpUntil: string | null
 }
