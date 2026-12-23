@@ -3781,6 +3781,10 @@
         "label": "Imtihon mavzulari tahlili",
         "hint": "Ota-ona qaysi mavzuda natija sust ekanini ko'radi (faqat mavzu nomi va sonlar). Faqat \"Imtihon natijalari\" yoqilganda ishlaydi. Standart: yopiq."
       },
+      "showReportCard": {
+        "label": "Chorak tabeli",
+        "hint": "Ota-ona farzandining chorak tabelini ko'radi va PDF yuklaydi. Standart: yopiq."
+      },
       "showRating": {
         "label": "Reyting",
         "hint": "Farzandning o'rni ko'rinadi; boshqa o'quvchilarning ismlari ko'rsatilmaydi."

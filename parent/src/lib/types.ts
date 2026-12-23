@@ -7,7 +7,15 @@ export interface Child {
   hasPhoto: boolean
 }
 export type Section =
-  'grades' | 'attendance' | 'conduct' | 'rating' | 'timetable' | 'exams' | 'homeroom' | 'finance'
+  | 'grades'
+  | 'attendance'
+  | 'conduct'
+  | 'rating'
+  | 'timetable'
+  | 'exams'
+  | 'homeroom'
+  | 'finance'
+  | 'reportCard'
 export type AttCategory = 'present' | 'late' | 'absent_excused' | 'absent_unexcused'
 export type DayStatus = AttCategory | 'partial'
 export interface AttCounts {
@@ -74,6 +82,28 @@ export interface Summary {
   tomorrow?: { date: string; changes: Lesson[] }
   /** kalit yo'q = moliya o'chiq; null = yoqilgan, lekin ko'rsatadigan ma'lumot yo'q */
   finance?: FinanceBrief | null
+  /** true = chorak tabeli yoqilgan */
+  reportCard?: boolean
+}
+/** GET /parent/children/:linkId/report-card. null blok ko'rsatilmaydi */
+export interface ReportCard {
+  school: { name: string }
+  student: { fullName: string; className: string }
+  year: { name: string }
+  period: { key: string; name: string; from: string; to: string; current: boolean }
+  periods: { key: string; name: string }[]
+  homeroom: { fullName: string } | null
+  subjects: { name: string; count: number; average: number | null; final: number | null }[]
+  attendance: {
+    days: number
+    absentExcused: number
+    absentUnexcused: number
+    partialDays: number
+    late: number
+  } | null
+  conduct: { positive: number; negative: number } | null
+  rating: { rank: number; total: number } | null
+  generatedAt: string
 }
 export interface FinanceNext {
   period: string

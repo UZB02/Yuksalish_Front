@@ -9,6 +9,7 @@ import { addMonths, monthOf, todayTashkent } from '@/lib/dates'
 import { useChildLoad } from '@/lib/load'
 import type { GradesOverview } from '@/lib/types'
 import { fmtAvg, gradeClass, periodLabel } from '@/lib/ui'
+import { kids } from '@/stores/children'
 
 const { t } = useI18n()
 const period = ref('')
@@ -68,6 +69,15 @@ const pct = (v: number | null) => (v == null ? 0 : Math.max(0, Math.min(100, ((v
         />
       </label>
     </PageHead>
+
+    <RouterLink
+      v-if="kids.summary?.reportCard === true"
+      to="/report-card"
+      class="btn-ghost w-full"
+      data-testid="grades-report-card"
+    >
+      {{ t('report.button') }}
+    </RouterLink>
 
     <StateBox :loading="loading && !data" :error="error" :hidden="hidden" @retry="reload">
       <template v-if="data">

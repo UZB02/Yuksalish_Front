@@ -3194,6 +3194,7 @@ export interface ParentsSettings {
   showConduct: boolean
   showExams: boolean
   showExamTopics: boolean
+  showReportCard: boolean
   showRating: boolean
   showTimetable: boolean
   showHomeroom: boolean
