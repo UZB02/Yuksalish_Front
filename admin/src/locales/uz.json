@@ -3733,6 +3733,17 @@
       "off": "Davomat bo'yicha ota-onaga xabar yuborilmaydi."
     },
     "digestTimeInvalid": "Yakun vaqtini SS:DD ko'rinishida kiriting (masalan 19:00)",
+    "weeklyTimeInvalid": "Haftalik yakun vaqtini SS:DD ko'rinishida kiriting (masalan 10:00)",
+    "weeklyTimeQuiet": "21:00 dan 07:00 gacha bo'lgan vaqtda xabar yuborilmaydi. 07:00–20:59 oralig'ini tanlang",
+    "weekdayFull": {
+      "0": "Yakshanba",
+      "1": "Dushanba",
+      "2": "Seshanba",
+      "3": "Chorshanba",
+      "4": "Payshanba",
+      "5": "Juma",
+      "6": "Shanba"
+    },
     "digestRules": "Yakun vaqti 21:00 dan keyin yoki 07:00 dan oldin bo'lsa va dam olish kunlari yakun yuborilmaydi.",
     "gradeModeHint": {
       "digest": "Kun davomidagi baholar, xulq va davomat bitta xabarda, belgilangan vaqtda yuboriladi. Tuzatilgan yoki o'chirilgan baho avtomatik to'g'ri chiqadi.",
@@ -3825,6 +3836,18 @@
       "digestIncludeAttendance": {
         "label": "Yakunda davomat",
         "hint": "Kunlik yakunga davomat holati qo'shiladi."
+      },
+      "weeklyDigest": {
+        "label": "Haftalik yakun",
+        "hint": "Haftada bir marta ota-onaga farzandining haftadagi baholari, davomati, xulqi va reyting o'zgarishi bitta xabarda yuboriladi. Dam olish kuni ham yuboriladi."
+      },
+      "weeklyDay": {
+        "label": "Haftalik yakun kuni",
+        "hint": "Xabar haftaning qaysi kuni yuborilishi."
+      },
+      "weeklyTime": {
+        "label": "Haftalik yakun vaqti",
+        "hint": "Yuborish vaqti (Toshkent vaqti, 07:00–20:59)."
       },
       "examNotify": {
         "label": "Imtihon natijasi xabari",

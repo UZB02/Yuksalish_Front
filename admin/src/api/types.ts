@@ -3208,6 +3208,10 @@ export interface ParentsSettings {
   digestIncludeConduct: boolean
   digestIncludeAttendance: boolean
   examNotify: boolean
+  /** Haftalik yakun (standart o'chiq); weeklyDay 0=yakshanba..6=shanba */
+  weeklyDigest: boolean
+  weeklyDay: number
+  weeklyTime: string
   absenceNotify: { mode: AbsenceNotifyMode; delayMinutes: number; endOfDayTime?: string }
 }
 

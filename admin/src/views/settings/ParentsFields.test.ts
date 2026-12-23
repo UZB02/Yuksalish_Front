@@ -36,14 +36,17 @@ describe('Ota-ona kabineti sozlamalari', () => {
       digestIncludeConduct: true,
       digestIncludeAttendance: true,
       examNotify: true,
+      weeklyDigest: false,
+      weeklyDay: 6,
+      weeklyTime: '10:00',
       absenceNotify: { mode: 'delayed', delayMinutes: 15, endOfDayTime: '15:00' },
     })
-    expect(PARENTS_KEYS).toHaveLength(22)
+    expect(PARENTS_KEYS).toHaveLength(25)
   })
 
   it("barcha maydonlar o'zbekcha yorliq va izoh bilan ko'rinadi", () => {
     const w = mountFields(DEFAULT_PARENTS_FORM)
-    expect(w.findAll('[data-testid="setting-row"]')).toHaveLength(22)
+    expect(w.findAll('[data-testid="setting-row"]')).toHaveLength(23)
     const text = w.text()
     expect(text).toContain('Ota-ona kabineti yoqilgan')
     expect(text).toContain("O'qituvchi izohlari")
@@ -140,8 +143,33 @@ describe('Ota-ona kabineti sozlamalari', () => {
       expect(w.find('[data-testid="parents-switch-digestIncludeConduct"]').exists()).toBe(false)
       expect(w.find('[data-testid="parents-switch-digestIncludeAttendance"]').exists()).toBe(false)
       expect(w.find('[data-testid="parents-switch-examNotify"]').exists()).toBe(true)
-      expect(w.findAll('[data-testid="setting-row"]')).toHaveLength(19)
+      expect(w.findAll('[data-testid="setting-row"]')).toHaveLength(20)
     }
+  })
+
+  it('haftalik yakun: kun va vaqt faqat yoqilganda, tungi vaqt xato', async () => {
+    const off = mountFields(DEFAULT_PARENTS_FORM)
+    expect(off.find('[data-testid="parents-weekly-day"]').exists()).toBe(false)
+    expect(off.find('[data-testid="parents-weekly-time"]').exists()).toBe(false)
+    expect(
+      off.get('[data-testid="parents-switch-weeklyDigest"] button').attributes('aria-checked'),
+    ).toBe('false')
+    const on = mountFields({ ...DEFAULT_PARENTS_FORM, weeklyDigest: true })
+    expect(on.get('[data-testid="parents-weekly-day"]').text()).toContain('Shanba')
+    const time = on.get('[data-testid="parents-weekly-time"]')
+    await (time.element.tagName === 'INPUT' ? time : time.get('input')).setValue('11:30')
+    expect((on.emitted('update:modelValue')!.at(-1)![0] as ParentsSettings).weeklyTime).toBe(
+      '11:30',
+    )
+    const v = { ...DEFAULT_PARENTS_FORM, weeklyDigest: true }
+    expect(validateParentsSettings({ ...v, weeklyTime: '22:00' }, tr).weeklyTime).toContain('21:00')
+    expect(validateParentsSettings({ ...v, weeklyTime: '6:6' }, tr).weeklyTime).toContain('SS:DD')
+    expect(validateParentsSettings({ ...v, weeklyTime: '10:00' }, tr).weeklyTime).toBeUndefined()
+    expect(
+      validateParentsSettings({ ...DEFAULT_PARENTS_FORM, weeklyTime: '22:00' }, tr).weeklyTime,
+    ).toBeUndefined()
+    expect(formatSetting(tr, 'weeklyDay', 0)).toBe('Ya')
+    expect(formatSetting(tr, 'weeklyDay', 6)).toBe('Sh')
   })
 
   it("eski saqlangan sozlamada yangi maydonlar yo'q bo'lsa standart ko'rinadi", () => {

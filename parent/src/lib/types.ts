@@ -211,6 +211,7 @@ export const NOTIFY_KINDS = [
   'attendance',
   'grades',
   'digest',
+  'weekly',
   'exams',
   'finance',
   'announcements',

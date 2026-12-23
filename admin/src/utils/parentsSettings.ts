@@ -24,6 +24,9 @@ export const PARENTS_KEYS = [
   'digestIncludeConduct',
   'digestIncludeAttendance',
   'examNotify',
+  'weeklyDigest',
+  'weeklyDay',
+  'weeklyTime',
 ] as const
 export type ParentsKey = (typeof PARENTS_KEYS)[number]
 export type ParentsFormErrors = Partial<Record<ParentsKey, string>>
@@ -33,6 +36,15 @@ export const GRADE_NOTIFY_MODES = ['digest', 'instant', 'low_instant', 'off'] as
 /** Kunlik yakun ishlatiladigan rejimlar */
 export const hasDigest = (m: string) => m === 'digest' || m === 'low_instant'
 export const DEFAULT_DIGEST_TIME = '19:00'
+export const DEFAULT_WEEKLY_TIME = '10:00'
+export const DEFAULT_WEEKLY_DAY = 6
+/** 0=yakshanba..6=shanba (server bilan bir xil), ko'rsatishda dushanbadan */
+export const WEEKLY_DAYS = [1, 2, 3, 4, 5, 6, 0] as const
+/** Tungi soatlar (21:00-07:00) ichidagi vaqt: shu hafta yuborilmaydi */
+export const isQuietTime = (hhmm: string) => {
+  const h = Number(hhmm.slice(0, 2))
+  return h < 7 || h >= 21
+}
 export const DELAY_MIN = 0
 export const DELAY_MAX = 720
 export const DEFAULT_END_OF_DAY = '15:00'
@@ -60,6 +72,9 @@ export const DEFAULT_PARENTS_FORM: ParentsSettings = {
   digestIncludeConduct: true,
   digestIncludeAttendance: true,
   examNotify: true,
+  weeklyDigest: false,
+  weeklyDay: DEFAULT_WEEKLY_DAY,
+  weeklyTime: DEFAULT_WEEKLY_TIME,
   absenceNotify: { mode: 'delayed', delayMinutes: 15, endOfDayTime: DEFAULT_END_OF_DAY },
 }
 
@@ -80,6 +95,11 @@ export function validateParentsSettings(
   }
   if (hasDigest(v.gradeNotify ?? 'digest') && !TIME_RE.test(v.digestTime ?? DEFAULT_DIGEST_TIME)) {
     e.digestTime = t('settingsParents.digestTimeInvalid')
+  }
+  if (v.weeklyDigest) {
+    const w = v.weeklyTime ?? DEFAULT_WEEKLY_TIME
+    if (!TIME_RE.test(w)) e.weeklyTime = t('settingsParents.weeklyTimeInvalid')
+    else if (isQuietTime(w)) e.weeklyTime = t('settingsParents.weeklyTimeQuiet')
   }
   return e
 }
