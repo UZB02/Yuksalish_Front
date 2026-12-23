@@ -364,7 +364,10 @@
     "announcements": "E'lonlar",
     "announcementsHelp": "Maktab va sinf rahbari e'lonlari Telegramga keladi.",
     "announcementsShort": "E'lonlar",
-    "announcementsNote": "Muhim e'lonlar o'chirib qo'yilsa ham baribir keladi."
+    "announcementsNote": "Muhim e'lonlar o'chirib qo'yilsa ham baribir keladi.",
+    "surveys": "So'rovnomalar",
+    "surveysHelp": "Maktab yangi so'rovnoma e'lon qilganda Telegramga xabar keladi.",
+    "surveysShort": "So'rovnomalar"
   },
   "profile": {
     "language": "Til",
@@ -489,5 +492,39 @@
     "contractPdfNo": "Shartnoma hali tuzilmagan",
     "contractPdfError": "Shartnomani yuklab bo'lmadi. Qayta urinib ko'ring.",
     "contractPdfFor": "Shartnomani PDF ko'rinishida yuklab olish"
+  },
+  "surveys": {
+    "title": "So'rovnomalar",
+    "empty": "Hozircha so'rovnoma yo'q.",
+    "more": "Yana ko'rsatish",
+    "deadline": "Muddat: {date}",
+    "questionCount": "{n} savol",
+    "anonymous": "Anonim",
+    "answeredInfo": "Javob berilgan",
+    "tag": {
+      "new": "Yangi",
+      "sent": "Yuborilgan",
+      "ended": "Tugagan"
+    },
+    "newCount": "{n} ta yangi so'rovnoma",
+    "notFound": "So'rovnoma topilmadi.",
+    "chooseChild": "Farzandni tanlang",
+    "anonymousNotice": "Anonim so'rovnoma: maktab kim javob berganini ko'rmaydi.",
+    "finalNotice": "Javobni yuborgandan keyin o'zgartirib bo'lmaydi.",
+    "scaleLow": "Juda yomon",
+    "scaleHigh": "A'lo",
+    "optional": "Ixtiyoriy, 1000 belgigacha",
+    "required": "Bu savolga javob bering.",
+    "requiredError": "Majburiy savollarga javob bering.",
+    "emptyError": "Kamida bitta savolga javob bering.",
+    "submit": "Yuborish",
+    "thanks": "Rahmat!",
+    "thanksText": "Javobingiz qabul qilindi.",
+    "nextChild": "Keyingi farzand uchun to'ldirish",
+    "toList": "So'rovnomalarga qaytish",
+    "alreadyAnswered": "Javobingiz yuborilgan.",
+    "ended": "So'rovnoma yakunlangan.",
+    "conflict": "So'rovnoma yopilgan, o'zgargan yoki siz allaqachon javob bergansiz.",
+    "invalid": "Javoblarni tekshirib, qayta yuboring."
   }
 }

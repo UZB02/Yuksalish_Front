@@ -24,6 +24,7 @@ export const PARENTS_KEYS = [
   'digestIncludeConduct',
   'digestIncludeAttendance',
   'examNotify',
+  'surveys',
 ] as const
 export type ParentsKey = (typeof PARENTS_KEYS)[number]
 export type ParentsFormErrors = Partial<Record<ParentsKey, string>>
@@ -60,6 +61,7 @@ export const DEFAULT_PARENTS_FORM: ParentsSettings = {
   digestIncludeConduct: true,
   digestIncludeAttendance: true,
   examNotify: true,
+  surveys: false,
   absenceNotify: { mode: 'delayed', delayMinutes: 15, endOfDayTime: DEFAULT_END_OF_DAY },
 }
 

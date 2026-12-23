@@ -7,7 +7,15 @@ export interface Child {
   hasPhoto: boolean
 }
 export type Section =
-  'grades' | 'attendance' | 'conduct' | 'rating' | 'timetable' | 'exams' | 'homeroom' | 'finance'
+  | 'grades'
+  | 'attendance'
+  | 'conduct'
+  | 'rating'
+  | 'timetable'
+  | 'exams'
+  | 'homeroom'
+  | 'finance'
+  | 'surveys'
 export type AttCategory = 'present' | 'late' | 'absent_excused' | 'absent_unexcused'
 export type DayStatus = AttCategory | 'partial'
 export interface AttCounts {
@@ -74,6 +82,9 @@ export interface Summary {
   tomorrow?: { date: string; changes: Lesson[] }
   /** kalit yo'q = moliya o'chiq; null = yoqilgan, lekin ko'rsatadigan ma'lumot yo'q */
   finance?: FinanceBrief | null
+  /** kalit faqat so'rovnomalar yoqilganda keladi */
+  surveys?: boolean
+  surveysPending?: number
 }
 export interface FinanceNext {
   period: string
@@ -214,6 +225,7 @@ export const NOTIFY_KINDS = [
   'exams',
   'finance',
   'announcements',
+  'surveys',
 ] as const
 export type NotifyKind = (typeof NOTIFY_KINDS)[number]
 export type NotifyFlags = Record<NotifyKind, boolean>
@@ -229,6 +241,30 @@ export interface NotifyPrefs extends NotifyFlags {
     schoolName: string
     available?: Partial<NotifyFlags>
   } & NotifyFlags)[]
+}
+
+/** Ota-onalar so'rovnomasi (GET /parent/surveys[/:id]); `questions` faqat tafsilotda */
+export interface SurveyQuestion {
+  id: string
+  type: 'single' | 'multi' | 'scale5' | 'text'
+  text: string
+  options: string[]
+  required: boolean
+}
+export interface Survey {
+  id: string
+  title: string
+  description: string
+  anonymous: boolean
+  perChild: boolean
+  schoolName: string | null
+  closesAt: string | null
+  publishedAt: string | null
+  state: 'active' | 'ended'
+  answered: boolean
+  children: { linkId: string; fullName: string; className: string; answered: boolean }[]
+  questionCount: number
+  questions?: SurveyQuestion[]
 }
 
 /** Ota-onaga e'lon (GET /parent/announcements[/:id]). Ro'yxatda `excerpt`, tafsilotda `body` */

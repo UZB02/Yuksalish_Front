@@ -48,7 +48,8 @@ const kinds = computed(() =>
   NOTIFY_KINDS.filter(
     (k) =>
       prefs.value?.available?.[k] !== false &&
-      ((k !== 'finance' && k !== 'announcements') || typeof prefs.value?.[k] === 'boolean'),
+      ((k !== 'finance' && k !== 'announcements' && k !== 'surveys') ||
+        typeof prefs.value?.[k] === 'boolean'),
   ),
 )
 const childKinds = (c: NotifyPrefs['children'][number]) =>

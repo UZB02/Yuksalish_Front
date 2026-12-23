@@ -21,6 +21,7 @@ const mountView = () =>
         ParentsPanel: { template: '<div data-testid="links-panel" />' },
         ParentsCoveragePanel: { template: '<div data-testid="coverage-panel" />' },
         ParentAnnouncementsPanel: { template: '<div data-testid="announce-panel" />' },
+        ParentSurveysPanel: { template: '<div data-testid="surveys-panel" />' },
         NeedsSchool: { template: '<div data-testid="needs-school" />' },
       },
     },
@@ -95,5 +96,14 @@ describe('ParentsView', () => {
     const w = mountView()
     expect(w.findAll('[role="tab"]')).toHaveLength(1)
     expect(w.find('[data-testid="announce-panel"]').exists()).toBe(true)
+  })
+
+  it("So'rovnomalar yorlig'i faqat parents.surveys ruxsatida", async () => {
+    loginAs('school_admin', ['parents.manage'])
+    expect(mountView().find('[data-testid="parents-tab-surveys"]').exists()).toBe(false)
+    loginAs('school_admin', ['parents.surveys'])
+    const w = mountView()
+    expect(w.findAll('[role="tab"]')).toHaveLength(1)
+    expect(w.find('[data-testid="surveys-panel"]').exists()).toBe(true)
   })
 })

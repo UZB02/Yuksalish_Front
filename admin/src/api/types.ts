@@ -3208,7 +3208,85 @@ export interface ParentsSettings {
   digestIncludeConduct: boolean
   digestIncludeAttendance: boolean
   examNotify: boolean
+  surveys: boolean
   absenceNotify: { mode: AbsenceNotifyMode; delayMinutes: number; endOfDayTime?: string }
+}
+
+// ---- Ota-onalar so'rovnomalari (/parent-surveys) ----
+export type SurveyStatus = 'draft' | 'open' | 'closed'
+export type SurveyQuestionType = 'single' | 'multi' | 'scale5' | 'text'
+
+export interface SurveyQuestion {
+  id: string
+  type: SurveyQuestionType
+  text: string
+  options: string[]
+  required: boolean
+}
+export interface Survey {
+  id: string
+  title: string
+  description: string
+  audience: {
+    type: AnnouncementAudienceType
+    classes: { id: string; name: string | null }[]
+    studentIds: string[]
+  }
+  anonymous: boolean
+  perChild: boolean
+  questions: SurveyQuestion[]
+  status: SurveyStatus
+  accepting: boolean
+  opensAt: string | null
+  closesAt: string | null
+  publishedAt: string | null
+  closedAt: string | null
+  reminderSentAt: string | null
+  createdAt: string
+  authorName: string | null
+  responseCount: number
+}
+export interface SurveyPayload {
+  title: string
+  description: string
+  audience: AnnouncementAudiencePayload
+  anonymous: boolean
+  perChild: boolean
+  questions: (Omit<SurveyQuestion, 'id'> & { id?: string })[]
+  closesAt: string | null
+}
+export type SurveyUpdatePayload = Partial<Omit<SurveyPayload, 'anonymous'>>
+
+export interface SurveyQuestionResult {
+  id: string
+  type: SurveyQuestionType
+  text: string
+  answered: number
+  options?: { label: string; count: number; percent: number }[]
+  average?: number | null
+  distribution?: { value: number; count: number; percent: number }[]
+  texts?: { text: string; author?: string | null }[]
+}
+export type SurveyClassResult =
+  | {
+      classId: string
+      name: string | null
+      hidden: false
+      count: number
+      questions: SurveyQuestionResult[]
+    }
+  | { classId: string; name: string | null; hidden: true }
+export interface SurveyResults {
+  surveyId: string
+  title: string
+  anonymous: boolean
+  perChild: boolean
+  status: SurveyStatus
+  total: number
+  eligible: number
+  minClassResponses: number
+  questions: SurveyQuestionResult[]
+  classes: SurveyClassResult[]
 }
 
 // ---- Ota-onalarga e'lonlar (/parent-announcements) ----

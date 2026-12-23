@@ -79,6 +79,18 @@ export const routes: RouteRecordRaw[] = [
         meta: { title: 'ann.one' },
       },
       {
+        path: 'surveys',
+        name: 'surveys',
+        component: () => import('@/views/SurveysView.vue'),
+        meta: { title: 'surveys.title' },
+      },
+      {
+        path: 'surveys/:id',
+        name: 'survey',
+        component: () => import('@/views/SurveyView.vue'),
+        meta: { title: 'surveys.title' },
+      },
+      {
         path: 'timetable',
         name: 'timetable',
         component: () => import('@/views/TimetableView.vue'),

@@ -166,6 +166,21 @@ const barClass = (v: number) => (v >= 4 ? 'bg-brand' : v === 3 ? 'bg-warn' : 'bg
         </section>
 
         <RouterLink
+          v-if="s.surveys && (s.surveysPending ?? 0) > 0"
+          to="/surveys"
+          class="card flex items-center gap-3"
+          data-testid="home-surveys"
+        >
+          <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-muted text-brand"
+            ><Icon name="doc"
+          /></span>
+          <span class="flex-1 font-semibold">{{
+            t('surveys.newCount', { n: s.surveysPending })
+          }}</span>
+          <Icon name="chevron" class="text-fg-soft" />
+        </RouterLink>
+
+        <RouterLink
           v-if="fin"
           to="/finance"
           class="card block"
