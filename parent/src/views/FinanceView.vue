@@ -5,6 +5,7 @@ import BottomSheet from '@/components/BottomSheet.vue'
 import PageHead from '@/components/PageHead.vue'
 import StateBox from '@/components/StateBox.vue'
 import { dayMonth, toYmd } from '@/lib/dates'
+import { saveBlob } from '@/lib/download'
 import { apiBlob, apiPage, isNotFound } from '@/lib/http'
 import { useChildLoad } from '@/lib/load'
 import { daysUntil, fmtNum, fmtSum, periodMonth } from '@/lib/money'
@@ -165,16 +166,6 @@ const payMeta = (p: FinancePayment) =>
     .join(' · ')
 
 // ---- PDF: Authorization bilan fetch -> blob -> yuklab olish (iOS uchun ham shu yo'l)
-function saveBlob(blob: Blob, name: string) {
-  const url = URL.createObjectURL(blob)
-  const a = document.createElement('a')
-  a.href = url
-  a.download = name
-  document.body.appendChild(a)
-  a.click()
-  a.remove()
-  setTimeout(() => URL.revokeObjectURL(url), 1000)
-}
 const pdfBusy = ref('')
 const pdfError = ref(false)
 async function downloadReceipt(p: FinancePayment) {

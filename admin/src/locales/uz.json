@@ -3766,6 +3766,10 @@
         "label": "Imtihon natijalari",
         "hint": "Yakunlangan imtihon natijalari ko'rinadi."
       },
+      "showReportCard": {
+        "label": "Chorak tabeli",
+        "hint": "Ota-ona farzandining chorak tabelini ko'radi va PDF yuklaydi. Standart: yopiq."
+      },
       "showRating": {
         "label": "Reyting",
         "hint": "Farzandning o'rni ko'rinadi; boshqa o'quvchilarning ismlari ko'rsatilmaydi."

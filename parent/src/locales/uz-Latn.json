@@ -183,6 +183,28 @@
     "gradeN": "{n} baho",
     "history": "Baholar tarixi"
   },
+  "report": {
+    "title": "Chorak tabeli",
+    "button": "Tabel",
+    "current": "Chorak hali tugamagan — {date} holati",
+    "year": "{year} o'quv yili",
+    "homeroom": "Sinf rahbari: {name}",
+    "count": "Baholar",
+    "average": "O'rtacha",
+    "final": "Chorak",
+    "attendanceConduct": "Davomat va xulq",
+    "stat": {
+      "excused": "sababli",
+      "unexcused": "sababsiz",
+      "late": "kechikkan",
+      "partial": "qisman (kun)",
+      "positive": "ijobiy xulq",
+      "negative": "salbiy xulq",
+      "rank": "maktabda o'rin"
+    },
+    "pdf": "PDF yuklab olish",
+    "pdfError": "PDF yuklab bo'lmadi. Qayta urinib ko'ring."
+  },
   "period": {
     "year": "Yil",
     "quarter": "{n}-chorak"

@@ -55,6 +55,12 @@ export const routes: RouteRecordRaw[] = [
         meta: { title: 'grades.subject' },
       },
       {
+        path: 'report-card',
+        name: 'report-card',
+        component: () => import('@/views/ReportCardView.vue'),
+        meta: { title: 'report.title' },
+      },
+      {
         path: 'attendance',
         name: 'attendance',
         component: () => import('@/views/AttendanceView.vue'),
