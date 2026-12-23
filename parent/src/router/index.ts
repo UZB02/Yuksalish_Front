@@ -79,6 +79,18 @@ export const routes: RouteRecordRaw[] = [
         meta: { title: 'ann.one' },
       },
       {
+        path: 'events',
+        name: 'events',
+        component: () => import('@/views/EventsView.vue'),
+        meta: { title: 'events.title' },
+      },
+      {
+        path: 'events/:id',
+        name: 'event',
+        component: () => import('@/views/EventView.vue'),
+        meta: { title: 'events.one' },
+      },
+      {
         path: 'timetable',
         name: 'timetable',
         component: () => import('@/views/TimetableView.vue'),

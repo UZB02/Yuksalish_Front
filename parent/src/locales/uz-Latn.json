@@ -271,7 +271,8 @@
     "tgLinked": "Ulangan",
     "tgUnlinked": "Ulanmagan",
     "installSub": "Bosh ekranga qo'shish",
-    "finance": "To'lovlar"
+    "finance": "To'lovlar",
+    "events": "Tadbirlar"
   },
   "exams": {
     "empty": "Imtihon natijalari yo'q.",
@@ -364,7 +365,10 @@
     "announcements": "E'lonlar",
     "announcementsHelp": "Maktab va sinf rahbari e'lonlari Telegramga keladi.",
     "announcementsShort": "E'lonlar",
-    "announcementsNote": "Muhim e'lonlar o'chirib qo'yilsa ham baribir keladi."
+    "announcementsNote": "Muhim e'lonlar o'chirib qo'yilsa ham baribir keladi.",
+    "events": "Majlis va tadbirlar",
+    "eventsHelp": "Yangi majlis yoki tadbir, o'zgarish va eslatmalar Telegramga keladi.",
+    "eventsShort": "Tadbirlar"
   },
   "profile": {
     "language": "Til",
@@ -489,5 +493,50 @@
     "contractPdfNo": "Shartnoma hali tuzilmagan",
     "contractPdfError": "Shartnomani yuklab bo'lmadi. Qayta urinib ko'ring.",
     "contractPdfFor": "Shartnomani PDF ko'rinishida yuklab olish"
+  },
+  "monthsShort": [
+    "yan",
+    "fev",
+    "mar",
+    "apr",
+    "may",
+    "iyun",
+    "iyul",
+    "avg",
+    "sen",
+    "okt",
+    "noy",
+    "dek"
+  ],
+  "events": {
+    "title": "Tadbirlar",
+    "one": "Tadbir",
+    "tabs": "Tadbirlar ro'yxati",
+    "upcoming": "Yaqinlashayotgan",
+    "past": "O'tgan",
+    "emptyUpcoming": "Yaqin orada tadbir yo'q.",
+    "emptyPast": "O'tgan tadbirlar yo'q.",
+    "notFound": "Tadbir topilmadi yoki qaytarib olingan.",
+    "kind": {
+      "meeting": "Majlis",
+      "event": "Tadbir"
+    },
+    "tag": {
+      "wait": "Javob kutilmoqda",
+      "yes": "Qatnashaman",
+      "no": "Qatnasha olmayman",
+      "cancelled": "Bekor qilindi"
+    },
+    "next": "Eng yaqin tadbir",
+    "all": "Barcha tadbirlar",
+    "deadline": "Javob berish muddati: {date}",
+    "question": "Qatnashasizmi?",
+    "yes": "Qatnashaman",
+    "no": "Qatnasha olmayman",
+    "hint": "Javobni muddatgacha o'zgartirish mumkin. Telegram bot ulangan bo'lsa, tadbirdan 1 kun va 2 soat oldin eslatma keladi.",
+    "closedCancelled": "Tadbir bekor qilingan, javob qabul qilinmaydi.",
+    "closedStarted": "Tadbir boshlangan, javobni o'zgartirib bo'lmaydi.",
+    "closedDeadline": "Javob berish muddati tugagan.",
+    "closedConflict": "Javob qabul qilish yopilgan."
   }
 }

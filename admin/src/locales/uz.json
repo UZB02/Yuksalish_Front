@@ -1115,7 +1115,10 @@
       "title": "Boshlang'ich qoldiq",
       "checking": "Faol qoldiq tekshirilmoqda…",
       "kind": "Turi",
-      "kinds": { "debt": "Qarz", "advance": "Avans" },
+      "kinds": {
+        "debt": "Qarz",
+        "advance": "Avans"
+      },
       "kindHint": {
         "debt": "O'quvchining maktab oldidagi qarzi (qoldiq oshadi).",
         "advance": "O'quvchining oldindan to'langan puli (qoldiq kamayadi)."
@@ -1161,8 +1164,17 @@
       "statusExists": "Qoldig'i bor",
       "statusError": "Xato",
       "filter": "Holat bo'yicha filtr",
-      "filters": { "all": "Hammasi", "ok": "Yoziladi", "exists": "Qoldig'i bor", "error": "Xato" },
-      "status": { "ok": "yoziladi", "exists": "o'tkaziladi", "error": "xato" },
+      "filters": {
+        "all": "Hammasi",
+        "ok": "Yoziladi",
+        "exists": "Qoldig'i bor",
+        "error": "Xato"
+      },
+      "status": {
+        "ok": "yoziladi",
+        "exists": "o'tkaziladi",
+        "error": "xato"
+      },
       "errorsFile": "Xatolar (Excel)",
       "tableCaption": "Import qatorlari",
       "colStudent": "O'quvchi",
@@ -3163,7 +3175,8 @@
       "label": "Bo'limlar",
       "links": "Bog'lanishlar",
       "coverage": "Qamrov",
-      "announcements": "E'lonlar"
+      "announcements": "E'lonlar",
+      "events": "Majlislar va tadbirlar"
     },
     "announcements": {
       "title": "E'lonlar",
@@ -3592,6 +3605,97 @@
       "changed": "Ma'lumot o'zgargan. Tekshiruvni qayta bajaring.",
       "again": "Yana tekshirish",
       "close": "Yopish"
+    },
+    "events": {
+      "title": "Majlislar va tadbirlar",
+      "new": "Yangi tadbir",
+      "excel": "Excel",
+      "prevMonth": "Oldingi oy",
+      "nextMonth": "Keyingi oy",
+      "months": [
+        "Yanvar",
+        "Fevral",
+        "Mart",
+        "Aprel",
+        "May",
+        "Iyun",
+        "Iyul",
+        "Avgust",
+        "Sentabr",
+        "Oktabr",
+        "Noyabr",
+        "Dekabr"
+      ],
+      "loadFailed": "Tadbirlarni yuklab bo'lmadi",
+      "empty": "Bu oyda tadbir yo'q",
+      "emptyText": "\"Yangi tadbir\" tugmasi bilan majlis yoki tadbir yarating.",
+      "selectHint": "Ro'yxatdan tadbirni tanlang",
+      "kind": {
+        "meeting": "Majlis",
+        "event": "Tadbir"
+      },
+      "cancelled": "Bekor qilingan",
+      "noRsvp": "Javob so'ralmagan",
+      "counts": "{yes} ha · {no} yo'q",
+      "kpi": {
+        "yes": "Qatnashadi",
+        "no": "Qatnashmaydi",
+        "noAnswer": "Javobsiz"
+      },
+      "classTable": "Sinflar bo'yicha javoblar",
+      "colClass": "Sinf",
+      "colAnswers": "Javoblar",
+      "colCounts": "Ha / Yo'q / —",
+      "list": "Ro'yxat (ota-ona · farzand · javob)",
+      "colParent": "Ota-ona",
+      "colChild": "Farzand",
+      "colAnswer": "Javob",
+      "answer": {
+        "yes": "Ha",
+        "no": "Yo'q",
+        "none": "—"
+      },
+      "noParents": "Bu auditoriyada ota-ona topilmadi",
+      "deadline": "Javob muddati: {when}",
+      "createdBy": "Yaratdi: {name}",
+      "edit": "Tahrirlash",
+      "cancel": "Bekor qilish",
+      "cancelConfirm": {
+        "title": "Tadbirni bekor qilasizmi?",
+        "message": "\"{title}\" bekor qilinadi, ota-onalarga xabar ketadi va eslatmalar o'chadi. Qaytarib bo'lmaydi.",
+        "confirm": "Ha, bekor qilish",
+        "back": "Orqaga",
+        "done": "Tadbir bekor qilindi"
+      },
+      "form": {
+        "createTitle": "Yangi tadbir",
+        "editTitle": "Tadbirni tahrirlash",
+        "kind": "Turi",
+        "subject": "Sarlavha",
+        "description": "Matn (ixtiyoriy)",
+        "date": "Sana",
+        "start": "Boshlanish",
+        "end": "Tugash",
+        "place": "Joy (ixtiyoriy)",
+        "rsvp": "Qatnashish so'ralsin",
+        "rsvpUntil": "Javob muddati (ixtiyoriy)",
+        "rsvpHint": "Bo'sh qoldirilsa, tadbir boshlanguncha javob berish mumkin.",
+        "timeHint": "Vaqt Toshkent bo'yicha.",
+        "titleRequired": "Sarlavhani yozing",
+        "dateRequired": "Sanani tanlang",
+        "timeRequired": "Vaqtni kiriting",
+        "endBeforeStart": "Tugash vaqti boshlanishdan keyin bo'lishi kerak",
+        "startPast": "Boshlanish vaqti kelajakda bo'lishi kerak",
+        "rsvpAfterStart": "Javob muddati tadbir boshlanishidan kech bo'lmasligi kerak",
+        "audienceRequired": "Kimga yuborilishini tanlang",
+        "noOwnClasses": "Sizda sinf rahbari bo'lgan sinf yo'q: tadbir yaratib bo'lmaydi.",
+        "save": "Saqlash",
+        "create": "Yaratish va xabar yuborish",
+        "close": "Yopish",
+        "created": "Tadbir yaratildi",
+        "saved": "O'zgarishlar saqlandi",
+        "errorTitle": "Saqlanmadi"
+      }
     }
   },
   "settingsFinance": {
@@ -3672,14 +3776,21 @@
       }
     },
     "options": {
-      "roundingMode": { "floor": "pastga", "round": "yaqiniga", "ceil": "yuqoriga" },
+      "roundingMode": {
+        "floor": "pastga",
+        "round": "yaqiniga",
+        "ceil": "yuqoriga"
+      },
       "midMode": {
         "full": "to'liq oy",
         "half": "yarim oy",
         "prorata": "kunlarga mutanosib",
         "none": "hisoblanmaydi"
       },
-      "fiscalMode": { "off": "O'chiq", "local": "Mahalliy" }
+      "fiscalMode": {
+        "off": "O'chiq",
+        "local": "Mahalliy"
+      }
     },
     "months": {
       "jan": "Yan",
@@ -3829,6 +3940,10 @@
       "examNotify": {
         "label": "Imtihon natijasi xabari",
         "hint": "Imtihon yakunlanib, natijani ko'rsatish ruxsat etilganda ota-onaga bir marta xabar yuboriladi."
+      },
+      "events": {
+        "label": "Majlislar va tadbirlar",
+        "hint": "Ota-ona ilovada majlis va tadbirlarni ko'radi va qatnashishini belgilaydi. Standart: yopiq."
       }
     },
     "options": {
@@ -5453,7 +5568,8 @@
       "parent": "Ota-ona kabineti",
       "parent_announcement": "Ota-onalarga e'lon",
       "finance": "Moliya",
-      "teacher_activity": "O'qituvchilar faolligi"
+      "teacher_activity": "O'qituvchilar faolligi",
+      "event": "Majlislar va tadbirlar"
     },
     "entities": {
       "academic_year": "O'quv yili",
@@ -5496,7 +5612,8 @@
       "bulk_operation": "Ommaviy amal",
       "student_balance": "O'quvchi qoldig'i",
       "LedgerEntry": "Jurnal yozuvi",
-      "CashDay": "Kassa kuni"
+      "CashDay": "Kassa kuni",
+      "school_event": "Majlis yoki tadbir"
     },
     "actions": {
       "finance": {
@@ -5809,6 +5926,11 @@
         "delete": "Fanni o'chirdi",
         "activate": "Fanni faollashtirdi",
         "deactivate": "Fanni nofaol qildi"
+      },
+      "event": {
+        "create": "Majlis yoki tadbir yaratdi",
+        "update": "Majlis yoki tadbirni o'zgartirdi",
+        "cancel": "Majlis yoki tadbirni bekor qildi"
       }
     },
     "verbs": {

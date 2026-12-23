@@ -21,6 +21,7 @@ const mountView = () =>
         ParentsPanel: { template: '<div data-testid="links-panel" />' },
         ParentsCoveragePanel: { template: '<div data-testid="coverage-panel" />' },
         ParentAnnouncementsPanel: { template: '<div data-testid="announce-panel" />' },
+        ParentEventsPanel: { template: '<div data-testid="events-panel" />' },
         NeedsSchool: { template: '<div data-testid="needs-school" />' },
       },
     },
@@ -80,7 +81,7 @@ describe('ParentsView', () => {
     expect(w.find('[data-testid="parents-tab-announcements"]').exists()).toBe(false)
   })
 
-  it("parents.announce bilan (manage'siz): faqat E'lonlar yorlig'i, boshqa panellar yo'q", () => {
+  it("parents.announce bilan (manage'siz): faqat E'lonlar va Tadbirlar yorliqlari, boshqa panellar yo'q", () => {
     loginAs('school_admin', ['parents.announce'])
     const w = mountView()
     expect(w.find('[data-testid="parents-tab-announcements"]').exists()).toBe(true)
@@ -93,7 +94,22 @@ describe('ParentsView', () => {
   it("sinf rahbari (parents.announce.class): faqat E'lonlar yorlig'i", () => {
     loginAs('teacher', ['parents.announce.class'])
     const w = mountView()
-    expect(w.findAll('[role="tab"]')).toHaveLength(1)
+    expect(w.findAll('[role="tab"]').map((x) => x.attributes('data-testid'))).toEqual([
+      'parents-tab-announcements',
+      'parents-tab-events',
+    ])
     expect(w.find('[data-testid="announce-panel"]').exists()).toBe(true)
+  })
+
+  it("tadbirlar yorlig'i: faqat parents.announce(.class) bilan", async () => {
+    loginAs('teacher', ['parents.announce.class'])
+    const w = mountView()
+    await w.get('[data-testid="parents-tab-events"]').trigger('click')
+    expect(w.find('[data-testid="events-panel"]').exists()).toBe(true)
+
+    loginAs('school_admin', ['parents.manage'])
+    const other = mountView()
+    expect(other.find('[data-testid="parents-tab-events"]').exists()).toBe(false)
+    expect(other.find('[data-testid="events-panel"]').exists()).toBe(false)
   })
 })

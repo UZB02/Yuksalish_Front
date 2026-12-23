@@ -40,6 +40,7 @@ export const menuItems: NavItem[] = [
     labelKey: 'menu.finance',
     section: 'finance',
   },
+  { id: 'events', to: '/events', icon: 'calendar', labelKey: 'menu.events', section: 'events' },
   { id: 'rating', to: '/rating', icon: 'trophy', labelKey: 'menu.rating', section: 'rating' },
   { id: 'conduct', to: '/conduct', icon: 'heart', labelKey: 'menu.conduct', section: 'conduct' },
   { id: 'homeroom', to: '/homeroom', icon: 'user', labelKey: 'menu.homeroom', section: 'homeroom' },

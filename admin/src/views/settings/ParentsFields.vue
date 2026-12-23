@@ -9,6 +9,7 @@ import {
   ABSENCE_MODES,
   DEFAULT_DIGEST_TIME,
   DEFAULT_END_OF_DAY,
+  DEFAULT_PARENTS_FORM,
   DELAY_MAX,
   DELAY_MIN,
   GRADE_NOTIFY_MODES,
@@ -59,8 +60,9 @@ const gradeModeOptions = computed(() =>
 const gradeMode = computed(() => props.modelValue.gradeNotify ?? 'digest')
 const digestOn = computed(() => hasDigest(gradeMode.value))
 const digestTime = computed(() => props.modelValue.digestTime ?? DEFAULT_DIGEST_TIME)
-/** Eski saqlangan sozlamada maydon bo'lmasa standart (true) ko'rsatiladi */
-const flagOr = (k: ParentsKey) => (props.modelValue[k] as boolean | undefined) ?? true
+/** Eski saqlangan sozlamada maydon bo'lmasa standart qiymat ko'rsatiladi */
+const flagOr = (k: ParentsKey) =>
+  (props.modelValue[k] as boolean | undefined) ?? (DEFAULT_PARENTS_FORM[k] as boolean)
 /** Rejimga bog'liq maydonlar: yakun rejimida bo'lmasa yashiriladi */
 const visible = (k: ParentsKey) =>
   k === 'digestTime' || k === 'digestIncludeConduct' || k === 'digestIncludeAttendance'

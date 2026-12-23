@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
 import Avatar from '@/components/Avatar.vue'
 import HomeAnnouncementCard from '@/components/HomeAnnouncementCard.vue'
+import HomeEventCard from '@/components/HomeEventCard.vue'
 import Icon from '@/components/Icon.vue'
 import PageHead from '@/components/PageHead.vue'
 import StateBox from '@/components/StateBox.vue'
@@ -164,6 +165,8 @@ const barClass = (v: number) => (v >= 4 ? 'bg-brand' : v === 3 ? 'bg-warn' : 'bg
             </div>
           </div>
         </section>
+
+        <HomeEventCard v-if="s.events === true" />
 
         <RouterLink
           v-if="fin"
