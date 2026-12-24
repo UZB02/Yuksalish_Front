@@ -18,6 +18,7 @@ export type Section =
   | 'reportCard'
   | 'events'
   | 'surveys'
+  | 'homework'
 export type AttCategory = 'present' | 'late' | 'absent_excused' | 'absent_unexcused'
 export type DayStatus = AttCategory | 'partial'
 export interface AttCounts {
@@ -91,6 +92,8 @@ export interface Summary {
   /** kalit faqat so'rovnomalar yoqilganda keladi */
   surveys?: boolean
   surveysPending?: number
+  /** kalit yo'q = uy vazifasi o'chiq; null = ko'rsatadigan ma'lumot yo'q */
+  homework?: { date: string; count: number; subjects: string[] } | null
 }
 /** GET /parent/children/:linkId/report-card. null blok ko'rsatilmaydi */
 export interface ReportCard {
@@ -268,6 +271,7 @@ export const NOTIFY_KINDS = [
   'announcements',
   'events',
   'surveys',
+  'homework',
 ] as const
 export type NotifyKind = (typeof NOTIFY_KINDS)[number]
 export type NotifyFlags = Record<NotifyKind, boolean>
@@ -378,4 +382,30 @@ export interface ParentEvent {
   canAnswer: boolean
   schoolName: string | null
   children: EventChild[]
+}
+
+/** GET /parent/children/:linkId/homework. `url` imzolangan (10 daqiqa) */
+export interface HomeworkAttachment {
+  id: string
+  kind: 'image' | 'pdf'
+  name: string
+  size: number
+  url: string
+  thumbUrl?: string
+}
+export interface HomeworkItem {
+  id: string
+  subject: { id: string; name: string }
+  /** faqat shu fanda bir nechta o'qituvchi bo'lsa */
+  teacherName?: string
+  lessonDate: string
+  dueDate: string
+  text: string
+  edited: boolean
+  attachments: HomeworkAttachment[]
+}
+export interface HomeworkList {
+  from: string
+  to: string
+  items: HomeworkItem[]
 }

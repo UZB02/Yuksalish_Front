@@ -52,7 +52,8 @@ const kinds = computed(() =>
         k !== 'announcements' &&
         k !== 'weekly' &&
         k !== 'events' &&
-        k !== 'surveys') ||
+        k !== 'surveys' &&
+        k !== 'homework') ||
         typeof prefs.value?.[k] === 'boolean'),
   ),
 )

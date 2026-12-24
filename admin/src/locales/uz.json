@@ -135,7 +135,8 @@
     "leadTasks": "Mening vazifalarim",
     "admissionEvents": "Tadbirlar",
     "leadReport": "Qabul hisoboti",
-    "leadNetwork": "Qabul: barcha maktablar"
+    "leadNetwork": "Qabul: barcha maktablar",
+    "homework": "Uy vazifalari"
   },
   "leads": {
     "title": "Lidlar",
@@ -2038,7 +2039,8 @@
       "exams": "Imtihonlar",
       "parents": "Ota-onalar",
       "finance": "Moliya",
-      "leads": "Qabul (lidlar)"
+      "leads": "Qabul (lidlar)",
+      "homework": "Uy vazifasi"
     },
     "items": {
       "dashboard_view": "Boshqaruv panelini ko'rish",
@@ -2078,7 +2080,10 @@
       "leads_manage": "Lidlarni boshqarish: yaratish, tahrir, bosqich, izoh, vazifa",
       "leads_convert": "Lidni o'quvchiga aylantirish",
       "leads_reports": "Lidlar hisobotlari va eksport",
-      "parents_surveys": "Ota-onalar so'rovnomalari: yaratish, nashr qilish va natijalarni ko'rish"
+      "parents_surveys": "Ota-onalar so'rovnomalari: yaratish, nashr qilish va natijalarni ko'rish",
+      "homework_create": "Uy vazifasi berish (o'z sinf va fani)",
+      "homework_view": "Uy vazifalarini va hisobotni ko'rish",
+      "homework_delete": "Uy vazifasini o'chirish (moderatsiya)"
     }
   },
   "resetPassword": {
@@ -4098,6 +4103,10 @@
       "surveys": {
         "label": "So'rovnomalar",
         "hint": "Ota-onalar ilovada maktab so'rovnomalarini ko'radi va javob beradi."
+      },
+      "homework": {
+        "label": "Uy vazifasi",
+        "hint": "Ota-ona ilovada uy vazifasini ko'radi, Telegram kunlik yakunida ertaga topshiriladiganlar soni chiqadi. Standart: yopiq."
       }
     },
     "options": {
@@ -5724,7 +5733,8 @@
       "finance": "Moliya",
       "teacher_activity": "O'qituvchilar faolligi",
       "event": "Majlislar va tadbirlar",
-      "survey": "So'rovnomalar"
+      "survey": "So'rovnomalar",
+      "homework": "Uy vazifasi"
     },
     "entities": {
       "academic_year": "O'quv yili",
@@ -5769,7 +5779,8 @@
       "LedgerEntry": "Jurnal yozuvi",
       "CashDay": "Kassa kuni",
       "school_event": "Majlis yoki tadbir",
-      "survey": "So'rovnoma"
+      "survey": "So'rovnoma",
+      "homework": "Uy vazifasi"
     },
     "actions": {
       "finance": {
@@ -6093,6 +6104,11 @@
         "publish": "So'rovnomani nashr qildi",
         "close": "So'rovnomani yopdi",
         "delete": "So'rovnoma qoralamasini o'chirdi"
+      },
+      "homework": {
+        "create": "Uy vazifasi berildi",
+        "update": "Uy vazifasi o'zgartirildi",
+        "delete": "Uy vazifasi o'chirildi"
       }
     },
     "verbs": {
@@ -8011,5 +8027,102 @@
     "codeCopied": "Imtihon kodi nusxalandi",
     "resultsError": "Natijalarni yuklab bo'lmadi.",
     "retry": "Qayta urinish"
+  },
+  "homework": {
+    "title": "Uy vazifasi",
+    "new": "Vazifa",
+    "allClasses": "Barcha sinflar",
+    "allSubjects": "Barcha fanlar",
+    "prevWeek": "Oldingi hafta",
+    "nextWeek": "Keyingi hafta",
+    "loadFailed": "Uy vazifalarini yuklab bo'lmadi",
+    "empty": "Bu haftada topshiriladigan uy vazifasi yo'q.",
+    "fileCount": "{n} fayl",
+    "legendTeacher": "Kartalar topshirish muddati bo'yicha. Ko'k: o'zimniki (tahrirlash mumkin), kulrang: boshqalarniki (faqat ko'rish).",
+    "legendAdmin": "Kartalar topshirish muddati bo'yicha.",
+    "weekdays": {
+      "0": "Du",
+      "1": "Se",
+      "2": "Ch",
+      "3": "Pa",
+      "4": "Ju",
+      "5": "Sh",
+      "6": "Ya"
+    },
+    "tabs": {
+      "label": "Uy vazifalari bo'limlari",
+      "week": "Hafta",
+      "report": "Hisobot"
+    },
+    "detail": {
+      "lesson": "dars {date}",
+      "due": "muddat {date}",
+      "edited": "o'zgartirildi",
+      "edit": "Tahrirlash",
+      "download": "{name} faylini yuklab olish"
+    },
+    "delete": {
+      "title": "Vazifani o'chirasizmi?",
+      "text": "{name} vazifasi o'chiriladi va ota-onalarga ko'rinmaydi.",
+      "action": "O'chirish",
+      "done": "Vazifa o'chirildi"
+    },
+    "form": {
+      "title": "Uy vazifasi",
+      "editTitle": "Uy vazifasini tahrirlash",
+      "class": "Sinf",
+      "subject": "Fan",
+      "choose": "Tanlang",
+      "text": "Vazifa matni",
+      "lessonDate": "Dars sanasi",
+      "dueDate": "Topshirish muddati",
+      "quickLabel": "Muddatni tez tanlash",
+      "quick": {
+        "tomorrow": "Ertaga",
+        "next": "Keyingi dars",
+        "week": "1 haftadan keyin"
+      },
+      "files": "Fayllar (ixtiyoriy, {n} tagacha)",
+      "drop": "Rasm yoki PDF (5 MB gacha): tortib tashlang yoki tanlang",
+      "removeFile": "{name} faylini olib tashlash",
+      "file": {
+        "type": "{name}: faqat rasm (JPG, PNG, WEBP) yoki PDF",
+        "size": "{name}: fayl 5 MB dan katta",
+        "count": "Ko'pi bilan {n} ta fayl"
+      },
+      "copy": "Boshqa sinflarga ham",
+      "rules": "Faqat shu sinf va fanga biriktirilgan yoki shu kungi o'rinbosar o'qituvchi beradi. Tahrir: muallif, muddat tugaguncha.",
+      "partial": "Vazifa saqlandi, lekin qolgan qism bajarilmadi. Saqlashni qayta bosing.",
+      "cancel": "Bekor",
+      "save": "Saqlash",
+      "created": "Uy vazifasi saqlandi",
+      "saved": "O'zgarishlar saqlandi",
+      "errors": {
+        "classRequired": "Sinfni tanlang",
+        "subjectRequired": "Fanni tanlang",
+        "textRequired": "Vazifa matnini yozing",
+        "dateRequired": "Sanani tanlang",
+        "lessonRange": "Dars sanasi bugun yoki oldingi {n} kun ichida bo'lishi kerak",
+        "dueRange": "Muddat dars sanasidan boshlab 30 kun ichida bo'lishi kerak"
+      }
+    },
+    "report": {
+      "from": "Boshlanish",
+      "to": "Tugash",
+      "rangeError": "Sana oralig'i noto'g'ri",
+      "total": "jami vazifa",
+      "gave": "vazifa bergan o'qituvchi",
+      "none": "bermagan o'qituvchi",
+      "empty": "Bu davrda ma'lumot yo'q",
+      "teacher": "O'qituvchi",
+      "count": "Vazifalar",
+      "withFiles": "Faylli",
+      "last": "Oxirgi dars"
+    },
+    "add": "Uy vazifasi",
+    "off": {
+      "title": "Bo'lim yoqilmagan",
+      "text": "Uy vazifasi bo'limi maktabda o'chiq: yangi vazifa berib yoki tahrirlab bo'lmaydi. Avvalgilarini ko'rish va o'chirish mumkin."
+    }
   }
 }

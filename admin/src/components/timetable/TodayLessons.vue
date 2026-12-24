@@ -4,11 +4,13 @@ import { useI18n } from 'vue-i18n'
 import { CalendarClock } from 'lucide-vue-next'
 import { timetableApi } from '@/api/timetable.api'
 import type { MyTodayLessons, TodayAttendanceStatus, TodayLesson } from '@/api/types'
+import HomeworkFormModal, { type HomeworkPreset } from '@/components/homework/HomeworkFormModal.vue'
 import BaseBadge from '@/components/ui/BaseBadge.vue'
 import Skeleton from '@/components/ui/Skeleton.vue'
 import OverrideTypeBadge from './OverrideTypeBadge.vue'
 import { PERMISSIONS } from '@/constants/permissions'
 import { useAuthStore } from '@/stores/auth'
+import { useHomeworkFlagStore } from '@/stores/homeworkFlag'
 
 /**
  * "Bugungi darslarim": o'qituvchining bugungi darslari (jadvaldan), davomat holati bilan.
@@ -17,6 +19,7 @@ import { useAuthStore } from '@/stores/auth'
  */
 const { t } = useI18n()
 const auth = useAuthStore()
+const homeworkFlag = useHomeworkFlagStore()
 
 const data = ref<MyTodayLessons | null>(null)
 const loading = ref(true)
@@ -31,6 +34,19 @@ const canGrade = computed(
   () =>
     auth.hasPermission(PERMISSIONS.GRADES_CREATE) || auth.hasPermission(PERMISSIONS.GRADES_EDIT),
 )
+
+const canHomework = computed(
+  () => homeworkFlag.enabled && auth.hasPermission(PERMISSIONS.HOMEWORK_CREATE),
+)
+const homework = ref<HomeworkPreset | null>(null)
+const openHomework = (l: TodayLesson) =>
+  (homework.value = {
+    classId: l.classId,
+    className: l.class.name,
+    subjectId: l.subjectId,
+    subjectName: l.subject.name,
+    lessonDate: l.date,
+  })
 
 const TONES: Record<TodayAttendanceStatus, 'success' | 'warning' | 'neutral'> = {
   taken: 'success',
@@ -147,7 +163,7 @@ onMounted(async () => {
             </div>
           </div>
         </div>
-        <div v-if="!l.cancelled" class="flex shrink-0 gap-2">
+        <div v-if="!l.cancelled" class="flex shrink-0 flex-wrap gap-2">
           <RouterLink
             v-if="canAttend"
             :to="attendanceTo(l)"
@@ -164,8 +180,24 @@ onMounted(async () => {
           >
             {{ t('todayLessons.grade') }}
           </RouterLink>
+          <button
+            v-if="canHomework"
+            type="button"
+            class="inline-flex h-10 flex-1 items-center justify-center rounded-lg border border-border px-3 text-sm font-medium text-fg hover:bg-surface-muted sm:flex-none"
+            data-testid="lesson-homework"
+            @click="openHomework(l)"
+          >
+            {{ t('homework.title') }}
+          </button>
         </div>
       </li>
     </ul>
+    <HomeworkFormModal
+      v-if="homework"
+      open
+      :preset="homework"
+      @close="homework = null"
+      @saved="homework = null"
+    />
   </section>
 </template>

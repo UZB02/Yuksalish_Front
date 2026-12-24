@@ -33,6 +33,7 @@ const PATHS: Record<string, string> = {
   scoring: '/scoring',
   grading: '/grading',
   journal: '/journal',
+  homework: '/homework',
   'scores-history': '/scores',
   attendance: '/attendance',
   'attendance-history': '/attendance/history',

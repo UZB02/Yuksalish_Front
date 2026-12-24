@@ -580,6 +580,15 @@ const router = createRouter({
           },
         },
         {
+          path: 'homework',
+          name: 'homework',
+          component: () => import('@/views/homework/HomeworkView.vue'),
+          meta: {
+            anyPermission: [PERMISSIONS.HOMEWORK_CREATE, PERMISSIONS.HOMEWORK_VIEW],
+            titleKey: 'nav.homework',
+          },
+        },
+        {
           path: 'my-scores',
           name: 'my-scores',
           component: () => import('@/views/scores/MyScoresView.vue'),

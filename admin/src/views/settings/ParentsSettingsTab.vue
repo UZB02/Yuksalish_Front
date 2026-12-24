@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 import type { ParentsSettings } from '@/api/types'
+import { useHomeworkFlagStore } from '@/stores/homeworkFlag'
 import {
   DEFAULT_PARENTS_FORM,
   PARENTS_KEYS,
@@ -13,6 +14,7 @@ import ParentsFields from './ParentsFields.vue'
 import SettingsScopeEditor from './SettingsScopeEditor.vue'
 
 const { t } = useI18n()
+const homeworkFlag = useHomeworkFlagStore()
 </script>
 
 <template>
@@ -24,6 +26,7 @@ const { t } = useI18n()
     label-prefix="settingsParents.fields"
     :validate="(v: ParentsSettings) => validateParentsSettings(v, t)"
     :format="(k: ParentsKey, v: ParentsSettings) => formatSetting(t, k, v[k])"
+    @saved="homeworkFlag.refresh()"
   >
     <template #fields="{ values, errors, flags, globalValues, set, toggleFlag }">
       <ParentsFields

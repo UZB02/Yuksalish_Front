@@ -109,6 +109,12 @@ export const routes: RouteRecordRaw[] = [
         meta: { title: 'surveys.title' },
       },
       {
+        path: 'homework',
+        name: 'homework',
+        component: () => import('@/views/HomeworkView.vue'),
+        meta: { title: 'homework.title' },
+      },
+      {
         path: 'timetable',
         name: 'timetable',
         component: () => import('@/views/TimetableView.vue'),

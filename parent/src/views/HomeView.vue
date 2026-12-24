@@ -5,6 +5,7 @@ import { RouterLink } from 'vue-router'
 import Avatar from '@/components/Avatar.vue'
 import HomeAnnouncementCard from '@/components/HomeAnnouncementCard.vue'
 import HomeEventCard from '@/components/HomeEventCard.vue'
+import HomeHomeworkCard from '@/components/HomeHomeworkCard.vue'
 import Icon from '@/components/Icon.vue'
 import PageHead from '@/components/PageHead.vue'
 import StateBox from '@/components/StateBox.vue'
@@ -137,6 +138,8 @@ const barClass = (v: number) => (v >= 4 ? 'bg-brand' : v === 3 ? 'bg-warn' : 'bg
             />
           </span>
         </RouterLink>
+
+        <HomeHomeworkCard />
 
         <section class="hero" :aria-label="t('home.dayTitle')">
           <div class="flex items-center justify-between gap-2">

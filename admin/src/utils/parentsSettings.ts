@@ -31,6 +31,7 @@ export const PARENTS_KEYS = [
   'weeklyDay',
   'weeklyTime',
   'surveys',
+  'homework',
 ] as const
 export type ParentsKey = (typeof PARENTS_KEYS)[number]
 export type ParentsFormErrors = Partial<Record<ParentsKey, string>>
@@ -83,6 +84,7 @@ export const DEFAULT_PARENTS_FORM: ParentsSettings = {
   weeklyDay: DEFAULT_WEEKLY_DAY,
   weeklyTime: DEFAULT_WEEKLY_TIME,
   surveys: false,
+  homework: false,
   absenceNotify: { mode: 'delayed', delayMinutes: 15, endOfDayTime: DEFAULT_END_OF_DAY },
 }
 

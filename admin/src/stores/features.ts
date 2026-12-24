@@ -2,9 +2,10 @@ import { computed, ref, watch } from 'vue'
 import { defineStore } from 'pinia'
 import { settingsApi } from '@/api/settings.api'
 import { useAuthStore } from '@/stores/auth'
+import { useHomeworkFlagStore } from '@/stores/homeworkFlag'
 import { useSchoolContextStore } from '@/stores/school-context'
 
-export type FeatureKey = 'exams' | 'teacherQuizzes'
+export type FeatureKey = 'exams' | 'teacherQuizzes' | 'homework'
 
 /**
  * Maktab bo'yicha yoqiladigan modullar (feature flag). Hozircha: `exams` (Imtihonlar), standart o'chiq.
@@ -33,6 +34,7 @@ export const useFeaturesStore = defineStore('features', () => {
   function isEnabled(feature: FeatureKey): boolean {
     if (feature === 'exams') return examsEnabled.value
     if (feature === 'teacherQuizzes') return examsEnabled.value && teacherQuizzes.value
+    if (feature === 'homework') return useHomeworkFlagStore().enabled
     return false
   }
 

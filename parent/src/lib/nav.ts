@@ -32,6 +32,13 @@ export const menuItems: NavItem[] = [
     labelKey: 'menu.timetable',
     section: 'timetable',
   },
+  {
+    id: 'homework',
+    to: '/homework',
+    icon: 'book',
+    labelKey: 'homework.title',
+    section: 'homework',
+  },
   { id: 'exams', to: '/exams', icon: 'doc', labelKey: 'menu.exams', section: 'exams' },
   {
     id: 'finance',

@@ -42,9 +42,10 @@ describe('Ota-ona kabineti sozlamalari', () => {
       weeklyDay: 6,
       weeklyTime: '10:00',
       surveys: false,
+      homework: false,
       absenceNotify: { mode: 'delayed', delayMinutes: 15, endOfDayTime: '15:00' },
     })
-    expect(PARENTS_KEYS).toHaveLength(29)
+    expect(PARENTS_KEYS).toHaveLength(30)
   })
 
   it("eski sozlamada 'surveys' bo'lmasa o'chiq ko'rsatiladi", () => {
@@ -58,7 +59,7 @@ describe('Ota-ona kabineti sozlamalari', () => {
 
   it("barcha maydonlar o'zbekcha yorliq va izoh bilan ko'rinadi", () => {
     const w = mountFields(DEFAULT_PARENTS_FORM)
-    expect(w.findAll('[data-testid="setting-row"]')).toHaveLength(27)
+    expect(w.findAll('[data-testid="setting-row"]')).toHaveLength(28)
     const text = w.text()
     expect(text).toContain('Ota-ona kabineti yoqilgan')
     expect(text).toContain("O'qituvchi izohlari")
@@ -155,7 +156,7 @@ describe('Ota-ona kabineti sozlamalari', () => {
       expect(w.find('[data-testid="parents-switch-digestIncludeConduct"]').exists()).toBe(false)
       expect(w.find('[data-testid="parents-switch-digestIncludeAttendance"]').exists()).toBe(false)
       expect(w.find('[data-testid="parents-switch-examNotify"]').exists()).toBe(true)
-      expect(w.findAll('[data-testid="setting-row"]')).toHaveLength(24)
+      expect(w.findAll('[data-testid="setting-row"]')).toHaveLength(25)
     }
   })
 

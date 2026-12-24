@@ -3217,6 +3217,7 @@ export interface ParentsSettings {
   weeklyDay: number
   weeklyTime: string
   surveys: boolean
+  homework: boolean
   absenceNotify: { mode: AbsenceNotifyMode; delayMinutes: number; endOfDayTime?: string }
 }
 
@@ -3465,4 +3466,51 @@ export interface ParentEventPayload {
   audience: AnnouncementAudiencePayload
   rsvp: boolean
   rsvpUntil: string | null
+}
+
+// ---- Uy vazifasi (/homework) ----
+export interface HomeworkAttachment {
+  id: string
+  kind: 'image' | 'pdf'
+  name: string
+  size: number
+  w?: number | null
+  h?: number | null
+}
+
+export interface Homework {
+  id: string
+  classId: string
+  className: string
+  subjectId: string
+  subjectName: string
+  teacherId: string
+  teacherName: string
+  lessonDate: string
+  dueDate: string
+  text: string
+  attachments: HomeworkAttachment[]
+  editedAt?: string | null
+  createdAt: string
+  canEdit: boolean
+  canDelete: boolean
+}
+
+export interface HomeworkList {
+  from: string
+  to: string
+  items: Homework[]
+}
+
+export interface HomeworkReport {
+  from: string
+  to: string
+  total: number
+  items: {
+    teacherId: string
+    teacherName: string
+    count: number
+    withFiles: number
+    lastLessonDate: string | null
+  }[]
 }

@@ -2,7 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { AlertCircle, NotebookText } from 'lucide-vue-next'
+import { AlertCircle, NotebookText, Plus } from 'lucide-vue-next'
 import {
   journalApi,
   type JournalGridData,
@@ -10,6 +10,7 @@ import {
   type JournalQuery,
 } from '@/api/journal.api'
 import type { ExportFormat } from '@/api/types'
+import HomeworkFormModal, { type HomeworkPreset } from '@/components/homework/HomeworkFormModal.vue'
 import NeedsSchool from '@/components/domain/NeedsSchool.vue'
 import JournalDayList from '@/components/journal/JournalDayList.vue'
 import JournalFilters from '@/components/journal/JournalFilters.vue'
@@ -26,14 +27,20 @@ import EmptyState from '@/components/ui/EmptyState.vue'
 import Skeleton from '@/components/ui/Skeleton.vue'
 import { useNeedsSchool } from '@/composables/useNeedsSchool'
 import { useToast } from '@/composables/useToast'
+import { PERMISSIONS } from '@/constants/permissions'
+import { useAuthStore } from '@/stores/auth'
+import { useHomeworkFlagStore } from '@/stores/homeworkFlag'
 import { useSchoolContextStore } from '@/stores/school-context'
 import { errorMessage, exportErrorMessage } from '@/utils/errors'
+import { formatDate } from '@/utils/format'
 
 const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const toast = useToast()
 const needsSchool = useNeedsSchool()
+const auth = useAuthStore()
+const homeworkFlag = useHomeworkFlagStore()
 const schoolCtx = useSchoolContextStore()
 
 // ---------- Moslashuvchan rejim: < md (768px) da "kun bo'yicha" ro'yxat ----------
@@ -150,6 +157,27 @@ watch([classId, subjectId, teacherId, from, to], () => {
   void router.replace({ query: next })
 })
 
+// ---------- Uy vazifasi (dars kartasi): faqat o'qituvchi, o'ziga biriktirilgan fan ----------
+const homeworkPreset = computed<HomeworkPreset | null>(() => {
+  if (!homeworkFlag.enabled || auth.user?.role !== 'teacher') return null
+  if (!auth.hasPermission(PERMISSIONS.HOMEWORK_CREATE)) return null
+  const cls = options.value?.classes.find((c) => c.id === classId.value)
+  const subject = cls?.subjects.find((s) => s.id === subjectId.value)
+  if (!cls || !subject?.assigned) return null
+  return {
+    classId: cls.id,
+    className: cls.name,
+    subjectId: subject.id,
+    subjectName: subject.name,
+  }
+})
+const homeworkOpen = ref(false)
+const homeworkDay = computed(() => {
+  if (!today.value) return ''
+  const wd = new Date(`${today.value}T00:00:00Z`).getUTCDay() || 7
+  return `${t(`journal.weekdayLong.${wd}`)}, ${formatDate(today.value)}`
+})
+
 // ---------- Ma'lumot ----------
 const data = ref<JournalGridData | null>(null)
 const loading = ref(false)
@@ -257,6 +285,33 @@ watch(
         @range="onRange"
         @export="doExport"
       />
+
+      <div
+        v-if="homeworkPreset"
+        class="card mb-3 flex flex-wrap items-center justify-between gap-2 p-3"
+        data-testid="journal-homework"
+      >
+        <div class="min-w-0">
+          <p class="truncate text-sm font-semibold text-fg">
+            {{ homeworkPreset.className }} · {{ homeworkPreset.subjectName }}
+          </p>
+          <p class="text-xs text-fg-muted">{{ homeworkDay }}</p>
+        </div>
+        <BaseButton
+          variant="secondary"
+          size="sm"
+          data-testid="journal-homework-add"
+          @click="homeworkOpen = true"
+        >
+          <Plus class="h-4 w-4" aria-hidden="true" /> {{ t('homework.add') }}
+        </BaseButton>
+        <HomeworkFormModal
+          :open="homeworkOpen"
+          :preset="homeworkPreset"
+          @close="homeworkOpen = false"
+          @saved="homeworkOpen = false"
+        />
+      </div>
 
       <div v-if="!options.classes.length" class="card">
         <EmptyState

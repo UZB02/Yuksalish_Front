@@ -74,8 +74,24 @@
     "Noyabr",
     "Dekabr"
   ],
-  "weekdays": ["Dushanba", "Seshanba", "Chorshanba", "Payshanba", "Juma", "Shanba", "Yakshanba"],
-  "weekdaysShort": ["Du", "Se", "Ch", "Pa", "Ju", "Sh", "Ya"],
+  "weekdays": [
+    "Dushanba",
+    "Seshanba",
+    "Chorshanba",
+    "Payshanba",
+    "Juma",
+    "Shanba",
+    "Yakshanba"
+  ],
+  "weekdaysShort": [
+    "Du",
+    "Se",
+    "Ch",
+    "Pa",
+    "Ju",
+    "Sh",
+    "Ya"
+  ],
   "rel": {
     "father": "Ota",
     "mother": "Ona",
@@ -407,7 +423,10 @@
     "eventsShort": "Tadbirlar",
     "surveys": "So'rovnomalar",
     "surveysHelp": "Maktab yangi so'rovnoma e'lon qilganda Telegramga xabar keladi.",
-    "surveysShort": "So'rovnomalar"
+    "surveysShort": "So'rovnomalar",
+    "homework": "Uy vazifasi",
+    "homeworkHelp": "Kunlik yakunga ertaga topshiriladigan fanlar soni, haftalik yakunga uy vazifalari soni qo'shiladi.",
+    "homeworkShort": "Uy vazifasi"
   },
   "profile": {
     "language": "Til",
@@ -611,5 +630,20 @@
     "ended": "So'rovnoma yakunlangan.",
     "conflict": "So'rovnoma yopilgan, o'zgargan yoki siz allaqachon javob bergansiz.",
     "invalid": "Javoblarni tekshirib, qayta yuboring."
+  },
+  "homework": {
+    "title": "Uy vazifasi",
+    "cardTitle": "Ertaga topshiriladi · {n} fan",
+    "all": "Hammasini ko'rish",
+    "files": "{n} fayl",
+    "today": "Bugun",
+    "tomorrow": "Ertaga",
+    "due": "{date} gacha",
+    "edited": "o'zgartirildi",
+    "allSubjects": "Hammasi",
+    "subjects": "Fanlar",
+    "empty": "Bu haftada uy vazifasi yo'q.",
+    "download": "{name} faylini yuklab olish",
+    "downloadFailed": "Faylni yuklab bo'lmadi. Qayta urinib ko'ring."
   }
 }
