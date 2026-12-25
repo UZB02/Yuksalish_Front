@@ -49,6 +49,7 @@ export const DEFAULT_ATTENDANCE_SETTINGS: AttendanceSettings = {
     penaltyAbsentExcused: 0,
     penaltyAbsentUnexcused: 0,
   },
+  dashboardExcludeExcused: true,
 }
 
 const emptyDraft = (): AttendanceDraft => ({ statusId: null, minutesLate: '', note: '' })

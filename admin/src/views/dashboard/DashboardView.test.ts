@@ -83,11 +83,41 @@ describe('DashboardView: bugungi davomat', () => {
     expect(block.find('[data-testid="attendance-partial"]').exists()).toBe(true)
   })
 
+  it('qamrov, foiz, sababli/sababsiz va "to`liq emas" belgisi', async () => {
+    const w = await mountWith({
+      ...base,
+      attendanceToday: {
+        present: 14,
+        late: 0,
+        partial: 0,
+        absent: 4,
+        absentExcused: 4,
+        absentUnexcused: 0,
+        total: 374,
+        unmarkedClasses: 20,
+        workingDay: true,
+        marked: 18,
+        expected: 374,
+        coverage: 4.81,
+        complete: false,
+        coverageMin: 90,
+        rate: 100,
+      },
+    })
+    const meta = w.get('[data-testid="attendance-meta"]')
+    expect(w.get('[data-testid="attendance-coverage"]').text()).toBe('Belgilangan: 18/374')
+    expect(w.get('[data-testid="attendance-rate"]').text()).toBe('Davomat: 100%')
+    expect(meta.text()).toContain('sababli 4, sababsiz 0')
+    expect(w.find('[data-testid="attendance-incomplete"]').exists()).toBe(true)
+  })
+
   it('eski server (partial yo`q) — 0 ko`rsatiladi', async () => {
     const w = await mountWith({
       ...base,
       attendanceToday: { present: 3, late: 0, absent: 0, total: 3, unmarkedClasses: 0 },
     })
     expect(w.find('[data-testid="attendance-partial"] dd').text()).toBe('0')
+    expect(w.find('[data-testid="attendance-meta"]').exists()).toBe(false)
+    expect(w.text()).toContain("Jami o'quvchilar: 3")
   })
 })

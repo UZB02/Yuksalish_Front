@@ -10,6 +10,7 @@ export const ATTENDANCE_KEYS = [
   'backdateDays',
   'noteRequiredCategories',
   'ratingImpact',
+  'dashboardExcludeExcused',
 ] as const
 export type AttendanceKey = (typeof ATTENDANCE_KEYS)[number]
 export type AttendanceFormErrors = Partial<Record<AttendanceKey, string>>
@@ -27,6 +28,7 @@ export const DEFAULT_ATTENDANCE_FORM: AttendanceSettings = {
     penaltyAbsentExcused: 0,
     penaltyAbsentUnexcused: 0,
   },
+  dashboardExcludeExcused: true,
 }
 
 const isInt = (n: unknown): n is number => typeof n === 'number' && Number.isInteger(n)

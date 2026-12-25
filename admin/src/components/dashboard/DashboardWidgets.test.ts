@@ -277,6 +277,46 @@ describe('AttendanceTrendCard', () => {
     expect(tip.text()).toContain('Sababsiz')
   })
 
+  it('chala kun: shtrixli ustun, qamrov, o`rtacha/eng past serverdan', async () => {
+    const [d1, d2] = trend().days
+    vi.mocked(dashboardApi.attendanceTrend).mockResolvedValue(
+      trend({
+        average: 95,
+        lowest: { date: '2026-11-10', rate: 95 },
+        coverageMin: 90,
+        excludeExcused: true,
+        days: [
+          { ...d1!, marked: 100, expected: 100, coverage: 100, complete: true },
+          { ...d2!, rate: 77.78, marked: 18, expected: 374, coverage: 4.81, complete: false },
+        ],
+      }),
+    )
+    const w = await mountCard(AttendanceTrendCard)
+    const bars = w.findAll('[data-testid="trend-bar"]')
+    expect(bars[0]!.classes()).toContain('fill-success')
+    expect(bars[1]!.classes()).toContain('trend-incomplete')
+    expect(bars[1]!.classes()).not.toContain('fill-danger')
+    expect(w.get('[data-testid="trend-last"]').text()).toBe('77.78%')
+    expect(w.get('[data-testid="trend-coverage"]').text()).toBe('18/374 belgilangan')
+    expect(w.get('[data-testid="trend-average"]').text()).toBe('95%')
+    expect(w.get('[data-testid="trend-min"]').text()).toBe('95%')
+    expect(w.find('[data-testid="trend-legend-incomplete"]').exists()).toBe(true)
+    await w.findAll('[data-testid="trend-hit"]')[1]!.trigger('pointerenter')
+    expect(w.get('[data-testid="trend-tooltip"]').text()).toContain('18/374 belgilangan')
+    expect(w.find('[data-testid="trend-tooltip-incomplete"]').exists()).toBe(true)
+  })
+
+  it('rate null (hammasi sababli) va o`rtacha yo`q: tire', async () => {
+    const d1 = trend().days[0]!
+    vi.mocked(dashboardApi.attendanceTrend).mockResolvedValue(
+      trend({ average: null, lowest: null, days: [{ ...d1, rate: null, complete: true }] }),
+    )
+    const w = await mountCard(AttendanceTrendCard)
+    expect(w.get('[data-testid="trend-last"]').text()).toBe('—')
+    expect(w.get('[data-testid="trend-average"]').text()).toBe('—')
+    expect(w.find('[data-testid="trend-min"]').exists()).toBe(false)
+  })
+
   it('bo`sh va xato holatlari', async () => {
     vi.mocked(dashboardApi.attendanceTrend).mockResolvedValueOnce(
       trend({ days: [], average: null }),

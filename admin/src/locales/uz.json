@@ -1799,7 +1799,12 @@
         "partial": "Qisman",
         "excused": "Sababli",
         "unexcused": "Sababsiz",
-        "note": "Foiz = (keldi + kechikdi) / davomat olingan o'quvchilar. Davomat olinmagan kunlar ko'rsatilmaydi.",
+        "note": "Foiz = (keldi + kechikdi + qisman) / belgilangan o'quvchilar; {excused}. O'rtacha va eng past — faqat to'liq kunlar (belgilanganlar faol o'quvchilarning kamida {min}%) bo'yicha, tortilgan. Davomat olinmagan kunlar ko'rsatilmaydi.",
+        "excusedExcluded": "sababli yo'qlik hisobga olinmaydi",
+        "excusedIncluded": "sababli yo'qlik ham maxrajda",
+        "marked": "{marked}/{expected} belgilangan",
+        "incomplete": "To'liq emas — o'rtachaga kirmaydi",
+        "legendIncomplete": "to'liq emas: belgilanganlar {min}% dan kam, o'rtacha va eng pastga kirmaydi",
         "today": "Bugun",
         "avg": "O'rtacha",
         "avgShort": "o'rtacha {value}%",
@@ -1812,6 +1817,10 @@
     "attendanceTitle": "Bugungi davomat",
     "attendanceUnmarked": "Davomat olinmagan sinflar: {n}",
     "attendanceTotal": "Jami o'quvchilar: {n}",
+    "attendanceMarked": "Belgilangan: {marked}/{expected}",
+    "attendanceRate": "Davomat: {rate}%",
+    "attendanceAbsentSplit": "sababli {excused}, sababsiz {unexcused}",
+    "attendanceIncomplete": "to'liq emas — hamma sinf davomat kiritmagan",
     "attendanceProgress": "Bugungi davomat progressi"
   },
   "todayLessons": {
@@ -5360,6 +5369,10 @@
       "ratingImpact": {
         "label": "Davomatning reytingga ta'siri",
         "hint": "Standart: ta'sir yo'q (reyting faqat ball bo'yicha)"
+      },
+      "dashboardExcludeExcused": {
+        "label": "Bosh sahifa foizida sababli yo'qlikni hisobga olmaslik",
+        "hint": "Yoqilgan bo'lsa sababli yo'q o'quvchilar davomat foizini tushirmaydi (alohida ko'rsatiladi). Reytingga ta'siri yo'q"
       }
     },
     "penalty": {

@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, useId } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Info } from 'lucide-vue-next'
 import { dashboardApi } from '@/api/dashboard.api'
+import type { AttendanceTrendDay } from '@/api/types'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import Skeleton from '@/components/ui/Skeleton.vue'
@@ -40,9 +41,12 @@ const layout = computed(() => layoutBars(days.value.length, innerW.value, PAD.le
 const shownLabels = computed(
   () => new Set(labelIndices(days.value.length, layout.value.slot, LABEL_PX)),
 )
+// Chala kun: qamrov chegaradan past (eski serverda `complete` yo'q -> to'liq deb olinadi)
+const isIncomplete = (d: AttendanceTrendDay) => d.complete === false
+const hatchId = `trend-hatch-${useId().replace(/[^\w-]/g, '')}`
 const bars = computed(() =>
   days.value.map((day, i) => {
-    const h = Math.max(1.5, (day.rate / 100) * innerH)
+    const h = Math.max(1.5, ((day.rate ?? 0) / 100) * innerH)
     const x = layout.value.x(i)
     return {
       day,
@@ -51,20 +55,41 @@ const bars = computed(() =>
       barX: x + (layout.value.slot - layout.value.barW) / 2,
       barY: PAD.top + innerH - h,
       h,
-      level: barLevel(day.rate),
+      level: barLevel(day.rate ?? 0),
+      incomplete: isIncomplete(day),
       label: shownLabels.value.has(i),
     }
   }),
 )
 const FILL = { good: 'fill-success', warn: 'fill-warning', bad: 'fill-danger' } as const
 
-const average = computed(() => {
-  const r = days.value.map((d) => d.rate)
-  return r.length ? Math.round((r.reduce((a, b) => a + b, 0) / r.length) * 10) / 10 : null
-})
+// O'rtacha — serverdan (tortilgan, faqat to'liq kunlar)
+const average = computed(() => data.value?.average ?? null)
 const last = computed(() => days.value[days.value.length - 1] ?? null)
-const lowest = computed(() =>
-  days.value.length ? days.value.reduce((m, d) => (d.rate < m.rate ? d : m)) : null,
+const lowest = computed<{ date: string; rate: number } | null>(() => {
+  if (data.value?.lowest !== undefined) return data.value.lowest
+  const full = days.value.filter((d) => !isIncomplete(d) && d.rate !== null)
+  return full.length
+    ? (full.reduce((m, d) => ((d.rate ?? 0) < (m.rate ?? 0) ? d : m)) as {
+        date: string
+        rate: number
+      })
+    : null
+})
+const hasIncomplete = computed(() => days.value.some(isIncomplete))
+const coverageMin = computed(() => data.value?.coverageMin ?? 90)
+const coverageText = (d: AttendanceTrendDay) =>
+  d.marked !== undefined && d.expected !== undefined
+    ? t('dashboard.widgets.attendanceTrend.marked', { marked: d.marked, expected: d.expected })
+    : ''
+const noteText = computed(() =>
+  t('dashboard.widgets.attendanceTrend.note', {
+    excused:
+      data.value?.excludeExcused === false
+        ? t('dashboard.widgets.attendanceTrend.excusedIncluded')
+        : t('dashboard.widgets.attendanceTrend.excusedExcluded'),
+    min: coverageMin.value,
+  }),
 )
 const lastLabel = computed(() =>
   last.value && last.value.date === data.value?.to
@@ -83,7 +108,7 @@ const tooltipStyle = computed(() => {
   const shift = b.cx < 90 ? '-10%' : b.cx > W.value - 90 ? '-90%' : '-50%'
   return { left: `${b.cx}px`, transform: `translateX(${shift})` }
 })
-const num = (v: number) => String(Math.round(v * 100) / 100)
+const num = (v: number | null) => (v === null ? '—' : String(Math.round(v * 100) / 100))
 const ariaLabel = computed(() =>
   data.value
     ? t('dashboard.widgets.attendanceTrend.aria', {
@@ -104,8 +129,8 @@ const ariaLabel = computed(() =>
           <span
             class="inline-flex text-fg-muted"
             role="img"
-            :title="t('dashboard.widgets.attendanceTrend.note')"
-            :aria-label="t('dashboard.widgets.attendanceTrend.note')"
+            :title="noteText"
+            :aria-label="noteText"
             data-testid="trend-info"
           >
             <Info class="h-4 w-4" aria-hidden="true" />
@@ -120,14 +145,29 @@ const ariaLabel = computed(() =>
       >
         <div>
           <dt>{{ lastLabel }}</dt>
-          <dd class="text-base font-semibold tabular-nums text-fg" data-testid="trend-last">
-            {{ num(last.rate) }}%
+          <dd
+            class="text-base font-semibold tabular-nums"
+            :class="isIncomplete(last) ? 'text-fg-muted' : 'text-fg'"
+            :title="
+              isIncomplete(last) ? t('dashboard.widgets.attendanceTrend.incomplete') : undefined
+            "
+            data-testid="trend-last"
+          >
+            {{ num(last.rate) }}{{ last.rate === null ? '' : '%' }}
+          </dd>
+          <dd
+            v-if="coverageText(last)"
+            class="tabular-nums"
+            :class="isIncomplete(last) ? 'text-warning' : ''"
+            data-testid="trend-coverage"
+          >
+            {{ coverageText(last) }}
           </dd>
         </div>
         <div>
           <dt>{{ t('dashboard.widgets.attendanceTrend.avg') }}</dt>
           <dd class="text-base font-semibold tabular-nums text-fg" data-testid="trend-average">
-            {{ num(average ?? 0) }}%
+            {{ num(average) }}{{ average === null ? '' : '%' }}
           </dd>
         </div>
         <div v-if="lowest" class="hidden sm:block">
@@ -172,6 +212,18 @@ const ariaLabel = computed(() =>
         data-testid="trend-svg"
         @pointerleave="hover = null"
       >
+        <defs>
+          <pattern
+            :id="hatchId"
+            width="5"
+            height="5"
+            patternUnits="userSpaceOnUse"
+            patternTransform="rotate(45)"
+          >
+            <rect width="5" height="5" class="fill-surface-muted" />
+            <line x1="0" y1="0" x2="0" y2="5" class="stroke-fg-muted" stroke-width="2" />
+          </pattern>
+        </defs>
         <g class="text-border">
           <line
             v-for="v in [0, 50, 100]"
@@ -214,7 +266,11 @@ const ariaLabel = computed(() =>
             :width="layout.barW"
             :height="b.h"
             rx="2"
-            :class="[FILL[b.level], hover && hover !== b.day.date ? 'opacity-50' : '']"
+            :fill="b.incomplete ? `url(#${hatchId})` : undefined"
+            :class="[
+              b.incomplete ? 'trend-incomplete opacity-70' : FILL[b.level],
+              hover && hover !== b.day.date ? 'opacity-50' : '',
+            ]"
             data-testid="trend-bar"
           />
           <rect
@@ -248,7 +304,7 @@ const ariaLabel = computed(() =>
             stroke-width="3"
             paint-order="stroke"
           >
-            {{ t('dashboard.widgets.attendanceTrend.avgShort', { value: num(average ?? 0) }) }}
+            {{ t('dashboard.widgets.attendanceTrend.avgShort', { value: num(average) }) }}
           </text>
         </g>
       </svg>
@@ -260,7 +316,18 @@ const ariaLabel = computed(() =>
         data-testid="trend-tooltip"
       >
         <p class="mb-1 font-medium text-fg">
-          {{ formatDayMonth(hoverBar.day.date) }} — {{ num(hoverBar.day.rate) }}%
+          {{ formatDayMonth(hoverBar.day.date) }} — {{ num(hoverBar.day.rate)
+          }}{{ hoverBar.day.rate === null ? '' : '%' }}
+        </p>
+        <p v-if="coverageText(hoverBar.day)" class="mb-1 tabular-nums text-fg-muted">
+          {{ coverageText(hoverBar.day) }}
+        </p>
+        <p
+          v-if="hoverBar.incomplete"
+          class="mb-1 font-medium text-warning"
+          data-testid="trend-tooltip-incomplete"
+        >
+          {{ t('dashboard.widgets.attendanceTrend.incomplete') }}
         </p>
         <dl class="space-y-0.5">
           <div class="flex justify-between gap-3">
@@ -285,6 +352,16 @@ const ariaLabel = computed(() =>
           </div>
         </dl>
       </div>
+      <p
+        v-if="hasIncomplete"
+        class="mt-1 flex items-center gap-1.5 text-xs text-fg-muted"
+        data-testid="trend-legend-incomplete"
+      >
+        <svg width="12" height="12" aria-hidden="true">
+          <rect width="12" height="12" rx="2" :fill="`url(#${hatchId})`" />
+        </svg>
+        {{ t('dashboard.widgets.attendanceTrend.legendIncomplete', { min: coverageMin }) }}
+      </p>
     </div>
   </section>
 </template>

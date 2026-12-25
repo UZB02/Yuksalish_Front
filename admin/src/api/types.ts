@@ -519,19 +519,33 @@ export interface AttentionStudents {
 
 export interface AttendanceTrendDay {
   date: string
-  rate: number
+  /** null — maxraj 0 (masalan, hammasi sababli) */
+  rate: number | null
   present: number
   late: number
   partial: number
   absentExcused: number
   absentUnexcused: number
   total: number
+  /** Belgilangan o'quvchilar (eski serverda yo'q) */
+  marked?: number
+  /** Faol o'quvchilar soni */
+  expected?: number
+  /** marked / expected, % */
+  coverage?: number
+  /** Qamrov chegaradan past emas; false — "to'liq emas", o'rtachaga kirmaydi */
+  complete?: boolean
 }
 
 export interface AttendanceTrend {
   from: string
   to: string
+  /** Tortilgan: Σ kelgan / Σ belgilangan, faqat to'liq kunlar */
   average: number | null
+  lowest?: { date: string; rate: number } | null
+  expected?: number
+  coverageMin?: number
+  excludeExcused?: boolean
   days: AttendanceTrendDay[]
 }
 
@@ -1114,6 +1128,8 @@ export interface AttendanceSettings {
   backdateDays: number
   noteRequiredCategories: AttendanceCategory[]
   ratingImpact: RatingImpact
+  /** Bosh sahifadagi davomat foizida sababli yo'qlik hisobga olinmaydi (standart: true) */
+  dashboardExcludeExcused: boolean
 }
 
 export type TeacherActivityWarnMode = 'approve' | 'auto' | 'off'
@@ -1387,8 +1403,18 @@ export interface AttendanceToday {
   /** Bir qism dars yo'q, bir qismi bor (eski serverda bo'lmasligi mumkin) */
   partial?: number
   absent: number
+  absentExcused?: number
+  absentUnexcused?: number
   total: number
   unmarkedClasses: number
+  // Qamrov va foiz (eski serverda yo'q)
+  workingDay?: boolean
+  marked?: number
+  expected?: number
+  coverage?: number
+  complete?: boolean
+  coverageMin?: number
+  rate?: number | null
 }
 
 // ---- Hisobotlar ----

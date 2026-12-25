@@ -160,6 +160,16 @@ const PENALTIES = ['penaltyLate', 'penaltyAbsentExcused', 'penaltyAbsentUnexcuse
         />
       </div>
 
+      <BaseSwitch
+        v-else-if="k === 'dashboardExcludeExcused'"
+        class="sm:justify-end"
+        :model-value="modelValue.dashboardExcludeExcused ?? true"
+        :disabled="!enabled(k)"
+        :label="(modelValue.dashboardExcludeExcused ?? true) ? t('settings.yes') : t('settings.no')"
+        data-testid="exclude-excused"
+        @update:model-value="set('dashboardExcludeExcused', $event)"
+      />
+
       <div v-else class="space-y-3" data-testid="rating-impact">
         <BaseSwitch
           class="sm:justify-end"

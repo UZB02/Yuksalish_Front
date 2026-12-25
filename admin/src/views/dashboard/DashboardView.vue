@@ -47,6 +47,19 @@ let requestId = 0
 const progress = ref<TodayProgress[]>([])
 const attendanceProgress = ref<AttendanceProgress[]>([])
 const isTeacher = computed(() => auth.role === 'teacher')
+// Bugungi davomat qamrovi (eski serverda `marked` yo'q -> faqat jami ko'rsatiladi)
+const attToday = computed(() => {
+  const a = summary.value?.attendanceToday
+  if (!a || a.marked === undefined || !a.workingDay) return null
+  return {
+    marked: a.marked,
+    expected: a.expected ?? a.total,
+    rate: a.rate ?? null,
+    complete: a.complete ?? false,
+    excused: a.absentExcused ?? 0,
+    unexcused: a.absentUnexcused ?? 0,
+  }
+})
 const needsSchool = useNeedsSchool()
 const canRatings = computed(() => auth.hasPermission(PERMISSIONS.REPORTS_VIEW))
 
@@ -206,7 +219,36 @@ watch(() => schoolCtx.schoolId, load)
         </dd>
       </div>
     </dl>
-    <p class="mt-3 text-xs text-fg-muted">
+    <p
+      v-if="attToday"
+      class="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-xs text-fg-muted"
+      data-testid="attendance-meta"
+    >
+      <span
+        class="tabular-nums"
+        :class="attToday.complete ? '' : 'font-medium text-warning'"
+        data-testid="attendance-coverage"
+      >
+        {{
+          t('dashboard.attendanceMarked', { marked: attToday.marked, expected: attToday.expected })
+        }}
+      </span>
+      <span v-if="attToday.rate !== null" class="tabular-nums" data-testid="attendance-rate">
+        {{ t('dashboard.attendanceRate', { rate: attToday.rate }) }}
+      </span>
+      <span v-if="attToday.excused || attToday.unexcused" class="tabular-nums">
+        {{
+          t('dashboard.attendanceAbsentSplit', {
+            excused: attToday.excused,
+            unexcused: attToday.unexcused,
+          })
+        }}
+      </span>
+      <span v-if="!attToday.complete" data-testid="attendance-incomplete">
+        {{ t('dashboard.attendanceIncomplete') }}
+      </span>
+    </p>
+    <p v-else class="mt-3 text-xs text-fg-muted">
       {{ t('dashboard.attendanceTotal', { n: summary.attendanceToday.total }) }}
     </p>
   </section>
